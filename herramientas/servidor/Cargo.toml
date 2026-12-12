@@ -1,0 +1,18 @@
+[package]
+name = "servidor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HyperEZ language server (LSP over stdio)"
+
+[dependencies]
+controlador.workspace = true
+fuente.workspace = true
+idiomas.workspace = true
+sintaxis.workspace = true
+semantica.workspace = true
+formato.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

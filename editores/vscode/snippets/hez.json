@@ -1,0 +1,57 @@
+{
+  "main": {
+    "prefix": "main",
+    "body": ["main() {", "\t$0", "}"],
+    "description": "Entry point"
+  },
+  "principal": {
+    "prefix": "principal",
+    "body": ["#es", "", "principal() {", "\t$0", "}"],
+    "description": "Punto de entrada (en español)"
+  },
+  "record": {
+    "prefix": ["record", "registro"],
+    "body": ["${1:Name} {", "\t${2:field}: ${3:Int}", "}"],
+    "description": "Record type / registro"
+  },
+  "choice": {
+    "prefix": ["choice", "eleccion"],
+    "body": ["${1:Name} {", "\t| ${2:first}", "\t| ${3:second}(${4:value}: ${5:Int})", "}"],
+    "description": "Choice type / tipo con variantes"
+  },
+  "method": {
+    "prefix": ["method", "metodo"],
+    "body": ["${1:Type}.${2:name}(${3}) -> ${4:Int} {", "\t$0", "}"],
+    "description": "Method / método"
+  },
+  "when": {
+    "prefix": "when",
+    "body": ["when ${1:value} {", "\t${2:pattern} => ${3:result},", "\telse => ${4:other},", "}"],
+    "description": "Pattern matching"
+  },
+  "segun": {
+    "prefix": "segun",
+    "body": ["según ${1:valor} {", "\t${2:patrón} => ${3:resultado},", "\tsino => ${4:otro},", "}"],
+    "description": "Coincidencia de patrones"
+  },
+  "each": {
+    "prefix": "each",
+    "body": ["each ${1:item} in ${2:items} {", "\t$0", "}"],
+    "description": "Loop over a list or range"
+  },
+  "cada": {
+    "prefix": "cada",
+    "body": ["cada ${1:elemento} en ${2:lista} {", "\t$0", "}"],
+    "description": "Recorrer una lista o un rango"
+  },
+  "test": {
+    "prefix": "test",
+    "body": ["test \"${1:name}\" {", "\tassert(${2:true})", "}"],
+    "description": "Test block"
+  },
+  "prueba": {
+    "prefix": "prueba",
+    "body": ["prueba \"${1:nombre}\" {", "\tafirmar(${2:verdadero})", "}"],
+    "description": "Bloque de prueba"
+  }
+}

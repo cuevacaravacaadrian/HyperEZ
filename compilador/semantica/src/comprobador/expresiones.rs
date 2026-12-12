@@ -15,6 +15,14 @@ fn es_literal_numerico(e: &sintaxis::Expr) -> bool {
 
 impl Comprobador<'_, '_> {
     pub fn expresion(&mut self, e: &sintaxis::Expr, esperado: Option<&Tipo>) -> Expr {
+        let r = self.expresion_sin_registro(e, esperado);
+        if !r.tipo.es_error() {
+            self.ctx.programa.tipos_expresion.push((r.tramo, r.tipo.clone()));
+        }
+        r
+    }
+
+    fn expresion_sin_registro(&mut self, e: &sintaxis::Expr, esperado: Option<&Tipo>) -> Expr {
         let tramo = e.tramo;
         let hecho = |clase: ClaseExpr, tipo: Tipo| Expr { clase, tipo, tramo };
         match &e.clase {
@@ -228,14 +236,20 @@ impl Comprobador<'_, '_> {
         let tramo = n.tramo;
         match self.resolver_nombre(&n.texto) {
             Some(Resuelto::Local(l)) => {
+                self.referir_local(tramo, l);
                 let t = self.tipo_local(l).clone();
                 Expr { clase: ClaseExpr::Local(l), tipo: t, tramo }
             }
             Some(Resuelto::Simbolo(Simbolo::Global(g))) => {
-                let t = self.ctx.programa.globales[g.0 as usize].tipo.clone();
+                let global = &self.ctx.programa.globales[g.0 as usize];
+                let (t, def) = (global.tipo.clone(), global.tramo);
+                self.referir(tramo, crate::ir::Referido::Global(g), Some(def), t.clone());
                 Expr { clase: ClaseExpr::Global(g), tipo: t, tramo }
             }
-            Some(Resuelto::Simbolo(Simbolo::Funcion(f))) => self.valor_funcion(f, esperado, tramo),
+            Some(Resuelto::Simbolo(Simbolo::Funcion(f))) => {
+                self.referir_funcion(tramo, f);
+                self.valor_funcion(f, esperado, tramo)
+            }
             Some(Resuelto::Simbolo(_)) => {
                 if let Some(e) = self.variante_implicita_por_nombre(n, esperado) {
                     return e;
@@ -298,10 +312,15 @@ impl Comprobador<'_, '_> {
                 Simbolo::Modulo(m) => {
                     return match self.ctx.buscar_en_modulo(self.modulo, m, &nombre.texto) {
                         Some((Simbolo::Global(g), true)) => {
-                            let t = self.ctx.programa.globales[g.0 as usize].tipo.clone();
+                            let global = &self.ctx.programa.globales[g.0 as usize];
+                            let (t, def) = (global.tipo.clone(), global.tramo);
+                            self.referir(nombre.tramo, crate::ir::Referido::Global(g), Some(def), t.clone());
                             Expr { clase: ClaseExpr::Global(g), tipo: t, tramo }
                         }
-                        Some((Simbolo::Funcion(f), true)) => self.valor_funcion(f, esperado, tramo),
+                        Some((Simbolo::Funcion(f), true)) => {
+                            self.referir_funcion(nombre.tramo, f);
+                            self.valor_funcion(f, esperado, tramo)
+                        }
                         Some((_, false)) => {
                             self.error("E0304", nombre.tramo, &[&nombre.texto]);
                             Expr::error(tramo)
@@ -339,7 +358,18 @@ impl Comprobador<'_, '_> {
         }
         let tipo_base = b.tipo.clone();
         match self.campo(&tipo_base, nombre) {
-            Some((i, t)) => Expr { clase: ClaseExpr::Campo(Box::new(b), i), tipo: t, tramo },
+            Some((i, t)) => {
+                let def = match &tipo_base {
+                    Tipo::Definido(id, _) => match &self.ctx.programa.tipos[id.0 as usize].forma {
+                        FormaTipo::Registro(c) => c.get(i as usize).map(|c| c.tramo),
+                        FormaTipo::Eleccion(_) => None,
+                    },
+                    _ => None,
+                };
+                let referido = crate::ir::Referido::Campo { nombre: nombre.texto.clone() };
+                self.referir(nombre.tramo, referido, def, t.clone());
+                Expr { clase: ClaseExpr::Campo(Box::new(b), i), tipo: t, tramo }
+            }
             None => Expr::error(tramo),
         }
     }

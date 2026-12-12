@@ -89,10 +89,33 @@ impl<'c, 'a> Comprobador<'c, 'a> {
         id
     }
 
+    pub fn referir(&mut self, uso: Tramo, referido: ir::Referido, definicion: Option<Tramo>, tipo: Tipo) {
+        self.ctx.programa.referencias.push(ir::Referencia { uso, definicion, tipo, referido });
+    }
+
+    pub fn referir_local(&mut self, uso: Tramo, l: IdLocal) {
+        let local = self.marco_ref().locales[l.0 as usize].clone();
+        let referido = ir::Referido::Local { nombre: local.nombre.clone(), mutable: local.mutable };
+        self.referir(uso, referido, Some(local.tramo), local.tipo);
+    }
+
+    pub fn referir_funcion(&mut self, uso: Tramo, f: IdFuncion) {
+        let fun = self.ctx.programa.funcion(f);
+        let (tramo, tipo) = (fun.tramo, fun.retorno.clone());
+        self.referir(uso, ir::Referido::Funcion(f), Some(tramo), tipo);
+    }
+
+    pub fn referir_tipo(&mut self, uso: Tramo, id: crate::tipos::IdTipo) {
+        let tramo = self.ctx.programa.tipos[id.0 as usize].tramo;
+        self.referir(uso, ir::Referido::Tipo(id), Some(tramo), Tipo::Definido(id, Vec::new()));
+    }
+
     pub fn declarar_local(&mut self, nombre: &sintaxis::Nombre, tipo: Tipo, mutable: bool) -> IdLocal {
         if self.buscar_local_en_marco(&nombre.texto).is_some() {
             self.error("E0507", nombre.tramo, &[&nombre.texto]);
         }
+        let referido = ir::Referido::Local { nombre: nombre.texto.clone(), mutable };
+        self.referir(nombre.tramo, referido, Some(nombre.tramo), tipo.clone());
         let id = self.nuevo_local(&nombre.texto, tipo, mutable, nombre.tramo);
         let m = self.marco();
         if let Some(a) = m.ambitos.last_mut() {
@@ -553,7 +576,12 @@ impl<'c, 'a> Comprobador<'c, 'a> {
             if let Some(a) = m.ambitos.last_mut() {
                 a.push((l.nombre.clone(), IdLocal(i as u32)));
             }
+            if l.nombre != "self" {
+                let referido = ir::Referido::Local { nombre: l.nombre.clone(), mutable: l.mutable };
+                self.referir(l.tramo, referido, Some(l.tramo), l.tipo.clone());
+            }
         }
+        self.referir_funcion(f.tramo, id);
         let bloque = match &cuerpo.clase {
             AstExpr::Bloque(b) => self.comprobar_bloque(b, Some(&f.retorno)),
             _ => {

@@ -11,6 +11,9 @@ pub struct Textos {
     pub ya_existe: &'static str,
     pub falta_nombre: &'static str,
     pub siguiente: &'static str,
+    pub formateado: &'static str,
+    pub sin_formato: &'static str,
+    pub no_formateable: &'static str,
 }
 
 const ES: Textos = Textos {
@@ -24,6 +27,9 @@ const ES: Textos = Textos {
                         compila y ejecuta
   probar [ruta] [filtro...]
                         compila y ejecuta los bloques `prueba`
+  formatear [ruta...] [--comprobar]
+                        formatea archivos .hez (o comprueba si lo están)
+  servidor              inicia el servidor de lenguaje (LSP) por stdio
   idiomas               lista los idiomas incluidos
   versión               muestra la versión y el compilador nativo
 
@@ -35,7 +41,7 @@ Opciones:
   --ir                  conserva el IR de LLVM generado
   --tiempos             muestra el tiempo de cada fase
 
-Las órdenes también se aceptan en inglés: new, check, build, run, test.",
+Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, lsp.",
     opcion_desconocida: "opción desconocida",
     orden_desconocida: "orden desconocida",
     sin_errores: "sin errores:",
@@ -46,6 +52,9 @@ Las órdenes también se aceptan en inglés: new, check, build, run, test.",
     ya_existe: "ya existe:",
     falta_nombre: "falta el nombre: hez nuevo <nombre>",
     siguiente: "para ejecutarlo:",
+    formateado: "formateado:",
+    sin_formato: "sin formatear:",
+    no_formateable: "no se puede formatear (errores léxicos):",
 };
 
 const EN: Textos = Textos {
@@ -58,6 +67,9 @@ Commands:
   run [path] [-- args]  compile and run
   test [path] [filter...]
                         compile and run the `test` blocks
+  fmt [path...] [--check]
+                        format .hez files (or check that they are formatted)
+  lsp                   start the language server (LSP) over stdio
   languages             list the built-in languages
   version               show the version and the native backend
 
@@ -69,7 +81,7 @@ Options:
   --emit-ir             keep the generated LLVM IR
   --times               print the time of each phase
 
-Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, probar.",
+Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, probar, formatear, servidor.",
     opcion_desconocida: "unknown option",
     orden_desconocida: "unknown command",
     sin_errores: "no errors:",
@@ -80,6 +92,9 @@ Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, pr
     ya_existe: "already exists:",
     falta_nombre: "missing name: hez new <name>",
     siguiente: "to run it:",
+    formateado: "formatted:",
+    sin_formato: "not formatted:",
+    no_formateable: "cannot format (lexical errors):",
 };
 
 fn idioma_sistema() -> Option<String> {

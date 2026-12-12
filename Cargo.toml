@@ -8,7 +8,9 @@ members = [
     "compilador/semantica",
     "compilador/generacion",
     "compilador/controlador",
+    "compilador/formato",
     "herramientas/hez",
+    "herramientas/servidor",
 ]
 
 [workspace.package]
@@ -26,6 +28,8 @@ sintaxis = { path = "compilador/sintaxis" }
 semantica = { path = "compilador/semantica" }
 generacion = { path = "compilador/generacion" }
 controlador = { path = "compilador/controlador" }
+formato = { path = "compilador/formato" }
+servidor = { path = "herramientas/servidor" }
 unicode-ident = "1"
 toml = "0.9"
 serde = { version = "1", features = ["derive"] }

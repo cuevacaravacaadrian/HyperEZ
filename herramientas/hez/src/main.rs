@@ -1,5 +1,6 @@
 //! `hez`: la herramienta de línea de órdenes de HyperEZ.
 
+mod formatear;
 mod nuevo;
 mod textos;
 
@@ -18,6 +19,7 @@ struct Argumentos {
     idioma: Option<String>,
     conservar_ir: bool,
     tiempos: bool,
+    comprobar_formato: bool,
     resto: Vec<String>,
 }
 
@@ -32,6 +34,7 @@ fn leer_argumentos() -> Result<Argumentos, String> {
         idioma: None,
         conservar_ir: false,
         tiempos: false,
+        comprobar_formato: false,
         resto: Vec::new(),
     };
     while let Some(x) = entrada.next() {
@@ -42,6 +45,8 @@ fn leer_argumentos() -> Result<Argumentos, String> {
             "--release" | "--optimizado" | "-O" => a.optimizar = true,
             "--emit-ir" | "--ir" => a.conservar_ir = true,
             "--times" | "--tiempos" => a.tiempos = true,
+            "--check" | "--comprobar" => a.comprobar_formato = true,
+            "--stdio" => {}
             "--target" | "--objetivo" => a.objetivo = Some(entrada.next().ok_or(format!("{x} <triple>"))?),
             "-o" | "--output" | "--salida" => {
                 a.salida = Some(PathBuf::from(entrada.next().ok_or(format!("{x} <file>"))?))
@@ -67,6 +72,8 @@ fn canonica(orden: &str) -> &str {
         "versión" | "version" => "version",
         "ayuda" | "help" | "" => "help",
         "idiomas" | "languages" => "languages",
+        "formatear" | "fmt" | "format" => "fmt",
+        "servidor" | "lsp" => "lsp",
         _ => orden,
     }
 }
@@ -105,6 +112,11 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         "new" => nuevo::crear(&a.posicionales, a.idioma.as_deref(), t),
+        "fmt" => formatear::ejecutar(&a.posicionales, a.comprobar_formato, t),
+        "lsp" => {
+            servidor::ejecutar();
+            ExitCode::SUCCESS
+        }
         "check" => comprobar(&a, t),
         "build" => construir(&a, t, false).map(|_| ExitCode::SUCCESS).unwrap_or_else(|c| c),
         "run" => ejecutar(&a, t, false),

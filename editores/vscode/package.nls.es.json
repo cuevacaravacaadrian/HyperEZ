@@ -1,0 +1,16 @@
+{
+  "descripcion": "Soporte para HyperEZ: resaltado, diagnósticos, autocompletado, ir a la definición, formateo y órdenes para ejecutar y probar.",
+  "comando.ejecutar": "Ejecutar",
+  "comando.construir": "Construir",
+  "comando.construirOptimizado": "Construir (optimizado)",
+  "comando.probar": "Ejecutar pruebas",
+  "comando.comprobar": "Comprobar",
+  "comando.nuevoProyecto": "Nuevo proyecto",
+  "comando.reiniciarServidor": "Reiniciar el servidor de lenguaje",
+  "config.compilador": "Ruta del ejecutable `hez`. Vacío: se busca en el PATH y en la carpeta de instalación de HyperEZ.",
+  "config.idioma": "Idioma de los mensajes del compilador (`es`, `en`). Vacío: el idioma de cada proyecto.",
+  "config.formatearAlGuardar": "Formatear los archivos `.hez` al guardar.",
+  "tarea.orden": "Orden de hez que se ejecuta",
+  "tarea.ruta": "Archivo o carpeta del proyecto",
+  "tarea.optimizado": "Compilar con optimizaciones"
+}

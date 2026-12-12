@@ -2,7 +2,7 @@
 
 mod diagnostico;
 
-pub use diagnostico::{Diagnostico, Diagnosticos, Gravedad, Nota, Plantillas};
+pub use diagnostico::{Diagnostico, Diagnosticos, Gravedad, Nota, Plantillas, formatear_mensaje};
 
 use std::path::{Path, PathBuf};
 

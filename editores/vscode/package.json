@@ -1,0 +1,113 @@
+{
+  "name": "hyperez",
+  "displayName": "HyperEZ",
+  "description": "%descripcion%",
+  "version": "2.0.0",
+  "publisher": "hyperez",
+  "license": "MIT OR Apache-2.0",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages", "Formatters", "Snippets"],
+  "keywords": ["hyperez", "hez", "español", "spanish", "multilingual"],
+  "main": "./extension.js",
+  "activationEvents": ["workspaceContains:**/hez.toml"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "hez",
+        "aliases": ["HyperEZ", "hez"],
+        "extensions": [".hez"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "hez", "scopeName": "source.hez", "path": "./syntaxes/hez.tmLanguage.json" }
+    ],
+    "snippets": [
+      { "language": "hez", "path": "./snippets/hez.json" }
+    ],
+    "commands": [
+      { "command": "hyperez.ejecutar", "title": "%comando.ejecutar%", "category": "HyperEZ", "icon": "$(play)" },
+      { "command": "hyperez.construir", "title": "%comando.construir%", "category": "HyperEZ" },
+      { "command": "hyperez.construirOptimizado", "title": "%comando.construirOptimizado%", "category": "HyperEZ" },
+      { "command": "hyperez.probar", "title": "%comando.probar%", "category": "HyperEZ", "icon": "$(beaker)" },
+      { "command": "hyperez.comprobar", "title": "%comando.comprobar%", "category": "HyperEZ" },
+      { "command": "hyperez.nuevoProyecto", "title": "%comando.nuevoProyecto%", "category": "HyperEZ" },
+      { "command": "hyperez.reiniciarServidor", "title": "%comando.reiniciarServidor%", "category": "HyperEZ" }
+    ],
+    "menus": {
+      "editor/title/run": [
+        { "command": "hyperez.ejecutar", "when": "resourceLangId == hez", "group": "navigation@1" },
+        { "command": "hyperez.probar", "when": "resourceLangId == hez", "group": "navigation@2" }
+      ],
+      "commandPalette": [
+        { "command": "hyperez.ejecutar", "when": "editorLangId == hez" },
+        { "command": "hyperez.probar", "when": "editorLangId == hez" },
+        { "command": "hyperez.construir", "when": "editorLangId == hez" },
+        { "command": "hyperez.construirOptimizado", "when": "editorLangId == hez" },
+        { "command": "hyperez.comprobar", "when": "editorLangId == hez" }
+      ]
+    },
+    "keybindings": [
+      { "command": "hyperez.ejecutar", "key": "ctrl+f5", "mac": "cmd+f5", "when": "editorLangId == hez" }
+    ],
+    "configuration": {
+      "title": "HyperEZ",
+      "properties": {
+        "hyperez.compilador": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.compilador%"
+        },
+        "hyperez.idioma": {
+          "type": "string",
+          "default": "",
+          "enum": ["", "es", "en"],
+          "markdownDescription": "%config.idioma%"
+        },
+        "hyperez.formatearAlGuardar": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.formatearAlGuardar%"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[hez]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true,
+        "editor.formatOnSave": true
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "hez",
+        "required": ["orden"],
+        "properties": {
+          "orden": { "type": "string", "enum": ["run", "build", "test", "check"], "description": "%tarea.orden%" },
+          "ruta": { "type": "string", "description": "%tarea.ruta%" },
+          "optimizado": { "type": "boolean", "description": "%tarea.optimizado%" }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "hez",
+        "owner": "hez",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": [
+          { "regexp": "^(error|warning|aviso)\\s+([EWN]\\d{4}):\\s+(.*)$", "severity": 1, "code": 2, "message": 3 },
+          { "regexp": "^\\s+-->\\s+(.*):(\\d+):(\\d+)$", "file": 1, "line": 2, "column": 3 }
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^3.2.0"
+  },
+  "scripts": {
+    "empaquetar": "vsce package --out hyperez.vsix"
+  }
+}

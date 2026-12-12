@@ -1,6 +1,6 @@
 //! Representación intermedia tipada: el resultado del análisis semántico.
 
-use crate::tipos::{IdInterfaz, Tipo};
+use crate::tipos::{IdInterfaz, IdTipo, Tipo};
 use fuente::Tramo;
 use sintaxis::{OpBinario, OpUnario};
 
@@ -214,6 +214,27 @@ pub struct Funcion {
     pub es_cierre: bool,
     pub documentacion: Option<String>,
     pub prueba: Option<String>,
+}
+
+/// A qué se refiere un nombre del código fuente (para el servidor de lenguaje).
+#[derive(Clone, Debug)]
+pub enum Referido {
+    Local { nombre: String, mutable: bool },
+    Global(IdGlobal),
+    Funcion(IdFuncion),
+    Tipo(IdTipo),
+    Interfaz(IdInterfaz),
+    Campo { nombre: String },
+    Modulo(String),
+}
+
+/// Un uso de un nombre: dónde aparece, a qué se refiere y su tipo.
+#[derive(Clone, Debug)]
+pub struct Referencia {
+    pub uso: Tramo,
+    pub definicion: Option<Tramo>,
+    pub tipo: Tipo,
+    pub referido: Referido,
 }
 
 #[derive(Clone, Debug)]

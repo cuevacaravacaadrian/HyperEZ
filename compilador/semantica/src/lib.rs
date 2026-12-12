@@ -9,6 +9,7 @@ mod recoleccion;
 pub mod tipos;
 
 pub use contexto::ModuloEntrada;
+pub use nativas::{GLOBALES, metodos_nativos};
 pub use programa::{ClaveTipo, Programa};
 
 use comprobador::Comprobador;

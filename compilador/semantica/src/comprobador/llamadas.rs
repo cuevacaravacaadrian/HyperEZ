@@ -26,6 +26,7 @@ impl Comprobador<'_, '_> {
             A::Nombre(n) => match self.resolver_nombre(&n.texto) {
                 Some(Resuelto::Simbolo(Simbolo::Funcion(f))) => {
                     self.no_muta(muta, funcion.tramo);
+                    self.referir_funcion(n.tramo, f);
                     self.llamada_directa(f, None, argumentos, esperado, tramo)
                 }
                 Some(Resuelto::Simbolo(Simbolo::Nativa(nat))) => {
@@ -34,6 +35,7 @@ impl Comprobador<'_, '_> {
                 }
                 Some(Resuelto::Simbolo(Simbolo::Tipo(id))) => {
                     self.no_muta(muta, funcion.tramo);
+                    self.referir_tipo(n.tramo, id);
                     self.construir(id, argumentos, esperado, tramo)
                 }
                 Some(Resuelto::Local(_)) => self.llamada_valor(funcion, argumentos, tramo),
@@ -159,6 +161,7 @@ impl Comprobador<'_, '_> {
             Simbolo::Modulo(m) => match self.ctx.buscar_en_modulo(self.modulo, m, &nombre.texto) {
                 Some((Simbolo::Funcion(f), true)) => {
                     self.no_muta(muta, nombre.tramo);
+                    self.referir_funcion(nombre.tramo, f);
                     self.llamada_directa(f, None, argumentos, esperado, tramo)
                 }
                 Some((Simbolo::Tipo(id), true)) => self.construir(id, argumentos, esperado, tramo),
@@ -490,6 +493,7 @@ impl Comprobador<'_, '_> {
         let metodo =
             self.ctx.programa.metodo(&tipo, &nombre.texto).or_else(|| self.ctx.programa.metodo(&tipo, &canonico));
         if let Some(f) = metodo {
+            self.referir_funcion(nombre.tramo, f);
             let fun_muta = self.ctx.programa.funcion(f).muta;
             let receptor = self.receptor(base, valor, fun_muta, muta, &nombre.texto, nombre.tramo);
             return self.llamada_directa(f, Some(receptor), argumentos, esperado, tramo);

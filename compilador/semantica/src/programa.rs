@@ -1,5 +1,6 @@
-use crate::ir::{DefInterfaz, DefTipo, Funcion, Global, IdFuncion};
+use crate::ir::{DefInterfaz, DefTipo, Funcion, Global, IdFuncion, Referencia};
 use crate::tipos::{Entero, IdTipo, Mostrar, NombresTipos, Tipo};
+use fuente::Tramo;
 use std::collections::HashMap;
 
 /// Clave con la que se agrupan los métodos de un tipo.
@@ -43,6 +44,8 @@ pub struct Programa {
     pub metodos: HashMap<ClaveTipo, HashMap<String, IdFuncion>>,
     pub principal: Option<IdFuncion>,
     pub pruebas: Vec<IdFuncion>,
+    pub referencias: Vec<Referencia>,
+    pub tipos_expresion: Vec<(Tramo, Tipo)>,
 }
 
 impl NombresTipos for Programa {

@@ -329,6 +329,15 @@ impl<'a> Contexto<'a> {
                         None => Tipo::Error,
                     },
                     Simbolo::Tipo(id) => {
+                        if let Some(ultimo) = ruta.last() {
+                            let def = self.programa.tipos[id.0 as usize].tramo;
+                            self.programa.referencias.push(crate::ir::Referencia {
+                                uso: ultimo.tramo,
+                                definicion: Some(def),
+                                tipo: Tipo::Definido(id, Vec::new()),
+                                referido: crate::ir::Referido::Tipo(id),
+                            });
+                        }
                         let n = self.genericos_tipo.get(&id).map(|g| g.len()).unwrap_or(0);
                         match aridad(n, self, args_resueltos) {
                             Some(a) => Tipo::Definido(id, a),

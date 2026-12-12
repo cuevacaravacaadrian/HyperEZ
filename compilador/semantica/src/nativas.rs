@@ -95,6 +95,42 @@ pub fn metodo(receptor: &Tipo, nombre: &str) -> Option<(Nativa, bool, Vec<Tipo>,
     })
 }
 
+const NOMBRES_METODOS: &[&str] = &[
+    "len",
+    "push",
+    "pop",
+    "insert",
+    "remove",
+    "clear",
+    "pointer",
+    "byte",
+    "slice",
+    "compare",
+    "bytes",
+    "chars",
+    "to_int",
+    "to_float",
+    "offset",
+    "read",
+    "write",
+    "is_null",
+    "address",
+    "wrapping_add",
+    "wrapping_sub",
+    "wrapping_mul",
+    "to_text",
+    "debug",
+    "hash",
+];
+
+/// Métodos nativos disponibles para un tipo: (nombre, muta, parámetros, retorno).
+pub fn metodos_nativos(t: &Tipo) -> Vec<(&'static str, bool, Vec<Tipo>, Tipo)> {
+    NOMBRES_METODOS
+        .iter()
+        .filter_map(|n| metodo(t, n).filter(|m| !es_insegura(m.0)).map(|(_, muta, p, r)| (*n, muta, p, r)))
+        .collect()
+}
+
 /// Indica si una operación nativa solo puede usarse dentro de `unsafe`.
 pub fn es_insegura(n: Nativa) -> bool {
     matches!(
