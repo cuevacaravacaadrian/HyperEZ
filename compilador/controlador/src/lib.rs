@@ -1,12 +1,14 @@
 //! Controlador del compilador: carga proyectos, ejecuta las fases y produce ejecutables nativos.
 
 mod biblioteca;
+mod dependencias;
 mod herramientas;
 mod proyecto;
 
 pub use biblioteca::MODULOS;
+pub use dependencias::ARCHIVO_BLOQUEO;
 pub use herramientas::{ErrorHerramienta, Herramientas};
-pub use proyecto::{Manifiesto, Proyecto, cargar_proyecto};
+pub use proyecto::{Manifiesto, Proyecto, actualizar_dependencias, cargar_proyecto};
 
 use fuente::{Diagnostico, Fuentes, Gravedad, IdArchivo};
 use idiomas::Idioma;

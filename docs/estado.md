@@ -22,7 +22,7 @@ Funciona y está cubierto por pruebas:
 
 - Registros, elecciones, genéricos con restricciones, interfaces estructurales y métodos sobre tipos genéricos.
 - Opcionales, resultados, `?` y `else`. Cierres con captura por copia y estado propio.
-- Módulos, paquetes y dependencias por ruta.
+- Módulos, paquetes, dependencias por ruta y por git, y `hez.lock`.
 - Bloques `test`. `extern` para llamar a C, punteros en `unsafe`.
 - Comprobación de límites y de división entre cero. Desbordamiento comprobado en depuración.
 - Mensajes de error con la ubicación y el código fuente subrayado, en inglés y en español.
@@ -48,8 +48,11 @@ Limitaciones conocidas:
 
 ## Paquetes
 
-- Solo hay dependencias por ruta local. El manifiesto acepta `git` y `version`, pero todavía no se descargan.
-- No hay archivo de bloqueo ni registro central de paquetes.
+- No hay registro central de paquetes: una dependencia con solo `version` da un error. Las dependencias `git`
+  necesitan tener `git` instalado.
+- No se resuelven versiones. Si dos paquetes piden la misma dependencia desde orígenes distintos, la compilación
+  se detiene con un error.
+- Dentro de una dependencia, sus módulos se importan con el nombre que le da el paquete que la usa.
 
 ## Gráficos
 

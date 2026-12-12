@@ -25,6 +25,9 @@ pub struct Paquete {
 pub struct Dependencia {
     pub path: Option<String>,
     pub git: Option<String>,
+    pub rev: Option<String>,
+    pub tag: Option<String>,
+    pub branch: Option<String>,
     pub version: Option<String>,
 }
 
@@ -90,7 +93,7 @@ pub fn cargar_proyecto(ruta: &Path) -> Result<Proyecto, String> {
             .and_then(buscar_manifiesto)
             .filter(|m| m.parent().is_some_and(|p| ruta.starts_with(p.join("src"))));
         if let Some(m) = es_parte_de_paquete {
-            return cargar_paquete(m.parent().unwrap_or(Path::new(".")));
+            return cargar_paquete(m.parent().unwrap_or(Path::new(".")), false);
         }
         let nombre = nombre_valido(&ruta.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default());
         let texto = std::fs::read_to_string(&ruta).map_err(|e| format!("{}: {e}", ruta.display()))?;
@@ -105,15 +108,26 @@ pub fn cargar_proyecto(ruta: &Path) -> Result<Proyecto, String> {
         });
     }
     if ruta.join("hez.toml").is_file() {
-        return cargar_paquete(&ruta);
+        return cargar_paquete(&ruta, false);
     }
     match buscar_manifiesto(&ruta) {
-        Some(m) => cargar_paquete(m.parent().unwrap_or(Path::new("."))),
+        Some(m) => cargar_paquete(m.parent().unwrap_or(Path::new(".")), false),
         None => Err(format!("{}: no `hez.toml` and not a .hez file", ruta.display())),
     }
 }
 
-fn cargar_paquete(raiz: &Path) -> Result<Proyecto, String> {
+/// Vuelve a resolver las dependencias git del paquete que contiene `ruta`
+/// sin respetar los commits fijados y actualiza `hez.lock`.
+pub fn actualizar_dependencias(ruta: &Path) -> Result<Proyecto, String> {
+    let ruta = crate::ruta_absoluta(ruta);
+    let inicio = if ruta.is_file() { ruta.parent().map(Path::to_path_buf).unwrap_or_default() } else { ruta };
+    match buscar_manifiesto(&inicio) {
+        Some(m) => cargar_paquete(m.parent().unwrap_or(Path::new(".")), true),
+        None => Err(format!("{}: no `hez.toml`", inicio.display())),
+    }
+}
+
+fn cargar_paquete(raiz: &Path, actualizar: bool) -> Result<Proyecto, String> {
     let ruta_manifiesto = raiz.join("hez.toml");
     let texto = std::fs::read_to_string(&ruta_manifiesto).map_err(|e| format!("{}: {e}", ruta_manifiesto.display()))?;
     let manifiesto: Manifiesto = toml::from_str(&texto).map_err(|e| format!("{}: {e}", ruta_manifiesto.display()))?;
@@ -129,19 +143,16 @@ fn cargar_paquete(raiz: &Path) -> Result<Proyecto, String> {
         }
         None => return Err(format!("{}: src/main.hez (or src/principal.hez) not found", raiz.display())),
     }
-    for (nombre, dep) in &manifiesto.dependencies {
-        let Some(p) = &dep.path else {
-            return Err(format!("dependency `{nombre}`: only `path` dependencies are supported in this version"));
-        };
-        let carpeta = raiz.join(p);
-        let dsrc = carpeta.join("src");
+    for dep in crate::dependencias::resolver(raiz, &manifiesto, actualizar)? {
+        let dsrc = dep.carpeta.join("src");
         let mut propios = Vec::new();
         recorrer(&dsrc, &dsrc, &mut propios);
         if propios.is_empty() {
-            return Err(format!("dependency `{nombre}`: {} has no .hez files", dsrc.display()));
+            return Err(format!("dependency `{}`: {} has no .hez files", dep.nombre, dsrc.display()));
         }
         for (m, ruta) in propios {
-            let modulo = if m == "lib" || m == "biblioteca" { nombre.clone() } else { format!("{nombre}.{m}") };
+            let modulo =
+                if m == "lib" || m == "biblioteca" { dep.nombre.clone() } else { format!("{}.{m}", dep.nombre) };
             archivos.push((modulo, ruta));
         }
     }

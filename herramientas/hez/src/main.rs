@@ -81,6 +81,7 @@ fn canonica(orden: &str) -> &str {
         "formatear" | "fmt" | "format" => "fmt",
         "servidor" | "lsp" => "lsp",
         "doc" | "documentar" => "doc",
+        "actualizar" | "update" => "update",
         _ => orden,
     }
 }
@@ -125,6 +126,16 @@ fn main() -> ExitCode {
             servidor::ejecutar();
             ExitCode::SUCCESS
         }
+        "update" => match controlador::actualizar_dependencias(&ruta_entrada(&a)) {
+            Ok(p) => {
+                eprintln!("{} {}", t.actualizado, p.raiz.join(controlador::ARCHIVO_BLOQUEO).display());
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{e}");
+                ExitCode::FAILURE
+            }
+        },
         "check" => comprobar(&a, t),
         "build" => construir(&a, t, false).map(|_| ExitCode::SUCCESS).unwrap_or_else(|c| c),
         "run" => ejecutar(&a, t, false),

@@ -13,6 +13,7 @@ Cada orden tiene nombre en inglés y en español.
 | `hez test [ruta] [filtro]` | `probar` | Compila en modo pruebas y ejecuta los bloques `test` |
 | `hez fmt [rutas] [--check]` | `formatear` | Formatea archivos o carpetas; con `--check` solo indica cuáles cambiarían |
 | `hez doc [ruta\|std] [-o carpeta]` | `documentar` | Genera documentación Markdown de los elementos públicos |
+| `hez update [ruta]` | `actualizar` | Vuelve a descargar las dependencias `git` y renueva `hez.lock` |
 | `hez lsp` | `servidor` | Inicia el servidor de lenguaje por la entrada y salida estándar |
 | `hez languages` | `idiomas` | Lista los idiomas incluidos |
 | `hez version` | `versión` | Muestra la versión y el clang que se usará |
@@ -35,7 +36,7 @@ Si no se indica una ruta, se busca un `hez.toml` en la carpeta actual o en las s
 | Variable | Qué hace |
 |---|---|
 | `HEZ_CLANG` | Ruta de clang |
-| `HEZ_CACHE` | Carpeta de la caché de compilación |
+| `HEZ_CACHE` | Carpeta de la caché de compilación y de las dependencias `git` |
 | `HEZ_IDIOMA` | Idioma de los mensajes |
 | `NO_COLOR` | Desactiva los colores en los mensajes |
 

@@ -15,6 +15,7 @@ pub struct Textos {
     pub sin_formato: &'static str,
     pub no_formateable: &'static str,
     pub documentado: &'static str,
+    pub actualizado: &'static str,
 }
 
 const ES: Textos = Textos {
@@ -32,6 +33,7 @@ const ES: Textos = Textos {
                         formatea archivos .hez (o comprueba si lo están)
   doc [ruta|std] [-o carpeta]
                         genera documentación Markdown de los elementos públicos
+  actualizar [ruta]     descarga de nuevo las dependencias git y renueva hez.lock
   servidor              inicia el servidor de lenguaje (LSP) por stdio
   idiomas               lista los idiomas incluidos
   versión               muestra la versión y el compilador nativo
@@ -44,7 +46,7 @@ Opciones:
   --ir                  conserva el IR de LLVM generado
   --tiempos             muestra el tiempo de cada fase
 
-Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, lsp.",
+Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, update, lsp.",
     opcion_desconocida: "opción desconocida",
     orden_desconocida: "orden desconocida",
     sin_errores: "sin errores:",
@@ -59,6 +61,7 @@ Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, 
     sin_formato: "sin formatear:",
     no_formateable: "no se puede formatear (errores léxicos):",
     documentado: "documentación generada en",
+    actualizado: "dependencias actualizadas:",
 };
 
 const EN: Textos = Textos {
@@ -75,6 +78,7 @@ Commands:
                         format .hez files (or check that they are formatted)
   doc [path|std] [-o dir]
                         write Markdown documentation of the public items
+  update [path]         fetch git dependencies again and refresh hez.lock
   lsp                   start the language server (LSP) over stdio
   languages             list the built-in languages
   version               show the version and the native backend
@@ -87,7 +91,7 @@ Options:
   --emit-ir             keep the generated LLVM IR
   --times               print the time of each phase
 
-Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, probar, formatear, servidor.",
+Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, probar, formatear, actualizar, servidor.",
     opcion_desconocida: "unknown option",
     orden_desconocida: "unknown command",
     sin_errores: "no errors:",
@@ -102,6 +106,7 @@ Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, pr
     sin_formato: "not formatted:",
     no_formateable: "cannot format (lexical errors):",
     documentado: "documentation written to",
+    actualizado: "dependencies updated:",
 };
 
 fn idioma_sistema() -> Option<String> {

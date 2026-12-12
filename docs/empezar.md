@@ -79,13 +79,19 @@ language = "es"
 
 [dependencies]
 utilidades = { path = "../utilidades" }
+colores = { git = "https://example.com/colores.git", tag = "v1.2" }
 ```
 
 - El módulo raíz es `src/main.hez` o `src/principal.hez` para un programa, y `src/lib.hez` o
   `src/biblioteca.hez` para una biblioteca.
 - Cada archivo de `src/` es un módulo: `src/datos/csv.hez` se importa con `use datos.csv`.
-- Las dependencias se indican por ruta. El módulo raíz de una dependencia se importa con su nombre, y el resto con
-  `use nombre.modulo`.
+- Una dependencia se indica por `path` o por `git`. El módulo raíz de una dependencia se importa con su nombre, y
+  el resto con `use nombre.modulo`. Las dependencias de una dependencia también se cargan.
+- En una dependencia `git` se puede fijar `tag`, `branch` o `rev` (un commit). Sin ninguno, se usa la rama principal
+  del repositorio.
+- La primera compilación descarga cada repositorio en la caché y escribe en `hez.lock` el commit usado. Las
+  siguientes usan ese commit sin conectarse a la red. Conviene guardar `hez.lock` en el control de versiones.
+- `hez update` (o `hez actualizar`) vuelve a consultar los repositorios y renueva `hez.lock`.
 - Los ejecutables se generan en `objetivo/depuracion` y `objetivo/optimizado`.
 - En un paquete, los argumentos del programa van después de `--`: `hez run -- añadir "Comprar pan"`.
 

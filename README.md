@@ -51,7 +51,7 @@ Hi, I'm Ana and I'm 31
 | Compilador (`hez build`) | Análisis léxico y sintáctico, comprobación de tipos con genéricos e interfaces, generación de LLVM IR y enlace con clang |
 | Ejecución | Recuento de referencias con copia al escribir; comprobación de límites y de desbordamiento en depuración |
 | Biblioteca estándar | Texto, listas, diccionarios, matemáticas, archivos, sistema, tiempo, números aleatorios, lienzos y ventanas ([referencia](docs/biblioteca/README.md)) |
-| Paquetes | `hez.toml`, módulos por carpetas y dependencias locales por ruta |
+| Paquetes | `hez.toml`, módulos por carpetas, dependencias por ruta y por git fijadas en `hez.lock` |
 | Pruebas | Bloques `test` / `prueba` y `hez test` |
 | Plataformas | Windows y Linux x86-64, verificadas con todas las pruebas ([detalles](docs/estado.md)) |
 | Herramientas | Formateador (`hez fmt`), documentación (`hez doc`), servidor de lenguaje (`hez lsp`), depuración con gdb |
