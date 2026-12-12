@@ -1,4 +1,4 @@
-//! Compila y ejecuta los programas completos de la documentación (`README.md` y `docs/`).
+//! Compila y ejecuta los programas completos de la documentación (`README.md`, `README.en.md` y `docs/`).
 //!
 //! Un bloque ```hez que define `main()` o `principal()` es un programa completo. Si le sigue un bloque
 //! ```salida, la salida estándar del programa debe coincidir con él.
@@ -16,7 +16,7 @@ struct Programa {
 
 fn documentos() -> Vec<PathBuf> {
     let raiz = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let mut rutas = vec![raiz.join("README.md")];
+    let mut rutas = vec![raiz.join("README.md"), raiz.join("README.en.md")];
     let mut pendientes = vec![raiz.join("docs")];
     while let Some(carpeta) = pendientes.pop() {
         let Ok(lectura) = std::fs::read_dir(&carpeta) else { continue };

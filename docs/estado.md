@@ -78,7 +78,8 @@ Limitaciones conocidas:
 | Servidor de lenguaje | Probado con una sesión LSP completa en las pruebas automáticas |
 | Extensión de VS Code | Empaquetada e instalada en VS Code en Windows. Su interfaz no se ha probado de forma automática |
 | Depurador | gdb con los *pretty printers* de HyperEZ, probado de forma automática (modo por lotes y modo MI). La depuración desde la interfaz de VS Code (extensión C/C++) no se ha probado de forma automática |
-| Scripts de instalación | `instalar.ps1` probado en Windows. `instalar.sh` probado con Git Bash, no en Linux |
+| Scripts de instalación | `instalar.ps1` y `descargar.ps1` probados en Windows. `descargar.sh` probado en Linux (WSL) con un paquete local. `instalar.sh` probado con Git Bash, no en Linux |
+| Publicación | [.github/workflows/publicar.yml](../.github/workflows/publicar.yml) compila los binarios de Windows, Linux y macOS y la extensión al subir una etiqueta `v*`. Todavía no se ha ejecutado, así que aún no hay binarios publicados y los instaladores de una sola orden fallarán hasta la primera publicación |
 | Perfilador | `hez run --profile`, probado de forma automática en Windows y Linux |
 | Integración continua | [.github/workflows/pruebas.yml](../.github/workflows/pruebas.yml), Linux y Windows, solo se lanza a mano. Todavía no se ha ejecutado en GitHub |
 | Rendimiento | Comparación medida con C en Windows: [rendimiento/README.md](../rendimiento/README.md) |

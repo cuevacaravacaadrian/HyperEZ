@@ -4,6 +4,9 @@
   "description": "%descripcion%",
   "version": "2.0.0",
   "publisher": "hyperez",
+  "icon": "imagenes/icono.png",
+  "repository": { "type": "git", "url": "https://github.com/cuevacaravacaadrian/HyperEZ.git" },
+  "galleryBanner": { "color": "#0d1117", "theme": "dark" },
   "license": "MIT OR Apache-2.0",
   "engines": { "vscode": "^1.90.0" },
   "categories": ["Programming Languages", "Formatters", "Snippets"],
@@ -16,6 +19,7 @@
         "id": "hez",
         "aliases": ["HyperEZ", "hez"],
         "extensions": [".hez"],
+        "icon": { "light": "./imagenes/archivo.png", "dark": "./imagenes/archivo.png" },
         "configuration": "./language-configuration.json"
       }
     ],

@@ -4,8 +4,8 @@
 
 | Herramienta | Para qué | Cómo conseguirla |
 |---|---|---|
-| Rust 1.99 | Compilar el compilador | [rustup.rs](https://rustup.rs). `rust-toolchain.toml` fija la versión y rustup la instala sola |
-| clang | Generar ejecutables nativos a partir del LLVM IR | Windows: MSYS2 (`pacman -S mingw-w64-ucrt-x86_64-clang`). Linux: el paquete `clang` de la distribución |
+| Rust 1.99 | Compilar el compilador (no hace falta con el binario precompilado) | [rustup.rs](https://rustup.rs). `rust-toolchain.toml` fija la versión y rustup la instala sola |
+| clang | Generar ejecutables nativos a partir del LLVM IR | Windows: MSYS2 (`pacman -S mingw-w64-ucrt-x86_64-clang`). Linux: el paquete `clang` de la distribución. macOS: `xcode-select --install` (sin probar) |
 | VS Code (opcional) | Editar con resaltado, diagnósticos y autocompletado | [code.visualstudio.com](https://code.visualstudio.com) |
 
 `hez` busca clang en este orden: la variable `HEZ_CLANG`, el `PATH` y las rutas de instalación habituales
@@ -13,22 +13,46 @@
 
 ## Instalación
 
-Desde la raíz del repositorio:
+Hay cuatro formas. Todas dejan la orden `hez` lista; clang se instala aparte (ver la tabla de requisitos).
+
+**Binario precompilado.** Descarga la última versión publicada:
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/cuevacaravacaadrian/HyperEZ/main/herramientas/instalar/descargar.ps1 | iex
+```
+
+```sh
+# Linux x86-64 y macOS Apple Silicon
+curl -fsSL https://raw.githubusercontent.com/cuevacaravacaadrian/HyperEZ/main/herramientas/instalar/descargar.sh | sh
+```
+
+**Con Cargo**, en cualquier sistema con Rust:
+
+```sh
+cargo install --git https://github.com/cuevacaravacaadrian/HyperEZ hez --locked
+```
+
+**Desde el código.** Desde la raíz del repositorio:
 
 ```sh
 # Windows (PowerShell)
 ./herramientas/instalar/instalar.ps1
 
-# Linux
+# Linux y macOS
 ./herramientas/instalar/instalar.sh
 ```
 
 El script compila `hez` en modo optimizado y lo copia a `%LOCALAPPDATA%\HyperEZ\bin` (Windows) o a
-`~/.hyperez/bin` (Linux). También instala la extensión de VS Code si encuentran `code` y `npm`. Después, añade esa
-carpeta al `PATH`.
+`~/.hyperez/bin` (Linux y macOS). También instala la extensión de VS Code si encuentra `code` y `npm`. Después,
+añade esa carpeta al `PATH`.
 
-Sin instalar nada, también puedes usar directamente `cargo run --release -p hez -- <orden>` o
-`target/release/hez`.
+**Sin instalar nada**: `cargo run --release -p hez -- <orden>` o `target/release/hez`.
+
+| Variable | Para qué |
+|---|---|
+| `HEZ_DESTINO` | Carpeta donde instalan `hez` los scripts |
+| `HEZ_ARCHIVO` | Archivo o URL que descargan `descargar.ps1` y `descargar.sh` en lugar de la última publicación |
 
 ## El primer programa
 

@@ -1,0 +1,80 @@
+name: publicar
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hez:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            paquete: hez-windows-x86_64
+          - os: ubuntu-22.04
+            paquete: hez-linux-x86_64
+          - os: macos-14
+            paquete: hez-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: compilar
+        run: cargo build --release -p hez --locked
+      - name: empaquetar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory paquete | Out-Null
+          Copy-Item target/release/hez.exe, README.md, LICENSE-MIT, LICENSE-APACHE paquete/
+          Compress-Archive -Path paquete/* -DestinationPath "${{ matrix.paquete }}.zip"
+      - name: empaquetar (Linux y macOS)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir paquete
+          cp target/release/hez README.md LICENSE-MIT LICENSE-APACHE paquete/
+          tar -czf "${{ matrix.paquete }}.tar.gz" -C paquete .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.paquete }}
+          path: ${{ matrix.paquete }}.*
+
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: empaquetar
+        working-directory: editores/vscode
+        run: |
+          npm ci --no-audit --no-fund
+          npx vsce package --skip-license --out ../../hyperez.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hyperez-vsix
+          path: hyperez.vsix
+
+  publicar:
+    needs: [hez, extension]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: HyperEZ ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            hez-windows-x86_64.zip
+            hez-linux-x86_64.tar.gz
+            hez-macos-arm64.tar.gz
+            hyperez.vsix
