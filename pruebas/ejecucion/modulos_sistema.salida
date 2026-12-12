@@ -8,7 +8,7 @@ ok(true)
 ["línea 1", "línea 2"] 18 true true true
 ok(["datos ñ.txt"])
 err(not found)
-error: Invalid argument
+error: not found
 ok(true) ok(["otro.txt"])
 ok(true) ok([])
 c.tar.gz gz none

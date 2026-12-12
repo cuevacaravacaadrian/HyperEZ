@@ -175,13 +175,19 @@ pub fn construir(
         None => carpeta.join(format!("{}{sufijo}{}", proyecto.nombre, if es_windows { ".exe" } else { "" })),
     };
     let t = Instant::now();
+    let ventanas = analisis.modulos.iter().any(|(m, _)| m == "std.window");
+    let mut bibliotecas = modulo.bibliotecas.clone();
+    if ventanas {
+        let sistema: &[&str] = if es_windows { &["user32", "gdi32"] } else { &["X11"] };
+        bibliotecas.extend(sistema.iter().map(|b| b.to_string()));
+    }
     let entorno = herramientas
-        .entorno_compilado(opciones.objetivo.as_deref(), opciones.optimizar)
+        .entorno_compilado(opciones.objetivo.as_deref(), opciones.optimizar, ventanas)
         .map_err(ErrorConstruccion::Herramienta)?;
     tiempos.push(("entorno", t.elapsed().as_secs_f64()));
     let t = Instant::now();
     herramientas
-        .enlazar(&ruta_ir, &entorno, &ejecutable, opciones.optimizar, opciones.objetivo.as_deref(), &modulo.bibliotecas)
+        .enlazar(&ruta_ir, &entorno, &ejecutable, opciones.optimizar, opciones.objetivo.as_deref(), &bibliotecas)
         .map_err(ErrorConstruccion::Herramienta)?;
     tiempos.push(("llvm", t.elapsed().as_secs_f64()));
     let ir = if opciones.conservar_ir { Some(ruta_ir) } else { None };

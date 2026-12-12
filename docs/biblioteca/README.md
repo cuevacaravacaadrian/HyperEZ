@@ -9,3 +9,5 @@
 - [std.os](std.os.md)
 - [std.time](std.time.md)
 - [std.random](std.random.md)
+- [std.canvas](std.canvas.md)
+- [std.window](std.window.md)

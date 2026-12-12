@@ -1,0 +1,130 @@
+--- Lienzos: imágenes en memoria para dibujar figuras y texto, y leer o guardar archivos BMP.
+---
+--- Los colores son enteros `0xRRGGBB`. El byte alto indica la transparencia: 0 es opaco y 255, invisible.
+
+extern "c" {
+    @name("hez_lienzo_limpiar") c_clear(var pixels: [U32], width: Int, height: Int, color: Int)
+    @name("hez_lienzo_punto") c_pixel(var pixels: [U32], width: Int, height: Int, x: Int, y: Int, color: Int)
+    @name("hez_lienzo_rectangulo") c_rect(var pixels: [U32], width: Int, height: Int, x: Int, y: Int, w: Int, h: Int, color: Int)
+    @name("hez_lienzo_linea") c_line(var pixels: [U32], width: Int, height: Int, x0: Int, y0: Int, x1: Int, y1: Int, thickness: Int, color: Int)
+    @name("hez_lienzo_circulo") c_circle(var pixels: [U32], width: Int, height: Int, cx: Int, cy: Int, r: Int, fill: I32, color: Int)
+    @name("hez_lienzo_texto") c_text(var pixels: [U32], width: Int, height: Int, x: Int, y: Int, text: Text, scale: Int, color: Int) -> Int
+    @name("hez_lienzo_medir") c_measure(text: Text, scale: Int) -> Int
+    @name("hez_lienzo_copiar") c_blit(var pixels: [U32], width: Int, height: Int, source: [U32], sw: Int, sh: Int, x: Int, y: Int)
+    @name("hez_lienzo_guardar_bmp") c_save_bmp(path: Text, pixels: [U32], width: Int, height: Int) -> I32
+    @name("hez_lienzo_leer_bmp") c_load_bmp(path: Text, var pixels: [U32], var width: Int, var height: Int) -> I32
+}
+
+--- Negro.
+pub BLACK = 0x000000
+
+--- Blanco.
+pub WHITE = 0xffffff
+
+--- Rojo.
+pub RED = 0xff0000
+
+--- Verde.
+pub GREEN = 0x00c000
+
+--- Azul.
+pub BLUE = 0x0000ff
+
+--- Amarillo.
+pub YELLOW = 0xffff00
+
+--- Naranja.
+pub ORANGE = 0xff8000
+
+--- Morado.
+pub PURPLE = 0x8000ff
+
+--- Gris.
+pub GRAY = 0x808080
+
+--- Color a partir de sus componentes rojo, verde y azul (0 a 255).
+pub rgb(r: Int, g: Int, b: Int) -> Int = (clamp(r, 0, 255) << 16) | (clamp(g, 0, 255) << 8) | clamp(b, 0, 255)
+
+--- Color con opacidad `alpha` (255 opaco, 0 invisible).
+pub rgba(r: Int, g: Int, b: Int, alpha: Int) -> Int = ((255 - clamp(alpha, 0, 255)) << 24) | rgb(r, g, b)
+
+--- Una imagen de `width` × `height` píxeles.
+pub Canvas { pub width: Int, pub height: Int, pub pixels: [U32] }
+
+--- Lienzo nuevo, relleno de negro.
+pub canvas(width: Int, height: Int) -> Canvas = Canvas(width: width, height: height, pixels: repeat_value(0 as U32, width * height))
+
+--- Rellena todo el lienzo de un color.
+pub Canvas.clear!(color: Int) { c_clear(var self.pixels, self.width, self.height, color) }
+
+--- Pinta un píxel.
+pub Canvas.pixel!(x: Int, y: Int, color: Int) { c_pixel(var self.pixels, self.width, self.height, x, y, color) }
+
+--- Color del píxel (`x`, `y`), o `none` si está fuera del lienzo.
+pub Canvas.get(x: Int, y: Int) -> Int? {
+    if x < 0 || y < 0 || x >= self.width || y >= self.height { return none }
+    self.pixels[y * self.width + x] as Int
+}
+
+--- Rectángulo relleno con la esquina superior izquierda en (`x`, `y`).
+pub Canvas.rect!(x: Int, y: Int, w: Int, h: Int, color: Int) {
+    c_rect(var self.pixels, self.width, self.height, x, y, w, h, color)
+}
+
+--- Borde de un rectángulo.
+pub Canvas.frame!(x: Int, y: Int, w: Int, h: Int, color: Int) {
+    self.rect!(x, y, w, 1, color)
+    self.rect!(x, y + h - 1, w, 1, color)
+    self.rect!(x, y, 1, h, color)
+    self.rect!(x + w - 1, y, 1, h, color)
+}
+
+--- Línea de un píxel de grosor.
+pub Canvas.line!(x0: Int, y0: Int, x1: Int, y1: Int, color: Int) {
+    c_line(var self.pixels, self.width, self.height, x0, y0, x1, y1, 1, color)
+}
+
+--- Línea del grosor indicado.
+pub Canvas.thick_line!(x0: Int, y0: Int, x1: Int, y1: Int, thickness: Int, color: Int) {
+    c_line(var self.pixels, self.width, self.height, x0, y0, x1, y1, thickness, color)
+}
+
+--- Circunferencia con centro (`cx`, `cy`).
+pub Canvas.circle!(cx: Int, cy: Int, r: Int, color: Int) {
+    c_circle(var self.pixels, self.width, self.height, cx, cy, r, 0, color)
+}
+
+--- Círculo relleno.
+pub Canvas.disc!(cx: Int, cy: Int, r: Int, color: Int) {
+    c_circle(var self.pixels, self.width, self.height, cx, cy, r, 1, color)
+}
+
+--- Escribe `text` con la fuente incluida (6 × 10 píxeles por carácter, multiplicados por `scale`) y devuelve el ancho dibujado.
+pub Canvas.text!(x: Int, y: Int, text: Text, color: Int, scale: Int) -> Int {
+    c_text(var self.pixels, self.width, self.height, x, y, text, scale, color)
+}
+
+--- Copia otro lienzo con su esquina superior izquierda en (`x`, `y`), respetando la transparencia.
+pub Canvas.draw!(image: Canvas, x: Int, y: Int) {
+    c_blit(var self.pixels, self.width, self.height, image.pixels, image.width, image.height, x, y)
+}
+
+--- Guarda el lienzo como BMP de 24 bits.
+pub Canvas.save_bmp(path: Text) -> Bool ! Text {
+    if c_save_bmp(path, self.pixels, self.width, self.height) == 0 { fail "cannot write '{path}'" }
+    true
+}
+
+--- Ancho en píxeles que ocupa `text` con la escala dada.
+pub text_width(text: Text, scale: Int) -> Int = c_measure(text, scale)
+
+--- Lee un BMP sin comprimir de 24 o 32 bits.
+pub load_bmp(path: Text) -> Canvas ! Text {
+    var width = 0
+    var height = 0
+    var nothing: [U32] = []
+    if c_load_bmp(path, var nothing, var width, var height) == 0 { fail "cannot read BMP '{path}'" }
+    var image = canvas(width, height)
+    if c_load_bmp(path, var image.pixels, var width, var height) != 1 { fail "cannot read BMP '{path}'" }
+    image
+}

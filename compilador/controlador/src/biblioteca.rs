@@ -9,4 +9,6 @@ pub const MODULOS: &[(&str, &str)] = &[
     ("std.os", include_str!("../../../biblioteca/std/os.hez")),
     ("std.time", include_str!("../../../biblioteca/std/time.hez")),
     ("std.random", include_str!("../../../biblioteca/std/random.hez")),
+    ("std.canvas", include_str!("../../../biblioteca/std/canvas.hez")),
+    ("std.window", include_str!("../../../biblioteca/std/window.hez")),
 ];

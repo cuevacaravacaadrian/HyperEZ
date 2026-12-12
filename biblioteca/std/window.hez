@@ -1,0 +1,93 @@
+--- Ventanas: muestran un lienzo y entregan los eventos de teclado y ratón.
+---
+--- En Windows usa la API de ventanas del sistema y en Linux, X11.
+
+use std.canvas.{Canvas, canvas}
+
+extern "c" {
+    @name("hez_ventana_abrir") c_open(title: Text, width: Int, height: Int) -> Ptr[U8]
+    @name("hez_ventana_mostrar") c_show(handle: Ptr[U8], pixels: [U32])
+    @name("hez_ventana_cerrar") c_close(handle: Ptr[U8])
+    @name("hez_ventana_abierta") c_is_open(handle: Ptr[U8]) -> I32
+    @name("hez_ventana_evento") c_event(handle: Ptr[U8], var a: Int, var b: Int, var c: Int) -> Int
+}
+
+--- Algo que ha ocurrido en la ventana. Las coordenadas del ratón son las del lienzo.
+pub Event {
+    | close
+    | key_down(key: Text)
+    | key_up(key: Text)
+    | typed(char: Char)
+    | mouse_down(x: Int, y: Int, button: Int)
+    | mouse_up(x: Int, y: Int, button: Int)
+    | mouse_move(x: Int, y: Int)
+    | wheel(delta: Int)
+    | resize(width: Int, height: Int)
+}
+
+--- Una ventana abierta con su lienzo, del mismo tamaño que el área de dibujo.
+pub Window { handle: Ptr[U8], pub canvas: Canvas }
+
+--- Abre una ventana de `width` × `height` píxeles.
+pub open(title: Text, width: Int, height: Int) -> Window ! Text {
+    handle = c_open(title, width, height)
+    if handle.is_null() { fail "cannot open a window (is there a graphical display?)" }
+    Window(handle: handle, canvas: canvas(width, height))
+}
+
+--- Indica si la ventana sigue abierta (se cierra al pulsar su botón de cerrar).
+pub Window.is_open() -> Bool = c_is_open(self.handle) != 0
+
+--- Muestra el contenido actual del lienzo.
+pub Window.show() { c_show(self.handle, self.canvas.pixels) }
+
+--- Cierra la ventana.
+pub Window.close() { c_close(self.handle) }
+
+--- Eventos ocurridos desde la última llamada.
+pub Window.events() -> [Event] {
+    var out: [Event] = []
+    var a = 0
+    var b = 0
+    var c = 0
+    loop {
+        kind = c_event(self.handle, var a, var b, var c)
+        if kind == 0 { break }
+        when kind {
+            1 => out.push!(.close),
+            2 => out.push!(.key_down(key: key_name(a))),
+            3 => out.push!(.key_up(key: key_name(a))),
+            4 => out.push!(.mouse_down(x: a, y: b, button: c)),
+            5 => out.push!(.mouse_up(x: a, y: b, button: c)),
+            6 => out.push!(.mouse_move(x: a, y: b)),
+            7 => out.push!(.resize(width: a, height: b)),
+            8 => out.push!(.typed(char: a as Char)),
+            else => out.push!(.wheel(delta: a)),
+        }
+    }
+    out
+}
+
+--- Nombre de una tecla: `a`…`z`, `0`…`9`, `space`, `enter`, `escape`, `left`, `f1`…
+pub key_name(code: Int) -> Text = when code {
+    8 => "backspace",
+    9 => "tab",
+    13 => "enter",
+    27 => "escape",
+    32 => "space",
+    127 => "delete",
+    1001 => "left",
+    1002 => "right",
+    1003 => "up",
+    1004 => "down",
+    1010 => "shift",
+    1011 => "ctrl",
+    1012 => "alt",
+    1020 => "home",
+    1021 => "end",
+    1022 => "page_up",
+    1023 => "page_down",
+    _ if code >= 1101 && code <= 1112 => "f{code - 1100}",
+    _ if code >= 48 && code <= 122 => text_from_char(code as Char),
+    else => "unknown",
+}

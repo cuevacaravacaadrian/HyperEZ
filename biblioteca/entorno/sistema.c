@@ -67,7 +67,20 @@ static FILE *hez_abrir(HezTexto *ruta, const char *modo) { return fopen(ruta->da
 static int hez_estado(HezTexto *ruta, struct stat *st) { return stat(ruta->datos, st); }
 #endif
 
+FILE *hez_abrir_archivo(HezTexto *ruta, int32_t escribir) {
+    if (ruta->largo == 0) {
+        errno = ENOENT;
+        return NULL;
+    }
+#ifdef _WIN32
+    return hez_abrir(ruta, escribir ? L"wb" : L"rb");
+#else
+    return hez_abrir(ruta, escribir ? "wb" : "rb");
+#endif
+}
+
 int32_t hez_archivo_leer(HezTexto *ruta, HezTexto **salida) {
+    if (ruta->largo == 0) return hez_error_de(ENOENT, salida);
 #ifdef _WIN32
     FILE *f = hez_abrir(ruta, L"rb");
 #else

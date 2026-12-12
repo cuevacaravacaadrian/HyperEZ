@@ -6,7 +6,12 @@ const ENTORNO: &[(&str, &str)] = &[
     ("entorno.c", include_str!("../../../biblioteca/entorno/entorno.c")),
     ("texto.c", include_str!("../../../biblioteca/entorno/texto.c")),
     ("sistema.c", include_str!("../../../biblioteca/entorno/sistema.c")),
+    ("lienzo.c", include_str!("../../../biblioteca/entorno/lienzo.c")),
+    ("ventana.c", include_str!("../../../biblioteca/entorno/ventana.c")),
 ];
+
+/// Parte del entorno que solo se compila y enlaza si el programa abre ventanas.
+const VENTANA: &str = "ventana.c";
 
 /// Error al localizar o ejecutar la cadena de herramientas nativa.
 #[derive(Debug)]
@@ -156,7 +161,12 @@ impl Herramientas {
     }
 
     /// Compila (una vez por versión, objetivo y perfil) el entorno de ejecución en C.
-    pub fn entorno_compilado(&self, objetivo: Option<&str>, optimizar: bool) -> Result<Vec<PathBuf>, ErrorHerramienta> {
+    pub fn entorno_compilado(
+        &self,
+        objetivo: Option<&str>,
+        optimizar: bool,
+        ventanas: bool,
+    ) -> Result<Vec<PathBuf>, ErrorHerramienta> {
         let perfil = if optimizar { "O2" } else { "O0" };
         let mut partes: Vec<&str> = ENTORNO.iter().flat_map(|(n, t)| [*n, *t]).collect();
         let clang = self.clang.to_string_lossy();
@@ -165,7 +175,7 @@ impl Herramientas {
         let carpeta = carpeta_cache().join("entorno").join(&clave);
         let objetos: Vec<PathBuf> = ENTORNO
             .iter()
-            .filter(|(n, _)| n.ends_with(".c"))
+            .filter(|(n, _)| n.ends_with(".c") && (ventanas || *n != VENTANA))
             .map(|(n, _)| carpeta.join(n.replace(".c", ".o")))
             .collect();
         if objetos.iter().all(|o| o.is_file()) {

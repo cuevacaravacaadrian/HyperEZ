@@ -1,0 +1,45 @@
+use std.canvas
+use std.fs
+
+main() {
+    var c = canvas.canvas(40, 30)
+    c.clear!(canvas.WHITE)
+    c.rect!(2, 2, 5, 4, canvas.RED)
+    c.frame!(10, 2, 6, 6, canvas.BLUE)
+    c.line!(0, 29, 39, 0, canvas.BLACK)
+    c.disc!(30, 20, 4, canvas.GREEN)
+    c.circle!(30, 20, 7, canvas.PURPLE)
+    c.rect!(0, 0, 2, 2, canvas.rgba(0, 0, 0, 128))
+    print(c.get(3, 3), c.get(2, 2) == some(canvas.RED), c.get(8, 3) == some(canvas.WHITE))
+    print(c.get(10, 4) == some(canvas.BLUE), c.get(12, 4) == some(canvas.WHITE))
+    print(c.get(30, 20) == some(canvas.GREEN), c.get(37, 20) == some(canvas.PURPLE), c.get(40, 0))
+    print(c.get(0, 29) == some(canvas.BLACK), c.get(39, 0) == some(canvas.BLACK))
+    print(c.get(0, 0))
+    print(canvas.rgb(300, 128, -5), canvas.text_width("Hola", 1), canvas.text_width("año\nab", 2))
+    var t = canvas.canvas(30, 12)
+    w = t.text!(0, 0, "Añ!", canvas.WHITE, 1)
+    var lit = 0
+    each p in t.pixels {
+        if p != 0 as U32 { lit += 1 }
+    }
+    print(w, lit)
+    dir = fs.join_path(fs.current_dir(), "objetivo")
+    fs.create_dir(dir) else false
+    path = fs.join_path(dir, "lienzo_prueba.bmp")
+    print(c.save_bmp(path), fs.size(path))
+    when canvas.load_bmp(path) {
+        .ok(img) => print(img.width, img.height, img.pixels == c.pixels),
+        .err(e) => print(e),
+    }
+    when canvas.load_bmp(fs.join_path(dir, "no_existe.bmp")) {
+        .ok(_) => print("unexpected"),
+        .err(_) => print("missing bmp rejected"),
+    }
+    var copy = c
+    copy.clear!(canvas.BLACK)
+    print(c.get(20, 25) == some(canvas.WHITE), copy.get(20, 25))
+    var big = canvas.canvas(10, 10)
+    big.draw!(t, 1, 1)
+    print(big.get(1, 4) == some(canvas.WHITE), big.get(2, 4) == some(canvas.BLACK))
+    fs.remove(path) else false
+}
