@@ -11,7 +11,13 @@ cargo build --release -p hez --manifest-path (Join-Path $raiz "Cargo.toml")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 New-Item -ItemType Directory -Force $Destino | Out-Null
-Copy-Item (Join-Path $raiz "target\release\hez.exe") (Join-Path $Destino "hez.exe") -Force
+$exe = Join-Path $Destino "hez.exe"
+$viejo = Join-Path $Destino "hez.old.exe"
+try { Remove-Item $viejo -Force -ErrorAction Stop } catch {}
+if (Test-Path $exe) {
+    try { Remove-Item $exe -Force -ErrorAction Stop } catch { Move-Item $exe $viejo -Force }
+}
+Copy-Item (Join-Path $raiz "target\release\hez.exe") $exe -Force
 Write-Host "hez instalado en $Destino"
 
 $ruta = [Environment]::GetEnvironmentVariable("Path", "User")

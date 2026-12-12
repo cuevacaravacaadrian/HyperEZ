@@ -1,5 +1,6 @@
 //! Generación de código: traduce la representación tipada de HyperEZ a IR de LLVM.
 
+mod depuracion;
 mod disposicion;
 mod emisor;
 mod expresiones;
@@ -27,6 +28,7 @@ pub struct Opciones {
     pub nombre_pruebas: Vec<String>,
     pub idioma: String,
     pub raiz: Option<std::path::PathBuf>,
+    pub depuracion: bool,
 }
 
 /// Resultado de la generación: el módulo LLVM y las bibliotecas nativas que necesita.
@@ -51,6 +53,7 @@ pub(crate) struct Generador<'p> {
     externos: BTreeMap<String, String>,
     bibliotecas: BTreeSet<String>,
     pub adaptadores: HashMap<(IdFuncion, Vec<Tipo>), String>,
+    pub dbg: Option<depuracion::Depuracion>,
 }
 
 const DECLARACIONES: &str = r#"declare ptr @hez_reservar(i64)
@@ -116,6 +119,7 @@ declare void @hez_terminar()
 declare i32 @hez_ejecutar_prueba(ptr, ptr)
 declare void @hez_resumen_pruebas(i32, i32)
 declare void @llvm.trap()
+declare void @llvm.dbg.declare(metadata, metadata, metadata)
 
 define internal i64 @hez.lista_largo(ptr %l) alwaysinline {
 inicio:
@@ -198,6 +202,7 @@ declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
 
 /// Genera el módulo LLVM de un programa ya comprobado.
 pub fn generar(programa: &Programa, fuentes: &Fuentes, opciones: Opciones) -> Modulo {
+    let dbg = opciones.depuracion.then(depuracion::Depuracion::nueva);
     let mut g = Generador {
         d: Disposicion::nueva(programa),
         p: programa,
@@ -214,6 +219,7 @@ pub fn generar(programa: &Programa, fuentes: &Fuentes, opciones: Opciones) -> Mo
         externos: BTreeMap::new(),
         bibliotecas: BTreeSet::new(),
         adaptadores: HashMap::new(),
+        dbg,
     };
     let principal = g.funcion_principal();
     g.funciones.push(principal);
@@ -244,6 +250,9 @@ pub fn generar(programa: &Programa, fuentes: &Fuentes, opciones: Opciones) -> Mo
     for f in &g.funciones {
         ir.push_str(f);
         ir.push('\n');
+    }
+    if let Some(d) = &g.dbg {
+        d.terminar(&mut ir);
     }
     Modulo { ir, bibliotecas: g.bibliotecas.into_iter().collect() }
 }

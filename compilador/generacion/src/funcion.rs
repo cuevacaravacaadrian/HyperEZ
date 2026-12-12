@@ -25,6 +25,8 @@ pub(crate) struct GenFuncion<'g, 'p> {
     pub ambitos: Vec<Vec<Ranura>>,
     pub bucles: Vec<(String, String, usize)>,
     pub retorno: Tipo,
+    pub funcion: IdFuncion,
+    pub alcance: Option<u32>,
 }
 
 pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo], nombre: &str) -> String {
@@ -38,7 +40,13 @@ pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo
         ambitos: vec![Vec::new()],
         bucles: Vec::new(),
         retorno: f.retorno.sustituir(args),
+        funcion: id,
+        alcance: None,
     };
+    let fuentes = gf.g.fuentes;
+    if let Some(d) = gf.g.dbg.as_mut() {
+        gf.alcance = Some(d.subprograma(fuentes, &f.nombre, f.tramo));
+    }
     let mut params = Vec::new();
     let n_capturas = f.capturas.len();
     if f.es_cierre {
@@ -58,6 +66,7 @@ pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo
             params.push(format!("{llvm} %p{}", pid.0));
             let slot = gf.e.reservar(&llvm);
             gf.e.linea(format!("store {llvm} %p{}, ptr {slot}", pid.0));
+            gf.depurar_local(*pid, &slot, Some(i + 1));
             gf.locales[pid.0 as usize] = Some(Ranura { ptr: slot, tipo });
         }
     }
@@ -79,7 +88,11 @@ pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo
         }
     }
     let ret = gf.g.tipo_retorno(&gf.retorno);
+    let dbg = gf.alcance.map(|a| format!(" !dbg !{a}")).unwrap_or_default();
     let cuerpo = f.cuerpo.as_ref().unwrap_or_else(|| unreachable!());
+    if let (Some(alcance), Some(d)) = (gf.alcance, gf.g.dbg.as_mut()) {
+        gf.e.ubicacion = Some(d.ubicacion(fuentes, alcance, cuerpo.tramo));
+    }
     let v = gf.bloque(cuerpo);
     if !gf.e.terminado {
         let retorno = gf.retorno.clone();
@@ -88,7 +101,7 @@ pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo
     if !gf.e.terminado {
         gf.e.terminar("unreachable");
     }
-    gf.e.ensamblar(&format!("define internal {ret} {nombre}({})", params.join(", ")))
+    gf.e.ensamblar(&format!("define internal {ret} {nombre}({}){dbg}", params.join(", ")))
 }
 
 impl GenFuncion<'_, '_> {
@@ -199,6 +212,7 @@ impl GenFuncion<'_, '_> {
         let slot = self.e.reservar(&ty);
         let v = self.propio(v);
         self.e.linea(format!("store {ty} {}, ptr {slot}", v.op));
+        self.depurar_local(local, &slot, None);
         let r = Ranura { ptr: slot, tipo: tipo.clone() };
         self.locales[local.0 as usize] = Some(r.clone());
         if !self.g.d.trivial(&tipo)
@@ -213,7 +227,45 @@ impl GenFuncion<'_, '_> {
         let ty = self.llvm(tipo);
         let slot = self.e.reservar(&ty);
         self.e.linea(format!("store {ty} {op}, ptr {slot}"));
+        self.depurar_local(local, &slot, None);
         self.locales[local.0 as usize] = Some(Ranura { ptr: slot, tipo: tipo.clone() });
+    }
+
+    /// Declara al depurador la variable `local`, guardada en `slot`.
+    pub fn depurar_local(&mut self, local: IdLocal, slot: &str, argumento: Option<usize>) {
+        let Some(alcance) = self.alcance else { return };
+        let info = &self.g.p.funcion(self.funcion).locales[local.0 as usize];
+        let valido = info.nombre.chars().next().is_some_and(|c| c.is_alphabetic() || c == '_');
+        if !valido || info.nombre == "_" {
+            return;
+        }
+        let (nombre, tramo) = (info.nombre.clone(), info.tramo);
+        let tipo = self.c(&info.tipo);
+        let g = &mut *self.g;
+        let fuentes = g.fuentes;
+        let Some(d) = g.dbg.as_mut() else { return };
+        let tipo_dbg = d.tipo(&mut g.d, &tipo);
+        let variable = d.variable(fuentes, alcance, &nombre, tramo, tipo_dbg, argumento);
+        let ubicacion = d.ubicacion(fuentes, alcance, tramo);
+        self.e.linea_sin_ubicacion(format!(
+            "call void @llvm.dbg.declare(metadata ptr {slot}, metadata !{variable}, metadata !DIExpression()), !dbg !{ubicacion}"
+        ));
+    }
+
+    fn situar(&mut self, i: &Instr) {
+        let Some(alcance) = self.alcance else { return };
+        let tramo = match i {
+            Instr::Declarar { valor, .. } | Instr::Expresion(valor) | Instr::MientrasHay { valor, .. } => valor.tramo,
+            Instr::Asignar { destino, .. } => destino.tramo,
+            Instr::Mientras { condicion, .. } => condicion.tramo,
+            Instr::Cada { local, .. } => self.g.p.funcion(self.funcion).locales[local.0 as usize].tramo,
+            Instr::Salir(t) | Instr::Siguiente(t) | Instr::Devolver(_, t) => *t,
+            Instr::Repetir { .. } => return,
+        };
+        let fuentes = self.g.fuentes;
+        if let Some(d) = self.g.dbg.as_mut() {
+            self.e.ubicacion = Some(d.ubicacion(fuentes, alcance, tramo));
+        }
     }
 
     pub fn ranura(&self, l: IdLocal) -> Ranura {
@@ -276,6 +328,7 @@ impl GenFuncion<'_, '_> {
         if self.e.terminado {
             return;
         }
+        self.situar(i);
         match i {
             Instr::Declarar { local, valor } => {
                 let v = self.expr(valor);

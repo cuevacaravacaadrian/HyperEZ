@@ -100,7 +100,10 @@ utilidades = { path = "../utilidades" }
    información al pasar el ratón. F12 lleva a la definición, incluso dentro de la biblioteca estándar.
 4. El botón ▶ de la barra del editor, o Ctrl+F5, ejecuta el archivo o el paquete. La paleta de órdenes tiene
    *HyperEZ: Construir*, *Probar*, *Comprobar* y *Nuevo proyecto*.
-5. *Format Document* (Mayús+Alt+F) formatea el archivo. El ajuste `hyperez.formatearAlGuardar` lo hace al guardar.
+5. Para depurar, pon un punto de ruptura junto al número de línea y pulsa F5. Hace falta gdb (en Windows,
+   `pacman -S mingw-w64-ucrt-x86_64-gdb`) y la extensión C/C++ de Microsoft.
+6. Al guardar, el archivo se formatea solo (`editor.formatOnSave`, activado por la extensión para `.hez`). También
+   se puede formatear con *Format Document* (Mayús+Alt+F).
 
 Si la extensión no encuentra `hez`, indica su ruta en el ajuste `hyperez.compilador`.
 

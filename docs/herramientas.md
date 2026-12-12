@@ -81,6 +81,31 @@ En Neovim, por ejemplo:
 vim.lsp.start({ name = "hez", cmd = { "hez", "lsp" }, root_dir = vim.fs.root(0, { "hez.toml" }) })
 ```
 
+## Depurador
+
+Sin `--release`, `hez build` genera información de depuración DWARF: líneas, funciones, parámetros y variables
+locales con sus tipos. Cualquier depurador que entienda DWARF puede usarla. Con gdb:
+
+```sh
+hez build programa.hez
+gdb -x herramientas/depurador/hez_gdb.py <ejecutable>
+(gdb) break total
+(gdb) run
+(gdb) info locals
+```
+
+`hez_gdb.py` enseña a gdb a mostrar los valores de HyperEZ: los textos como texto, las listas con sus elementos y
+los opcionales como su valor o `none`. Los registros, las tuplas y las elecciones (con el nombre de la variante) se
+ven sin necesidad del script.
+
+```
+xs = len 3 = {1, 2, 3}
+name = "ana"
+p = {x = 3, y = 1.5}
+shape = {variant = circle}
+maybe = 7
+```
+
 ## Extensión de VS Code
 
 La carpeta [`editores/vscode`](../editores/vscode) contiene la extensión `hyperez.hyperez`:
@@ -88,14 +113,20 @@ La carpeta [`editores/vscode`](../editores/vscode) contiene la extensión `hyper
 - Gramática de resaltado con las palabras clave de todos los idiomas.
 - Fragmentos de código (`main`, `principal`, `record`, `choice`, `method`, `when`, `each`, `test` y sus formas en español).
 - Cliente del servidor de lenguaje.
-- Órdenes *Ejecutar* (Ctrl+F5 y botón ▶), *Construir*, *Construir optimizado*, *Probar*, *Comprobar*, *Nuevo
-  proyecto* y *Reiniciar servidor*.
+- Órdenes *Ejecutar* (Ctrl+F5 y botón ▶), *Depurar*, *Construir*, *Construir optimizado*, *Probar*, *Comprobar*,
+  *Nuevo proyecto* y *Reiniciar servidor*.
+- Depuración con F5 o con la orden *Depurar*: compila en modo depuración y lanza gdb mediante la extensión C/C++ de
+  Microsoft (`ms-vscode.cpptools`), con los *pretty printers* ya cargados. Los puntos de ruptura se ponen en los
+  archivos `.hez`. En `launch.json`, el tipo es `hez` y admite `programa`, `args` y `cwd`.
 - Tareas de tipo `hez` y el detector de problemas `$hez`, para `tasks.json`.
 
 | Ajuste | Valor por defecto | Qué hace |
 |---|---|---|
 | `hyperez.compilador` | vacío | Ruta de `hez`. Si está vacío, se busca en el `PATH`, en las carpetas de instalación y en `target/` |
 | `hyperez.idioma` | vacío | Idioma de los mensajes |
-| `hyperez.formatearAlGuardar` | `false` | Formatea al guardar |
+| `hyperez.depurador` | vacío | Ruta de gdb. Si está vacío, se busca en el `PATH` y en `C:\msys64\ucrt64\bin` |
+
+La extensión activa `editor.formatOnSave` para los archivos `.hez`. Se puede desactivar en los ajustes de VS Code,
+dentro de `[hez]`.
 
 Para empaquetarla: `cd editores/vscode && npm install && npx vsce package`.

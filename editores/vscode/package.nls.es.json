@@ -9,8 +9,13 @@
   "comando.reiniciarServidor": "Reiniciar el servidor de lenguaje",
   "config.compilador": "Ruta del ejecutable `hez`. Vacío: se busca en el PATH y en la carpeta de instalación de HyperEZ.",
   "config.idioma": "Idioma de los mensajes del compilador (`es`, `en`). Vacío: el idioma de cada proyecto.",
-  "config.formatearAlGuardar": "Formatear los archivos `.hez` al guardar.",
   "tarea.orden": "Orden de hez que se ejecuta",
   "tarea.ruta": "Archivo o carpeta del proyecto",
-  "tarea.optimizado": "Compilar con optimizaciones"
+  "tarea.optimizado": "Compilar con optimizaciones",
+  "comando.depurar": "Depurar",
+  "config.depurador": "Ruta de `gdb`. Vacío: se busca en el PATH y en las carpetas habituales de MSYS2.",
+  "depurar.programa": "Archivo o carpeta del proyecto que se depura",
+  "depurar.args": "Argumentos del programa",
+  "depurar.cwd": "Carpeta de trabajo",
+  "depurar.nombre": "Depurar programa HyperEZ"
 }

@@ -159,6 +159,7 @@ pub fn construir(
             nombre_pruebas: opciones.filtro_pruebas.clone(),
             idioma: analisis.arboles.first().map(|a| a.idioma.codigo.clone()).unwrap_or_default(),
             raiz: Some(proyecto.raiz.clone()),
+            depuracion: !opciones.optimizar,
         },
     );
     tiempos.push(("generacion", t.elapsed().as_secs_f64()));

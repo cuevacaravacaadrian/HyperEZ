@@ -8,6 +8,7 @@ pub struct Emisor {
     temporales: u32,
     etiquetas: u32,
     pub terminado: bool,
+    pub ubicacion: Option<u32>,
 }
 
 impl Emisor {
@@ -25,7 +26,20 @@ impl Emisor {
         if self.terminado {
             return;
         }
-        let _ = writeln!(self.cuerpo, "  {}", s.as_ref());
+        match self.ubicacion {
+            Some(u) => {
+                let _ = writeln!(self.cuerpo, "  {}, !dbg !{u}", s.as_ref());
+            }
+            None => {
+                let _ = writeln!(self.cuerpo, "  {}", s.as_ref());
+            }
+        }
+    }
+
+    pub fn linea_sin_ubicacion(&mut self, s: impl AsRef<str>) {
+        if !self.terminado {
+            let _ = writeln!(self.cuerpo, "  {}", s.as_ref());
+        }
     }
 
     pub fn valor(&mut self, s: impl AsRef<str>) -> String {

@@ -53,8 +53,8 @@ Hi, I'm Ana and I'm 31
 | Biblioteca estándar | Texto, listas, diccionarios, matemáticas, archivos, sistema, tiempo y números aleatorios ([referencia](docs/biblioteca/README.md)) |
 | Paquetes | `hez.toml`, módulos por carpetas y dependencias locales por ruta |
 | Pruebas | Bloques `test` / `prueba` y `hez test` |
-| Herramientas | Formateador (`hez fmt`), documentación (`hez doc`), servidor de lenguaje (`hez lsp`) |
-| Editor | Extensión de VS Code: resaltado, diagnósticos, autocompletado, ir a la definición, formato, ejecutar con un clic |
+| Herramientas | Formateador (`hez fmt`), documentación (`hez doc`), servidor de lenguaje (`hez lsp`), depuración con gdb |
+| Editor | Extensión de VS Code: resaltado, diagnósticos, autocompletado, ir a la definición, formato, ejecutar y depurar |
 
 Lo que todavía no existe, o no se ha podido verificar, está en [docs/estado.md](docs/estado.md).
 

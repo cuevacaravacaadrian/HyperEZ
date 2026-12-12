@@ -34,10 +34,12 @@ Limitaciones conocidas:
 - **Concurrencia**: no hay hilos ni asincronía.
 - **Interfaces**: solo se usan como restricción de genéricos (`T: Shape`), no como tipo de un valor (no hay
   `[Shape]` con tipos distintos dentro). Para eso se usan elecciones.
-- **Depuración**: no se genera información de depuración (DWARF/CodeView). Los errores en ejecución indican archivo
-  y línea, pero no se puede recorrer el programa paso a paso con gdb ni con el depurador de VS Code.
+- **Depuración**: las compilaciones de depuración llevan DWARF: líneas, funciones, parámetros y variables locales
+  con sus tipos. Una prueba automática lo comprueba con gdb, pero solo en Windows. Las variables se ven en el ámbito
+  de la función, sin distinguir bloques interiores. Los registros que contienen su propio tipo (en caja) se
+  muestran como una dirección.
 - **Perfilado**: no hay un perfilador propio. Los ejecutables son nativos, así que funcionan con perfiladores
-  externos (perf, VTune, Windows Performance Analyzer), aunque sin nombres de línea por la falta de información de
+  externos (perf, VTune, Windows Performance Analyzer). Las compilaciones optimizadas no llevan información de
   depuración.
 - **Recuperación de errores**: tras un error de sintaxis grave pueden aparecer errores en cascada.
 - **Texto**: `len` y `slice` usan posiciones en bytes. `to_upper` y `to_lower` cubren el alfabeto latino, el griego
@@ -61,5 +63,6 @@ ventanas de Windows con `extern "user32"`), pero la biblioteca estándar no ofre
 | `hez` (new, check, build, run, test, fmt, doc, lsp) | Funciona; probado en Windows |
 | Servidor de lenguaje | Probado con una sesión LSP completa en las pruebas automáticas |
 | Extensión de VS Code | Empaquetada e instalada en VS Code en Windows. Su interfaz no se ha probado de forma automática |
+| Depurador | gdb con los *pretty printers* de HyperEZ, probado de forma automática (modo por lotes y modo MI). La depuración desde la interfaz de VS Code (extensión C/C++) no se ha probado de forma automática |
 | Scripts de instalación | `instalar.ps1` probado en Windows. `instalar.sh` probado con Git Bash, no en Linux |
 | Rendimiento | Comparación medida con C en Windows: [rendimiento/README.md](../rendimiento/README.md) |
