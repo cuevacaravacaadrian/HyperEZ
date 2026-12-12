@@ -1,0 +1,5 @@
+[package]
+name = "tareas"
+version = "0.1.0"
+language = "es"
+description = "Gestor de tareas para la terminal"

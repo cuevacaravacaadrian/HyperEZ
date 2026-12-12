@@ -1,0 +1,104 @@
+#es
+
+usar std.sistema
+usar std.archivos
+usar tarea.Tarea
+usar almacen
+
+ayuda() {
+    escribir("uso: tareas <orden> [argumentos]")
+    escribir("  añadir <texto>   crea una tarea")
+    escribir("  lista            muestra las tareas")
+    escribir("  hecha <id>       marca una tarea como terminada")
+    escribir("  borrar <id>      elimina una tarea")
+    escribir("  limpiar          elimina las tareas terminadas")
+}
+
+ruta_datos() -> Texto = sistema.entorno("TAREAS_ARCHIVO") sino archivos.unir_ruta(archivos.carpeta_actual(), "tareas.txt")
+
+mostrar(tareas: [Tarea]) {
+    si tareas.está_vacía() {
+        escribir("No hay tareas.")
+        devolver
+    }
+    cada t en tareas {
+        marca = si t.hecha { "x" } sino { " " }
+        escribir("[{marca}] {t.id.a_texto().rellenar_inicio(3, ' ')}  {t.texto}")
+    }
+    pendientes = tareas.contar((t: Tarea) => !t.hecha)
+    escribir("{pendientes} pendientes de {tareas.largo()}")
+}
+
+identificador(args: [Texto]) -> Entero {
+    si args.largo() < 2 {
+        escribir("falta el número de la tarea")
+        terminar(2)
+    }
+    args[1].a_entero() sino {
+        escribir("'{args[1]}' no es un número")
+        terminar(2)
+    }
+}
+
+principal() {
+    args = argumentos()
+    si args.está_vacía() {
+        ayuda()
+        devolver
+    }
+    ruta = ruta_datos()
+    var tareas = almacen.cargar(ruta)
+    según args[0] {
+        "añadir" => {
+            si args.largo() < 2 {
+                escribir("falta el texto de la tarea")
+                terminar(2)
+            }
+            siguiente_id = tareas.mapear((t: Tarea) => t.id).máximo() sino 0
+            nueva = Tarea(id: siguiente_id + 1, texto: unir(args.saltar(1), " "))
+            tareas.agregar!(nueva)
+            escribir("añadida la tarea {nueva.id}")
+        },
+        "lista" => {
+            mostrar(tareas)
+            devolver
+        },
+        "hecha" => {
+            id = identificador(args)
+            var encontrada = falso
+            cada i, t en tareas {
+                si t.id == id {
+                    tareas[i].hecha = verdadero
+                    encontrada = verdadero
+                }
+            }
+            si !encontrada {
+                escribir("no existe la tarea {id}")
+                terminar(1)
+            }
+        },
+        "borrar" => {
+            id = identificador(args)
+            antes = tareas.largo()
+            tareas = tareas.filtrar((t: Tarea) => t.id != id)
+            si tareas.largo() == antes {
+                escribir("no existe la tarea {id}")
+                terminar(1)
+            }
+        },
+        "limpiar" => {
+            tareas = tareas.filtrar((t: Tarea) => !t.hecha)
+        },
+        _ => {
+            ayuda()
+            terminar(2)
+        },
+    }
+    según almacen.guardar(ruta, tareas) {
+        bien(_) => mostrar(tareas),
+        mal(e) => {
+            escribir("no se pudo guardar {ruta}: {e}")
+            terminar(1)
+        },
+    }
+}

@@ -1,0 +1,27 @@
+#es
+
+usar std.archivos
+usar tarea.{Tarea, desde_línea}
+
+--- Carga las tareas guardadas; si no hay archivo, la lista está vacía.
+pub cargar(ruta: Texto) -> [Tarea] {
+    según archivos.leer_texto(ruta) {
+        bien(texto) => {
+            var tareas: [Tarea] = []
+            cada línea en texto.líneas() {
+                según desde_línea(línea) {
+                    algo(t) => tareas.agregar!(t),
+                    nada => {},
+                }
+            }
+            tareas
+        },
+        mal(_) => [],
+    }
+}
+
+--- Guarda todas las tareas, una por línea.
+pub guardar(ruta: Texto, tareas: [Tarea]) -> Lógico ! archivos.FileError {
+    líneas = tareas.mapear((t: Tarea) => t.a_línea())
+    archivos.escribir_texto(ruta, unir(líneas, "\n"))
+}

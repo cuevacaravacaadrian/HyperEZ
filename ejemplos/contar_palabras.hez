@@ -1,0 +1,26 @@
+use std.fs
+
+--- Counts the most frequent words of a text file given as argument.
+main() {
+    args = arguments()
+    if args.is_empty() {
+        print("usage: contar_palabras <file>")
+        exit(1)
+    }
+    text = when fs.read_text(args[0]) {
+        .ok(t) => t,
+        .err(e) => {
+            print("cannot read {args[0]}: {e}")
+            exit(1)
+        },
+    }
+    var counts = Map[Text, Int]()
+    each word in text.to_lower().words() {
+        counts.set!(word, counts.get_or(word, 0) + 1)
+    }
+    var pairs = counts.pairs()
+    pairs.sort_by!((a: (Text, Int), b: (Text, Int)) => a.1 > b.1 || (a.1 == b.1 && a.0 < b.0))
+    each pair in pairs.take(10) {
+        print("{pair.1.to_text().pad_start(6, ' ')}  {pair.0}")
+    }
+}

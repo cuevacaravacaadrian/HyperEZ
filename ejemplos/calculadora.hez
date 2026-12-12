@@ -1,0 +1,164 @@
+--- A recursive-descent calculator: tokens, a tree and an evaluator.
+
+Token {
+    | number(value: F64)
+    | op(symbol: Char)
+    | open
+    | close
+}
+
+Expr {
+    | num(value: F64)
+    | binary(op: Char, left: Expr, right: Expr)
+    | negate(inner: Expr)
+}
+
+tokenize(source: Text) -> [Token] ! Text {
+    var tokens: [Token] = []
+    chars = source.chars()
+    var i = 0
+    while i < chars.len() {
+        c = chars[i]
+        if c.is_whitespace() {
+            i += 1
+        } else if c.is_digit() || c == '.' {
+            var digits = ""
+            while i < chars.len() && (chars[i].is_digit() || chars[i] == '.') {
+                digits = "{digits}{chars[i]}"
+                i += 1
+            }
+            when digits.to_float() {
+                some(v) => tokens.push!(.number(value: v)),
+                none => fail "bad number '{digits}'",
+            }
+        } else if c == '(' {
+            tokens.push!(.open)
+            i += 1
+        } else if c == ')' {
+            tokens.push!(.close)
+            i += 1
+        } else if "+-*/^".contains(c.to_text()) {
+            tokens.push!(.op(symbol: c))
+            i += 1
+        } else {
+            fail "unexpected '{c}'"
+        }
+    }
+    tokens
+}
+
+Parser { tokens: [Token], pos: Int = 0 }
+
+Parser.peek() -> Token? = self.tokens.get(self.pos)
+
+Parser.is_op(symbols: Text) -> Bool = when self.peek() {
+    some(t) => when t {
+        .op(s) => symbols.contains(s.to_text()),
+        _ => false,
+    },
+    none => false,
+}
+
+Parser.take_op!() -> Char {
+    s = when self.tokens[self.pos] {
+        .op(c) => c,
+        _ => ' ',
+    }
+    self.pos += 1
+    s
+}
+
+Parser.expression!() -> Expr ! Text {
+    var left = self.term!()?
+    while self.is_op("+-") {
+        op = self.take_op!()
+        right = self.term!()?
+        left = .binary(op: op, left: left, right: right)
+    }
+    left
+}
+
+Parser.term!() -> Expr ! Text {
+    var left = self.power!()?
+    while self.is_op("*/") {
+        op = self.take_op!()
+        right = self.power!()?
+        left = .binary(op: op, left: left, right: right)
+    }
+    left
+}
+
+Parser.power!() -> Expr ! Text {
+    base = self.unary!()?
+    if self.is_op("^") {
+        self.take_op!()
+        exponent = self.power!()?
+        return .binary(op: '^', left: base, right: exponent)
+    }
+    base
+}
+
+Parser.unary!() -> Expr ! Text {
+    if self.is_op("-") {
+        self.take_op!()
+        inner = self.unary!()?
+        return .negate(inner: inner)
+    }
+    self.atom!()
+}
+
+Parser.atom!() -> Expr ! Text {
+    token = when self.peek() {
+        some(t) => t,
+        none => fail "unexpected end",
+    }
+    self.pos += 1
+    when token {
+        .number(v) => .num(value: v),
+        .open => {
+            inner = self.expression!()?
+            when self.peek() {
+                some(t) => when t {
+                    .close => {},
+                    _ => fail "expected ')'",
+                },
+                none => fail "expected ')'",
+            }
+            self.pos += 1
+            inner
+        },
+        _ => fail "unexpected token",
+    }
+}
+
+evaluate(e: Expr) -> F64 ! Text = when e {
+    .num(v) => v,
+    .negate(inner) => 0.0 - evaluate(inner)?,
+    .binary(op, l, r) => {
+        a = evaluate(l)?
+        b = evaluate(r)?
+        when op {
+            '+' => a + b,
+            '-' => a - b,
+            '*' => a * b,
+            '/' => if b == 0.0 { fail "division by zero" } else { a / b },
+            _ => a.pow(b),
+        }
+    },
+}
+
+calculate(source: Text) -> F64 ! Text {
+    var parser = Parser(tokens: tokenize(source)?)
+    tree = parser.expression!()?
+    if parser.pos < parser.tokens.len() { fail "unexpected input after expression" }
+    evaluate(tree)
+}
+
+main() {
+    each source in ["1 + 2 * 3", "(1 + 2) * 3", "2 ^ 3 ^ 2", "-4 + 10 / 4", "1 / 0", "2 * (3 + ", "7 $ 2"] {
+        when calculate(source) {
+            .ok(v) => print("{source} = {v}"),
+            .err(e) => print("{source} -> error: {e}"),
+        }
+    }
+}

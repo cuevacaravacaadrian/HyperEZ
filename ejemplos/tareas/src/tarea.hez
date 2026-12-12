@@ -1,0 +1,19 @@
+#es
+
+--- Una tarea pendiente o terminada.
+pub Tarea { id: Entero, texto: Texto, hecha: Lógico = falso }
+
+--- Una línea del archivo de tareas: `id|hecha|texto`.
+pub Tarea.a_línea() -> Texto {
+    marca = si yo.hecha { "1" } sino { "0" }
+    "{yo.id}|{marca}|{yo.texto}"
+}
+
+--- Lee una tarea desde una línea del archivo.
+pub desde_línea(línea: Texto) -> Tarea? {
+    partes = línea.dividir("|")
+    si partes.largo() < 3 { devolver nada }
+    id = partes[0].a_entero() sino { devolver nada }
+    texto = unir(partes.saltar(2), "|")
+    algo(Tarea(id: id, texto: texto, hecha: partes[1] == "1"))
+}

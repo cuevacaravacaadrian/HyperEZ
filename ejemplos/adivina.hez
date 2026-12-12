@@ -1,0 +1,34 @@
+#es
+
+usar std.azar
+usar std.tiempo
+
+--- Juego de adivinar un número entre 1 y 100.
+principal() {
+    var generador = azar.con_semilla(tiempo.ahora_ms())
+    secreto = generador.entero!(1, 100)
+    var intentos = 0
+    escribir("He pensado un número entre 1 y 100.")
+    repetir {
+        escribir_sin_salto("Tu intento: ")
+        línea = leer_linea()
+        si línea == nada {
+            escribir("\nAdiós. Era el {secreto}.")
+            salir
+        }
+        según línea.desenvolver().recortar().a_entero() {
+            nada => escribir("Eso no es un número."),
+            algo(n) => {
+                intentos += 1
+                si n < secreto {
+                    escribir("Más alto.")
+                } sino si n > secreto {
+                    escribir("Más bajo.")
+                } sino {
+                    escribir("¡Acertaste en {intentos} intentos!")
+                    salir
+                }
+            },
+        }
+    }
+}

@@ -1,5 +1,5 @@
 use crate::{
-    Analizador, Argumento, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario, ParamCierre, ParteTexto,
+    Analizador, Argumento, Bloque, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario, ParamCierre, ParteTexto,
     Patron, R,
 };
 use idiomas::Palabra;
@@ -297,6 +297,11 @@ impl Analizador<'_> {
                 ClaseExpr::Lista(elementos)
             }
             Clase::AbreLlave => ClaseExpr::Bloque(self.bloque()?),
+            Clase::Palabra(Palabra::Break | Palabra::Next | Palabra::Return | Palabra::Fail) => {
+                let instruccion = self.instruccion()?;
+                let tramo = instruccion.tramo;
+                ClaseExpr::Bloque(Bloque { instrucciones: vec![instruccion], tramo })
+            }
             Clase::Palabra(Palabra::Unsafe) => {
                 self.avanzar();
                 ClaseExpr::Inseguro(self.bloque()?)

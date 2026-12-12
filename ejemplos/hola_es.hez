@@ -1,0 +1,7 @@
+#es
+
+--- El programa más pequeño, escrito en español.
+principal() {
+    nombre = "mundo"
+    escribir("¡Hola, {nombre}!")
+}

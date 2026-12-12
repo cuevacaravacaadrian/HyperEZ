@@ -1,0 +1,9 @@
+main() {
+    var partes: [Text] = []
+    each i in 0..<1000000 { partes.push!("n{i}") }
+    s = join(partes, ",")
+    trozos = s.split(",")
+    var largo = 0
+    each t in trozos { largo += t.len() }
+    print(s.len(), trozos.len(), largo, s.contains("n999999"))
+}

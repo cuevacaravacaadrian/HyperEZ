@@ -38,3 +38,9 @@ pub Option[T].expect(message: Text) -> T = when self {
     some(x) => x,
     none => panic(message),
 }
+
+--- El entero como número real.
+pub Int.to_float() -> F64 = self as F64
+
+--- La parte entera del real, truncada hacia cero.
+pub F64.to_int() -> Int = self as Int

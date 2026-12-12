@@ -1,0 +1,22 @@
+main() {
+    n = 20000000
+    var es_primo = repeat_value(true, n + 1)
+    es_primo[0] = false
+    es_primo[1] = false
+    var i = 2
+    while i * i <= n {
+        if es_primo[i] {
+            var j = i * i
+            while j <= n {
+                es_primo[j] = false
+                j += i
+            }
+        }
+        i += 1
+    }
+    var cuenta = 0
+    each p in es_primo {
+        if p { cuenta += 1 }
+    }
+    print(cuenta)
+}

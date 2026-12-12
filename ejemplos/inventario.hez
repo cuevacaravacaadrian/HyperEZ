@@ -1,0 +1,58 @@
+#es
+
+usar std.archivos
+
+--- Un pequeño inventario que se guarda en un archivo de texto.
+Producto { nombre: Texto, cantidad: Entero, precio: Real }
+
+Producto.valor() -> Real = self.cantidad.a_real() * self.precio
+
+Inventario { productos: Diccionario[Texto, Producto] = Diccionario[Texto, Producto]() }
+
+Inventario.añadir!(nombre: Texto, cantidad: Entero, precio: Real) {
+    según yo.productos.obtener(nombre) {
+        algo(p) => yo.productos.poner!(nombre, Producto(nombre: nombre, cantidad: p.cantidad + cantidad, precio: precio)),
+        nada => yo.productos.poner!(nombre, Producto(nombre: nombre, cantidad: cantidad, precio: precio)),
+    }
+}
+
+Inventario.total() -> Real = yo.productos.valores().mapear((p: Producto) => p.valor()).suma()
+
+Inventario.a_csv() -> Texto {
+    var líneas = ["nombre,cantidad,precio"]
+    cada p en yo.productos.valores() {
+        líneas.agregar!("{p.nombre},{p.cantidad},{p.precio}")
+    }
+    unir(líneas, "\n")
+}
+
+desde_csv(texto: Texto) -> Inventario ! Texto {
+    var inv = Inventario()
+    cada i, línea en texto.líneas() {
+        si i == 0 || línea.recortar().largo() == 0 { siguiente }
+        campos = línea.dividir(",")
+        si campos.largo() != 3 { fallar "línea {i + 1} mal formada" }
+        cantidad = campos[1].a_entero() sino 0
+        precio = campos[2].a_real() sino 0.0
+        inv.añadir!(campos[0], cantidad, precio)
+    }
+    inv
+}
+
+principal() {
+    var inv = Inventario()
+    inv.añadir!("tornillos", 200, 0.05)
+    inv.añadir!("tuercas", 150, 0.04)
+    inv.añadir!("tornillos", 50, 0.05)
+    escribir("valor total: {inv.total().a_fijo(2)}")
+    ruta = "inventario_ejemplo.csv"
+    archivos.escribir_texto(ruta, inv.a_csv())
+    según archivos.leer_texto(ruta) {
+        bien(texto) => según desde_csv(texto) {
+            bien(cargado) => escribir("recuperado: {cargado.productos.largo()} productos, {cargado.total().a_fijo(2)}"),
+            mal(e) => escribir("error: {e}"),
+        },
+        mal(e) => escribir("no se pudo leer: {e}"),
+    }
+    archivos.eliminar(ruta)
+}

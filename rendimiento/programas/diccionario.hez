@@ -1,0 +1,8 @@
+main() {
+    var m = Map[Int, Int]()
+    n = 2000000
+    each i in 0..<n { m.set!(i * 7919 % n, i) }
+    var total = 0
+    each i in 0..<n { total += m.get(i) else 0 }
+    print(m.len(), total)
+}

@@ -1,0 +1,15 @@
+use std.random
+
+main() {
+    var r = random.seeded(1)
+    var xs: [Int] = list_with_capacity(2000000)
+    each _ in 0..<2000000 { xs.push!(r.int!(0, 1000000000)) }
+    xs.sort!()
+    var ok = true
+    var i = 1
+    while i < xs.len() {
+        if xs[i - 1] > xs[i] { ok = false }
+        i += 1
+    }
+    print(ok, xs[0] <= xs[1000000])
+}

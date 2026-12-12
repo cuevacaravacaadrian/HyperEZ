@@ -1,0 +1,80 @@
+use std.math
+
+Body { x: F64, y: F64, z: F64, vx: F64, vy: F64, vz: F64, m: F64 }
+
+energy(b: [Body]) -> F64 {
+    var e = 0.0
+    var i = 0
+    while i < b.len() {
+        e += 0.5 * b[i].m * (b[i].vx * b[i].vx + b[i].vy * b[i].vy + b[i].vz * b[i].vz)
+        var j = i + 1
+        while j < b.len() {
+            dx = b[i].x - b[j].x
+            dy = b[i].y - b[j].y
+            dz = b[i].z - b[j].z
+            e -= b[i].m * b[j].m / math.sqrt(dx * dx + dy * dy + dz * dz)
+            j += 1
+        }
+        i += 1
+    }
+    e
+}
+
+advance(var b: [Body], dt: F64) {
+    n = b.len()
+    var i = 0
+    while i < n {
+        var j = i + 1
+        while j < n {
+            dx = b[i].x - b[j].x
+            dy = b[i].y - b[j].y
+            dz = b[i].z - b[j].z
+            d2 = dx * dx + dy * dy + dz * dz
+            mag = dt / (d2 * math.sqrt(d2))
+            mi = b[i].m * mag
+            mj = b[j].m * mag
+            b[i].vx -= dx * mj
+            b[i].vy -= dy * mj
+            b[i].vz -= dz * mj
+            b[j].vx += dx * mi
+            b[j].vy += dy * mi
+            b[j].vz += dz * mi
+            j += 1
+        }
+        i += 1
+    }
+    var k = 0
+    while k < n {
+        b[k].x += dt * b[k].vx
+        b[k].y += dt * b[k].vy
+        b[k].z += dt * b[k].vz
+        k += 1
+    }
+}
+
+main() {
+    pi = 3.141592653589793
+    solar = 4.0 * pi * pi
+    dpy = 365.24
+    var b = [
+        Body(x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, m: solar),
+        Body(x: 4.84143144246472090, y: -1.16032004402742839, z: -0.103622044471123109, vx: 0.00166007664274403694 * dpy, vy: 0.00769901118419740425 * dpy, vz: -0.0000690460016972063023 * dpy, m: 0.000954791938424326609 * solar),
+        Body(x: 8.34336671824457987, y: 4.12479856412430479, z: -0.403523417114321381, vx: -0.00276742510726862411 * dpy, vy: 0.00499852801234917238 * dpy, vz: 0.0000230417297573763929 * dpy, m: 0.000285885980666130812 * solar),
+        Body(x: 12.8943695621391310, y: -15.1111514016986312, z: -0.223307578892655734, vx: 0.00296460137564761618 * dpy, vy: 0.00237847173959480950 * dpy, vz: -0.0000296589568540237556 * dpy, m: 0.0000436624404335156298 * solar),
+        Body(x: 15.3796971148509165, y: -25.9193146099879641, z: 0.179258772950371181, vx: 0.00268067772490389322 * dpy, vy: 0.00162824170038242295 * dpy, vz: -0.0000951592254519715870 * dpy, m: 0.0000515138902046611451 * solar),
+    ]
+    var px = 0.0
+    var py = 0.0
+    var pz = 0.0
+    each x in b {
+        px += x.vx * x.m
+        py += x.vy * x.m
+        pz += x.vz * x.m
+    }
+    b[0].vx = 0.0 - px / solar
+    b[0].vy = 0.0 - py / solar
+    b[0].vz = 0.0 - pz / solar
+    print(energy(b).to_fixed(9))
+    each _ in 0..<5000000 { advance(var b, 0.01) }
+    print(energy(b).to_fixed(9))
+}

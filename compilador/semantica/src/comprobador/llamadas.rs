@@ -45,11 +45,14 @@ impl Comprobador<'_, '_> {
                     Expr::error(tramo)
                 }
                 None => {
-                    if let Some(Tipo::Definido(..)) = esperado.map(desopcional) {
+                    let canonico = self.ctx.nombre_canonico(self.modulo, &n.texto).to_string();
+                    let envolver = matches!(canonico.as_str(), "some" | "ok" | "err") && argumentos.len() == 1;
+                    if let Some(Tipo::Definido(id, _)) = esperado.map(desopcional)
+                        && (!envolver || self.tiene_variante(*id, &n.texto, &canonico))
+                    {
                         return self.miembro_implicito(n, esperado, argumentos, tramo);
                     }
-                    let canonico = self.ctx.nombre_canonico(self.modulo, &n.texto).to_string();
-                    if matches!(canonico.as_str(), "some" | "ok" | "err") && argumentos.len() == 1 {
+                    if envolver {
                         self.no_muta(muta, funcion.tramo);
                         return self.envoltura(&canonico, &argumentos[0], esperado, tramo);
                     }
@@ -98,6 +101,13 @@ impl Comprobador<'_, '_> {
                 self.llamada_metodo(base, nombre, argumentos, muta, esperado, tramo)
             }
             _ => self.llamada_valor(funcion, argumentos, tramo),
+        }
+    }
+
+    fn tiene_variante(&self, id: IdTipo, nombre: &str, canonico: &str) -> bool {
+        match &self.ctx.programa.tipos[id.0 as usize].forma {
+            FormaTipo::Eleccion(variantes) => variantes.iter().any(|v| v.nombre == nombre || v.nombre == canonico),
+            _ => false,
         }
     }
 
