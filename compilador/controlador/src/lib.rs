@@ -105,6 +105,7 @@ pub struct OpcionesConstruccion {
     pub idioma: Option<String>,
     pub salida: Option<PathBuf>,
     pub conservar_ir: bool,
+    pub perfil: bool,
 }
 
 pub struct Construccion {
@@ -162,13 +163,18 @@ pub fn construir(
             idioma: analisis.arboles.first().map(|a| a.idioma.codigo.clone()).unwrap_or_default(),
             raiz: Some(proyecto.raiz.clone()),
             depuracion: !opciones.optimizar,
+            perfil: opciones.perfil,
         },
     );
     tiempos.push(("generacion", t.elapsed().as_secs_f64()));
     let carpeta = proyecto.carpeta_objetivo(opciones.optimizar, opciones.objetivo.as_deref());
     std::fs::create_dir_all(&carpeta)
         .map_err(|e| ErrorConstruccion::Proyecto(format!("{}: {e}", carpeta.display())))?;
-    let sufijo = if opciones.pruebas { "_pruebas" } else { "" };
+    let sufijo = match (opciones.pruebas, opciones.perfil) {
+        (true, _) => "_pruebas",
+        (false, true) => "_perfil",
+        (false, false) => "",
+    };
     let ruta_ir = carpeta.join(format!("{}{sufijo}.ll", proyecto.nombre));
     std::fs::write(&ruta_ir, &modulo.ir).map_err(|e| ErrorConstruccion::Proyecto(e.to_string()))?;
     let es_windows = opciones.objetivo.as_deref().map(|t| t.contains("windows")).unwrap_or(cfg!(windows));

@@ -21,6 +21,7 @@ struct Argumentos {
     conservar_ir: bool,
     tiempos: bool,
     comprobar_formato: bool,
+    perfil: bool,
     resto: Vec<String>,
 }
 
@@ -36,6 +37,7 @@ fn leer_argumentos() -> Result<Argumentos, String> {
         conservar_ir: false,
         tiempos: false,
         comprobar_formato: false,
+        perfil: false,
         resto: Vec::new(),
     };
     while let Some(x) = entrada.next() {
@@ -51,6 +53,7 @@ fn leer_argumentos() -> Result<Argumentos, String> {
             "--release" | "--optimizado" | "-O" => a.optimizar = true,
             "--emit-ir" | "--ir" => a.conservar_ir = true,
             "--times" | "--tiempos" => a.tiempos = true,
+            "--profile" | "--perfil" => a.perfil = true,
             "--check" | "--comprobar" => a.comprobar_formato = true,
             "--stdio" => {}
             "--target" | "--objetivo" => a.objetivo = Some(entrada.next().ok_or(format!("{x} <triple>"))?),
@@ -184,6 +187,7 @@ fn construir(a: &Argumentos, t: &Textos, pruebas: bool) -> Result<controlador::C
         idioma: a.idioma.clone(),
         salida: a.salida.clone(),
         conservar_ir: a.conservar_ir,
+        perfil: a.perfil,
     };
     match controlador::construir(&proyecto, &opciones, color()) {
         Ok((c, analisis)) => {

@@ -45,6 +45,7 @@ Opciones:
   --idioma <código>     idioma de los mensajes y de `hez nuevo` (es, en)
   --ir                  conserva el IR de LLVM generado
   --tiempos             muestra el tiempo de cada fase
+  --perfil              mide las llamadas y el tiempo de cada función al ejecutar
 
 Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, update, lsp.",
     opcion_desconocida: "opción desconocida",
@@ -90,6 +91,7 @@ Options:
   --lang <code>         language for messages and `hez new` (en, es)
   --emit-ir             keep the generated LLVM IR
   --times               print the time of each phase
+  --profile             count calls and time of each function when the program runs
 
 Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, probar, formatear, actualizar, servidor.",
     opcion_desconocida: "unknown option",

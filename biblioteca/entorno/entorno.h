@@ -72,6 +72,10 @@ void hez_soltar_texto_ptr(void *p);
 void hez_lista_agregar_texto(HezLista *l, HezTexto *t);
 void hez_detener_c(const char *mensaje, const char *ubicacion);
 FILE *hez_abrir_archivo(HezTexto *ruta, int32_t escribir);
+
+void hez_perfil_iniciar(const char **nombres, int32_t cantidad, int32_t idioma);
+void hez_perfil_entrar(int32_t id);
+void hez_perfil_salir(int32_t id);
 #ifdef _WIN32
 char **hez_argumentos_utf8(int *argc);
 #endif

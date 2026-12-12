@@ -30,6 +30,7 @@ Si no se indica una ruta, se busca un `hez.toml` en la carpeta actual o en las s
 | `--lang <código>` | Idioma de los mensajes y de la plantilla de `hez new` |
 | `--emit-ir` | Conserva el LLVM IR generado junto al ejecutable |
 | `--times` | Muestra el tiempo de cada fase de la compilación |
+| `--profile` | Mide las llamadas y el tiempo de cada función mientras se ejecuta el programa |
 
 ### Variables de entorno
 
@@ -106,6 +107,31 @@ p = {x = 3, y = 1.5}
 shape = {variant = circle}
 maybe = 7
 ```
+
+## Perfilador
+
+`--profile` compila el programa con un contador en la entrada y la salida de cada función. Al terminar, el programa
+escribe en la salida de error una tabla ordenada por tiempo propio:
+
+```sh
+hez run -O --profile rendimiento/programas/nbody.hez
+```
+
+```text
+profile: 2863.577 ms total
+  % self        calls      self ms     total ms  function
+  55.69%      5000000     1594.732     2738.212  main.advance
+  39.93%     50000020     1143.480     1143.480  std.math.sqrt
+   4.38%            1      125.300     2863.543  main.main
+```
+
+- **calls**: veces que se llamó a la función.
+- **self**: tiempo dentro de la función sin contar las funciones a las que llama.
+- **total**: tiempo incluyendo las llamadas. En una función recursiva se cuenta una sola vez.
+
+Cada llamada medida cuesta unos 44 ns (medido en Windows: nbody tarda 447 ms sin perfilar y 2880 ms perfilado). Las funciones muy cortas y muy llamadas, como `sqrt` en el
+ejemplo, parecen más caras de lo que son. Los genéricos aparecen una vez por cada tipo con el que se usan, por
+ejemplo `std.list.sort[Int]`. El ejecutable perfilado se guarda aparte, con el sufijo `_perfil`.
 
 ## Extensión de VS Code
 

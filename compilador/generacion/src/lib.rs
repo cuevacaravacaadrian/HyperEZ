@@ -29,6 +29,7 @@ pub struct Opciones {
     pub idioma: String,
     pub raiz: Option<std::path::PathBuf>,
     pub depuracion: bool,
+    pub perfil: bool,
 }
 
 /// Resultado de la generación: el módulo LLVM y las bibliotecas nativas que necesita.
@@ -54,6 +55,7 @@ pub(crate) struct Generador<'p> {
     bibliotecas: BTreeSet<String>,
     pub adaptadores: HashMap<(IdFuncion, Vec<Tipo>), String>,
     pub dbg: Option<depuracion::Depuracion>,
+    pub perfilados: Vec<String>,
 }
 
 const DECLARACIONES: &str = r#"declare ptr @hez_reservar(i64)
@@ -115,6 +117,9 @@ declare void @hez_desbordamiento(ptr)
 declare void @hez_division_por_cero(ptr)
 declare void @hez_afirmacion(ptr, ptr)
 declare void @hez_iniciar(i32, ptr, i32)
+declare void @hez_perfil_iniciar(ptr, i32, i32)
+declare void @hez_perfil_entrar(i32)
+declare void @hez_perfil_salir(i32)
 declare void @hez_terminar()
 declare i32 @hez_ejecutar_prueba(ptr, ptr)
 declare void @hez_resumen_pruebas(i32, i32)
@@ -220,10 +225,21 @@ pub fn generar(programa: &Programa, fuentes: &Fuentes, opciones: Opciones) -> Mo
         bibliotecas: BTreeSet::new(),
         adaptadores: HashMap::new(),
         dbg,
+        perfilados: Vec::new(),
     };
     let principal = g.funcion_principal();
     g.funciones.push(principal);
     g.vaciar_colas();
+    if g.opciones.perfil {
+        let nombres = std::mem::take(&mut g.perfilados);
+        let punteros: Vec<String> = nombres.iter().map(|n| format!("ptr {}", g.cadena_c(n))).collect();
+        g.globales.push(format!(
+            "@hez.perfil.nombres = private constant [{} x ptr] [{}]",
+            punteros.len(),
+            punteros.join(", ")
+        ));
+        g.globales.push(format!("@hez.perfil.cantidad = private constant i32 {}", punteros.len()));
+    }
     let mut ir = String::new();
     let _ = writeln!(ir, "; HyperEZ");
     if let Some(t) = &g.opciones.triple {
@@ -412,6 +428,10 @@ impl<'p> Generador<'p> {
         let mut e = Emisor::default();
         let idioma = if self.opciones.idioma == "es" { 1 } else { 0 };
         e.linea(format!("call void @hez_iniciar(i32 %argc, ptr %argv, i32 {idioma})"));
+        if self.opciones.perfil {
+            let n = e.valor("load i32, ptr @hez.perfil.cantidad");
+            e.linea(format!("call void @hez_perfil_iniciar(ptr @hez.perfil.nombres, i32 {n}, i32 {idioma})"));
+        }
         if self.opciones.pruebas {
             let mut total = 0;
             let mut contador = String::from("0");

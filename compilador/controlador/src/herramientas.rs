@@ -8,6 +8,7 @@ const ENTORNO: &[(&str, &str)] = &[
     ("sistema.c", include_str!("../../../biblioteca/entorno/sistema.c")),
     ("lienzo.c", include_str!("../../../biblioteca/entorno/lienzo.c")),
     ("ventana.c", include_str!("../../../biblioteca/entorno/ventana.c")),
+    ("perfil.c", include_str!("../../../biblioteca/entorno/perfil.c")),
 ];
 
 /// Parte del entorno que solo se compila y enlaza si el programa abre ventanas.

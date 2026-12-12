@@ -38,10 +38,14 @@ Limitaciones conocidas:
   con sus tipos. Una prueba automática lo comprueba con gdb, pero solo en Windows. Las variables se ven en el ámbito
   de la función, sin distinguir bloques interiores. Los registros que contienen su propio tipo (en caja) se
   muestran como una dirección.
-- **Perfilado**: no hay un perfilador propio. Los ejecutables son nativos, así que funcionan con perfiladores
-  externos (perf, VTune, Windows Performance Analyzer). Las compilaciones optimizadas no llevan información de
+- **Perfilado**: `--profile` instrumenta cada función, así que mide llamadas y tiempos exactos pero añade un coste
+  fijo a cada llamada: medido en Windows con nbody, unos 44 ns por llamada (447 ms sin perfilar, 2880 ms
+  perfilado, con 55 millones de llamadas). En funciones muy cortas ese coste domina, y
+  la instrumentación impide que se inlineen. No muestra líneas. Para eso sirven los perfiladores externos
+  (perf, VTune, Windows Performance Analyzer), aunque las compilaciones optimizadas no llevan información de
   depuración.
-- **Recuperación de errores**: tras un error de sintaxis grave pueden aparecer errores en cascada.
+- **Recuperación de errores**: el analizador se recupera de paréntesis y llaves sin cerrar, pero un error de
+  sintaxis puede producir algún mensaje poco preciso, como `se esperaba {` en una condición incompleta.
 - **Texto**: `len` y `slice` usan posiciones en bytes. `to_upper` y `to_lower` cubren el alfabeto latino, el griego
   y el cirílico, pero no las reglas especiales de otros alfabetos.
 - **Booleanos**: se muestran como `true` y `false` también en los programas en español.
@@ -75,5 +79,6 @@ Limitaciones conocidas:
 | Extensión de VS Code | Empaquetada e instalada en VS Code en Windows. Su interfaz no se ha probado de forma automática |
 | Depurador | gdb con los *pretty printers* de HyperEZ, probado de forma automática (modo por lotes y modo MI). La depuración desde la interfaz de VS Code (extensión C/C++) no se ha probado de forma automática |
 | Scripts de instalación | `instalar.ps1` probado en Windows. `instalar.sh` probado con Git Bash, no en Linux |
+| Perfilador | `hez run --profile`, probado de forma automática en Windows y Linux |
 | Integración continua | [.github/workflows/pruebas.yml](../.github/workflows/pruebas.yml), Linux y Windows, solo se lanza a mano. Todavía no se ha ejecutado en GitHub |
 | Rendimiento | Comparación medida con C en Windows: [rendimiento/README.md](../rendimiento/README.md) |

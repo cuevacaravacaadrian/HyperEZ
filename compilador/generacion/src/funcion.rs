@@ -27,6 +27,7 @@ pub(crate) struct GenFuncion<'g, 'p> {
     pub retorno: Tipo,
     pub funcion: IdFuncion,
     pub alcance: Option<u32>,
+    pub perfil: Option<usize>,
 }
 
 pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo], nombre: &str) -> String {
@@ -42,6 +43,7 @@ pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo
         retorno: f.retorno.sustituir(args),
         funcion: id,
         alcance: None,
+        perfil: None,
     };
     let fuentes = gf.g.fuentes;
     if let Some(d) = gf.g.dbg.as_mut() {
@@ -86,6 +88,17 @@ pub(crate) fn generar_funcion(g: &mut Generador<'_>, id: IdFuncion, args: &[Tipo
             gf.e.linea(format!("store {llvm} {v}, ptr {slot}"));
             gf.locales[pid.0 as usize] = Some(Ranura { ptr: slot, tipo });
         }
+    }
+    if gf.g.opciones.perfil {
+        let id = gf.g.perfilados.len();
+        let mut nombre_perfil = format!("{}.{}", f.modulo, f.nombre);
+        if !args.is_empty() {
+            let tipos: Vec<String> = args.iter().map(|t| gf.g.d.nombre(t)).collect();
+            nombre_perfil.push_str(&format!("[{}]", tipos.join(", ")));
+        }
+        gf.g.perfilados.push(nombre_perfil);
+        gf.e.linea(format!("call void @hez_perfil_entrar(i32 {id})"));
+        gf.perfil = Some(id);
     }
     let ret = gf.g.tipo_retorno(&gf.retorno);
     let dbg = gf.alcance.map(|a| format!(" !dbg !{a}")).unwrap_or_default();
@@ -170,6 +183,9 @@ impl GenFuncion<'_, '_> {
         let v = v.map(|v| self.propio(v));
         for i in (0..self.ambitos.len()).rev() {
             self.soltar_ambito(i);
+        }
+        if let Some(id) = self.perfil {
+            self.e.linea(format!("call void @hez_perfil_salir(i32 {id})"));
         }
         match tipo {
             Tipo::Unidad | Tipo::Nunca => {
