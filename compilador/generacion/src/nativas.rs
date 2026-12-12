@@ -70,7 +70,7 @@ impl GenFuncion<'_, '_> {
             }
             Nativa::Largo => {
                 let v = self.valores(argumentos);
-                let r = self.e.valor(format!("call i64 @hez_lista_largo(ptr {})", v[0].op));
+                let r = self.e.valor(format!("call i64 @hez.lista_largo(ptr {})", v[0].op));
                 self.soltar(&v[0]);
                 prestado(r)
             }
@@ -93,7 +93,7 @@ impl GenFuncion<'_, '_> {
                         ));
                     }
                     None => self.e.linea(format!(
-                        "call void @hez_lista_agregar(ptr {ptr}, ptr {tmp}, i64 {tam}, ptr {ret}, ptr {sol})"
+                        "call void @hez.lista_agregar(ptr {ptr}, ptr {tmp}, i64 {tam}, ptr {ret}, ptr {sol})"
                     )),
                 }
                 self.unidad()

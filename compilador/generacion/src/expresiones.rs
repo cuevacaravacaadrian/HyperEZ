@@ -219,7 +219,7 @@ impl GenFuncion<'_, '_> {
                 let ubic = self.g.ubicacion(e.tramo);
                 let p = self
                     .e
-                    .valor(format!("call ptr @hez_lista_elemento(ptr {}, i64 {}, i64 {tam}, ptr {ubic})", b.op, i.op));
+                    .valor(format!("call ptr @hez.lista_elemento(ptr {}, i64 {}, i64 {tam}, ptr {ubic})", b.op, i.op));
                 let ty = self.llvm(&tipo);
                 let op = self.e.valor(format!("load {ty}, ptr {p}"));
                 let x = v(op, false);

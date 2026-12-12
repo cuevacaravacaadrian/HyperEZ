@@ -116,6 +116,84 @@ declare void @hez_terminar()
 declare i32 @hez_ejecutar_prueba(ptr, ptr)
 declare void @hez_resumen_pruebas(i32, i32)
 declare void @llvm.trap()
+
+define internal i64 @hez.lista_largo(ptr %l) alwaysinline {
+inicio:
+  %nula = icmp eq ptr %l, null
+  br i1 %nula, label %cero, label %leer
+cero:
+  ret i64 0
+leer:
+  %p = getelementptr inbounds i8, ptr %l, i64 8
+  %n = load i64, ptr %p
+  ret i64 %n
+}
+
+define internal ptr @hez.lista_elemento(ptr %l, i64 %i, i64 %tam, ptr %u) alwaysinline {
+inicio:
+  %n = call i64 @hez.lista_largo(ptr %l)
+  %dentro = icmp ult i64 %i, %n
+  br i1 %dentro, label %bien, label %mal, !prof !0
+mal:
+  %x = call ptr @hez_lista_elemento(ptr %l, i64 %i, i64 %tam, ptr %u)
+  unreachable
+bien:
+  %d = getelementptr inbounds i8, ptr %l, i64 48
+  %datos = load ptr, ptr %d
+  %desplazamiento = mul i64 %i, %tam
+  %e = getelementptr inbounds i8, ptr %datos, i64 %desplazamiento
+  ret ptr %e
+}
+
+define internal void @hez.lista_unica(ptr %lugar) alwaysinline {
+inicio:
+  %l = load ptr, ptr %lugar
+  %nula = icmp eq ptr %l, null
+  br i1 %nula, label %fin, label %mirar
+mirar:
+  %rc = load i64, ptr %l
+  %sola = icmp eq i64 %rc, 1
+  br i1 %sola, label %fin, label %copiar, !prof !0
+copiar:
+  call void @hez_lista_unica(ptr %lugar)
+  br label %fin
+fin:
+  ret void
+}
+
+define internal void @hez.lista_agregar(ptr %lugar, ptr %e, i64 %tam, ptr %ret, ptr %sol) alwaysinline {
+inicio:
+  %l = load ptr, ptr %lugar
+  %nula = icmp eq ptr %l, null
+  br i1 %nula, label %lento, label %mirar
+mirar:
+  %rc = load i64, ptr %l
+  %sola = icmp eq i64 %rc, 1
+  br i1 %sola, label %capacidad, label %lento
+capacidad:
+  %pl = getelementptr inbounds i8, ptr %l, i64 8
+  %n = load i64, ptr %pl
+  %pc = getelementptr inbounds i8, ptr %l, i64 16
+  %c = load i64, ptr %pc
+  %cabe = icmp slt i64 %n, %c
+  br i1 %cabe, label %rapido, label %lento, !prof !0
+rapido:
+  %pd = getelementptr inbounds i8, ptr %l, i64 48
+  %datos = load ptr, ptr %pd
+  %desplazamiento = mul i64 %n, %tam
+  %destino = getelementptr inbounds i8, ptr %datos, i64 %desplazamiento
+  call void @llvm.memcpy.p0.p0.i64(ptr %destino, ptr %e, i64 %tam, i1 false)
+  %n1 = add i64 %n, 1
+  store i64 %n1, ptr %pl
+  ret void
+lento:
+  call void @hez_lista_agregar(ptr %lugar, ptr %e, i64 %tam, ptr %ret, ptr %sol)
+  ret void
+}
+
+declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
+
+!0 = !{!"branch_weights", i32 2000, i32 1}
 "#;
 
 /// Genera el módulo LLVM de un programa ya comprobado.

@@ -249,14 +249,14 @@ impl GenFuncion<'_, '_> {
                 let Tipo::Lista(elemento) = tipo else { return ("null".into(), Tipo::Error) };
                 let i = self.expr(indice);
                 if escribir {
-                    self.e.linea(format!("call void @hez_lista_unica(ptr {ptr})"));
+                    self.e.linea(format!("call void @hez.lista_unica(ptr {ptr})"));
                 }
                 let lista = self.e.valor(format!("load ptr, ptr {ptr}"));
                 let (tam, _) = self.g.d.tamano(&elemento);
                 let ubic = self.g.ubicacion(l.tramo);
                 let p = self
                     .e
-                    .valor(format!("call ptr @hez_lista_elemento(ptr {lista}, i64 {}, i64 {tam}, ptr {ubic})", i.op));
+                    .valor(format!("call ptr @hez.lista_elemento(ptr {lista}, i64 {}, i64 {tam}, ptr {ubic})", i.op));
                 (p, *elemento)
             }
         }
@@ -403,7 +403,7 @@ impl GenFuncion<'_, '_> {
                 let lista = self.propio(lista);
                 let Tipo::Lista(elemento) = lista.tipo.clone() else { return };
                 let ty = self.llvm(&elemento);
-                let largo = self.e.valor(format!("call i64 @hez_lista_largo(ptr {})", lista.op));
+                let largo = self.e.valor(format!("call i64 @hez.lista_largo(ptr {})", lista.op));
                 self.e.saltar(&cabeza);
                 self.e.bloque(&cabeza);
                 let n = self.e.valor(format!("load i64, ptr {contador}"));
