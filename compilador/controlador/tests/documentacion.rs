@@ -2,6 +2,7 @@
 //!
 //! Un bloque ```hez que define `main()` o `principal()` es un programa completo. Si le sigue un bloque
 //! ```salida, la salida estándar del programa debe coincidir con él.
+//! Los programas que abren ventanas (`std.window`) solo se comprueban, sin ejecutarlos.
 
 use controlador::{Herramientas, OpcionesConstruccion, cargar_proyecto, construir};
 use std::path::{Path, PathBuf};
@@ -85,6 +86,9 @@ fn programas_de_la_documentacion() {
         let resultado = (|| -> Result<(), String> {
             let proyecto = cargar_proyecto(&archivo)?;
             let (c, _) = construir(&proyecto, &OpcionesConstruccion::default(), false).map_err(|e| e.to_string())?;
+            if p.codigo.contains("std.window") || p.codigo.contains("std.ventana") {
+                return Ok(());
+            }
             let out = Command::new(&c.ejecutable).output().map_err(|e| e.to_string())?;
             let stdout = String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n");
             if let Some(esperada) = &p.salida

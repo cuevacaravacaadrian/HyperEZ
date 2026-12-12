@@ -392,6 +392,66 @@ main() {
 Los punteros (`Ptr[T]`), `allocate`, `release` y las conversiones entre punteros y enteros solo se permiten dentro
 de un bloque `unsafe { }`.
 
+## Gráficos
+
+`std.canvas` dibuja en imágenes en memoria y `std.window` las muestra en una ventana. Los colores son enteros
+`0xRRGGBB`; `rgb` y `rgba` los construyen a partir de sus componentes.
+
+```hez
+use std.canvas
+
+main() {
+    var c = canvas.canvas(64, 32)
+    c.clear!(canvas.WHITE)
+    c.rect!(4, 4, 20, 10, canvas.RED)
+    c.disc!(48, 16, 8, canvas.rgb(0, 128, 255))
+    c.line!(0, 31, 63, 0, canvas.BLACK)
+    width = c.text!(4, 18, "¡Hola!", canvas.BLACK, 1)
+    print(width, c.get(10, 8) == some(canvas.RED), c.get(48, 16))
+}
+```
+
+```salida
+36 true 33023
+```
+
+Una ventana tiene su propio lienzo (`canvas`), que `show()` muestra en pantalla. `events()` devuelve lo que ha
+ocurrido desde la última llamada:
+
+```hez
+use std.window
+use std.canvas
+use std.os
+
+main() {
+    var w = window.open("Demo", 320, 240) else {
+        print("no display")
+        exit(1)
+    }
+    var x = 160
+    while w.is_open() {
+        each e in w.events() {
+            when e {
+                .key_down(k) => when k {
+                    "left" => x -= 10,
+                    "right" => x += 10,
+                    "escape" => w.close(),
+                    _ => {},
+                },
+                .mouse_down(mx, _, _) => x = mx,
+                _ => {},
+            }
+        }
+        w.canvas.clear!(canvas.BLACK)
+        w.canvas.disc!(x, 120, 20, canvas.YELLOW)
+        w.show()
+        os.sleep_ms(16)
+    }
+}
+```
+
+[ejemplos/atrapa.hez](../ejemplos/atrapa.hez) es un juego completo, escrito en español.
+
 ## Comprobaciones en ejecución
 
 - Acceder a una lista fuera de sus límites detiene el programa con un mensaje que indica el archivo y la línea.

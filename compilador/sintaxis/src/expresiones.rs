@@ -1,6 +1,6 @@
 use crate::{
-    Analizador, Argumento, Bloque, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario, ParamCierre,
-    ParteTexto, Patron, R,
+    Analizador, Argumento, Bloque, Brazo, ClaseExpr, ClaseInstr, ClasePatron, Expr, Fallo, OpBinario, OpUnario,
+    ParamCierre, ParteTexto, Patron, R,
 };
 use idiomas::Palabra;
 use lexico::Clase;
@@ -407,7 +407,14 @@ impl Analizador<'_> {
             };
             let guarda = if self.tomar_palabra(Palabra::If) { Some(self.expresion()?) } else { None };
             self.esperar(Clase::FlechaDoble)?;
-            let cuerpo = self.expresion()?;
+            let instruccion = self.instruccion()?;
+            let cuerpo = match instruccion.clase {
+                ClaseInstr::Expresion(e) => e,
+                _ => {
+                    let tramo = instruccion.tramo;
+                    Expr { clase: ClaseExpr::Bloque(Bloque { instrucciones: vec![instruccion], tramo }), tramo }
+                }
+            };
             brazos.push(Brazo { patron, guarda, cuerpo });
             if !matches!(self.actual(), Clase::CierraLlave | Clase::Coma) {
                 self.fin_de_instruccion()?;

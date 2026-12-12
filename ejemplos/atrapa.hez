@@ -1,0 +1,115 @@
+#es
+
+usar std.ventana
+usar std.lienzo
+usar std.azar
+usar std.tiempo
+usar std.sistema
+
+--- Atrapa las estrellas con la barra: flechas para moverse, R para reiniciar y Esc para salir.
+--- Con el argumento `--demo` juega solo durante unos segundos.
+
+ANCHO = 480
+ALTO = 360
+
+Estrella { x: Real, y: Real, velocidad: Real }
+
+Juego {
+    barra: Real = 210.0,
+    estrellas: [Estrella] = [],
+    puntos: Entero = 0,
+    vidas: Entero = 3,
+    izquierda: Lógico = falso,
+    derecha: Lógico = falso,
+    fotogramas: Entero = 0,
+}
+
+Juego.terminado() -> Lógico = yo.vidas <= 0
+
+Juego.avanzar!(var generador: azar.Aleatorio) {
+    si yo.terminado() { devolver }
+    yo.fotogramas += 1
+    si yo.izquierda { yo.barra -= 6.0 }
+    si yo.derecha { yo.barra += 6.0 }
+    yo.barra = clamp(yo.barra, 0.0, (ANCHO - 60) como Real)
+    si yo.fotogramas % 30 == 0 {
+        x = generador.entero!(10, ANCHO - 10) como Real
+        velocidad = 2.0 + generador.real!() * 2.0 + yo.puntos.a_real() * 0.05
+        yo.estrellas.agregar!(Estrella(x: x, y: 0.0, velocidad: velocidad))
+    }
+    var siguen: [Estrella] = []
+    cada e en yo.estrellas {
+        y = e.y + e.velocidad
+        si y >= (ALTO - 30) como Real && y < (ALTO - 18) como Real && e.x >= yo.barra && e.x <= yo.barra + 60.0 {
+            yo.puntos += 1
+        } sino si y > ALTO como Real {
+            yo.vidas -= 1
+        } sino {
+            siguen.agregar!(Estrella(x: e.x, y: y, velocidad: e.velocidad))
+        }
+    }
+    yo.estrellas = siguen
+}
+
+Juego.dibujar(var l: lienzo.Lienzo) {
+    l.limpiar!(lienzo.rgb(12, 16, 40))
+    cada e en yo.estrellas {
+        l.círculo!(e.x.a_entero(), e.y.a_entero(), 6, lienzo.AMARILLO)
+    }
+    l.rectángulo!(yo.barra.a_entero(), ALTO - 24, 60, 10, lienzo.rgb(90, 200, 255))
+    l.poner_texto!(10, 8, "Puntos: {yo.puntos}", lienzo.BLANCO, 2)
+    l.poner_texto!(ANCHO - 130, 8, "Vidas: {yo.vidas}", lienzo.rgb(255, 120, 120), 2)
+    si yo.terminado() {
+        mensaje = "¡Fin! Pulsa R"
+        ancho = lienzo.ancho_texto(mensaje, 3)
+        l.poner_texto!((ANCHO - ancho) / 2, ALTO / 2 - 15, mensaje, lienzo.BLANCO, 3)
+    }
+}
+
+Juego.piloto_automático!() {
+    objetivo = según yo.estrellas.primero() {
+        algo(e) => e.x - 30.0,
+        nada => yo.barra,
+    }
+    yo.izquierda = objetivo < yo.barra - 3.0
+    yo.derecha = objetivo > yo.barra + 3.0
+}
+
+principal() {
+    demo = argumentos().contiene("--demo")
+    var v = ventana.abrir("Atrapa estrellas", ANCHO, ALTO) sino {
+        escribir("No se pudo abrir la ventana.")
+        terminar(1)
+    }
+    var generador = azar.con_semilla(tiempo.ahora_ms())
+    var juego = Juego()
+    reloj = tiempo.cronómetro()
+    mientras v.está_abierta() {
+        cada e en v.eventos() {
+            según e {
+                .tecla_abajo(t) => según t {
+                    "left" => juego.izquierda = verdadero,
+                    "right" => juego.derecha = verdadero,
+                    "r" => juego = Juego(),
+                    "escape" => v.cerrar(),
+                    _ => {},
+                },
+                .tecla_arriba(t) => según t {
+                    "left" => juego.izquierda = falso,
+                    "right" => juego.derecha = falso,
+                    _ => {},
+                },
+                _ => {},
+            }
+        }
+        si demo {
+            juego.piloto_automático!()
+            si reloj.transcurrido_ms() > 6000.0 { v.cerrar() }
+        }
+        juego.avanzar!(var generador)
+        juego.dibujar(var v.lienzo)
+        v.mostrar()
+        sistema.dormir_ms(16)
+    }
+    si demo { escribir("demo: {juego.fotogramas} fotogramas, {juego.puntos} puntos") }
+}

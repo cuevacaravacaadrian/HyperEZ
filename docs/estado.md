@@ -8,7 +8,7 @@ Solo figura como verificado lo que se ha compilado y ejecutado de verdad.
 | Plataforma | Compilador `hez` | Programas generados | Verificado |
 |---|---|---|---|
 | Windows x86-64 | Sí | Sí (`x86_64-w64-windows-gnu`, clang de MSYS2) | Sí: todas las pruebas pasan en Windows 11 |
-| Linux x86-64 | Debería compilar (Rust portable, sin código específico) | El entorno en C usa POSIX y se compila con `-fPIC` | No: falta una máquina o una integración continua con Linux |
+| Linux x86-64 | Sí | Sí (clang 21) | Sí: las 57 pruebas pasan en Ubuntu 26.04 (WSL 2), salvo la de gdb, que se omite porque no está instalado. Las ventanas X11 se han comprobado con WSLg |
 | macOS | Igual que Linux | Igual que Linux | No: no se dispone de un Mac |
 | Android | No aplica | Requiere el NDK de Android como clang y `--target aarch64-linux-android` | No: el NDK no está instalado |
 | iOS | No aplica | Requiere Xcode, que solo existe en macOS | No |
@@ -51,10 +51,17 @@ Limitaciones conocidas:
 - Solo hay dependencias por ruta local. El manifiesto acepta `git` y `version`, pero todavía no se descargan.
 - No hay archivo de bloqueo ni registro central de paquetes.
 
-## Interfaces gráficas
+## Gráficos
 
-No hay biblioteca gráfica. Un programa puede llamar a cualquier API de C mediante `extern` (por ejemplo, la API de
-ventanas de Windows con `extern "user32"`), pero la biblioteca estándar no ofrece ventanas, dibujo ni eventos.
+- `std.canvas`: lienzos en memoria con figuras, texto, transparencia y archivos BMP. Es C portable sin dependencias,
+  probado en Windows y en Linux.
+- `std.window`: ventanas con eventos de teclado y ratón. Win32+GDI en Windows y X11 en Linux. En ambos se ha
+  comprobado leyendo los píxeles de una ventana abierta: en Windows con una captura de pantalla, en Linux (WSLg) con
+  `XGetImage`. En Linux con Wayland puro funciona mediante XWayland. Los eventos de teclado y ratón se han probado
+  con el juego de ejemplo en Windows, no de forma automática.
+- No hay aceleración por GPU, widgets (botones, cuadros de texto…), fuentes del sistema ni imágenes PNG o JPEG.
+  La fuente incluida es de 5×7 píxeles y cubre ASCII, las vocales con tilde, la ü, la ñ, ¿ y ¡.
+- No hay ventanas en macOS, Android ni iOS.
 
 ## Herramientas
 

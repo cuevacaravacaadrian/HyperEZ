@@ -230,8 +230,13 @@ impl<'a> Contexto<'a> {
         for (m, entrada) in entradas.iter().enumerate() {
             for el in &entrada.modulo.elementos {
                 let ClaseElemento::Uso(uso) = &el.clase else { continue };
-                let segmentos: Vec<String> =
+                let literales: Vec<String> = uso.ruta.iter().map(|n| n.texto.clone()).collect();
+                let canonicos: Vec<String> =
                     uso.ruta.iter().map(|n| self.nombre_canonico(m, &n.texto).to_string()).collect();
+                let existe = |s: &[String]| self.modulo_por_ruta(&s.join(".")).is_some();
+                let padre_literal = literales.len() > 1 && existe(&literales[..literales.len() - 1]);
+                let segmentos =
+                    if existe(&literales) || (padre_literal && !existe(&canonicos)) { literales } else { canonicos };
                 let tramo = uso.ruta[0].tramo.unir(uso.ruta[uso.ruta.len() - 1].tramo);
                 let ruta = segmentos.join(".");
                 let destino = match self.modulo_por_ruta(&ruta) {
