@@ -1,0 +1,26 @@
+parse_age(text: Text) -> Int ! Text {
+    n = text.to_int() else fail "not a number: " + text
+    if n < 0 {
+        fail "negative"
+    }
+    n
+}
+
+describe(r: Result[Int, Text]) -> Text = when r {
+    ok(n) => "ok " + n.to_text(),
+    err(e) => "err " + e,
+}
+
+main() {
+    good = parse_age("42")
+    bad = parse_age("x")
+    print(good.is_ok(), good.is_err(), bad.is_ok(), bad.is_err())
+    print(describe(good.map((n) => n * 2)))
+    print(describe(bad.map((n) => n * 2)))
+    print(describe(bad.map_err((e) => e.to_upper())))
+    print(good.value(), bad.value(), good.error(), bad.error())
+    print(good.value_or(0), bad.value_or(0), parse_age("-1").value_or(-1))
+    print(good.unwrap(), good.expect("needs a number"))
+    maybe: Int? = some(3)
+    print(good.map((n) => n + 1).unwrap(), maybe.map((x) => x.to_text() + "!").unwrap())
+}

@@ -39,6 +39,57 @@ pub Option[T].expect(message: Text) -> T = when self {
     none => panic(message),
 }
 
+--- Indica si el resultado es correcto.
+pub Result[T, E].is_ok() -> Bool = when self {
+    ok(_) => true,
+    err(_) => false,
+}
+
+--- Indica si el resultado es un error.
+pub Result[T, E].is_err() -> Bool = !self.is_ok()
+
+--- Transforma el valor correcto y deja el error como está.
+pub Result[T, E].map[U](f: (T) -> U) -> U ! E = when self {
+    ok(x) => ok(f(x)),
+    err(e) => err(e),
+}
+
+--- Transforma el error y deja el valor correcto como está.
+pub Result[T, E].map_err[F](f: (E) -> F) -> T ! F = when self {
+    ok(x) => ok(x),
+    err(e) => err(f(e)),
+}
+
+--- El valor correcto como opcional; `none` si es un error.
+pub Result[T, E].value() -> T? = when self {
+    ok(x) => some(x),
+    err(_) => none,
+}
+
+--- El error como opcional; `none` si el resultado es correcto.
+pub Result[T, E].error() -> E? = when self {
+    ok(_) => none,
+    err(e) => some(e),
+}
+
+--- El valor correcto, o `default` si es un error.
+pub Result[T, E].value_or(default: T) -> T = when self {
+    ok(x) => x,
+    err(_) => default,
+}
+
+--- El valor correcto; detiene el programa si es un error.
+pub Result[T, E].unwrap() -> T = when self {
+    ok(x) => x,
+    err(_) => panic("unwrap on err"),
+}
+
+--- El valor correcto; detiene el programa con `message` si es un error.
+pub Result[T, E].expect(message: Text) -> T = when self {
+    ok(x) => x,
+    err(_) => panic(message),
+}
+
 --- El entero como número real.
 pub Int.to_float() -> F64 = self as F64
 

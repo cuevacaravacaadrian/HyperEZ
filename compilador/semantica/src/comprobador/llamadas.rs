@@ -1,4 +1,4 @@
-use super::expresiones::{desopcional, sustituir_parcial};
+use super::expresiones::{desopcional, pista_argumento};
 use super::{Comprobador, Resuelto};
 use crate::contexto::Simbolo;
 use crate::ir::{Argumento, ClaseExpr, Expr, FormaTipo, IdFuncion, InterfazNativa, Nativa};
@@ -366,8 +366,7 @@ impl Comprobador<'_, '_> {
                 valores.push((None, p.tipo.clone()));
                 continue;
             };
-            let parcial = sustituir_parcial(&p.tipo, &deducidos);
-            let pista = if parcial.tiene_parametros() { None } else { Some(parcial.clone()) };
+            let pista = pista_argumento(&p.tipo, &deducidos);
             let arg = self.argumento(a, p, pista.as_ref());
             let mut prueba = deducidos.clone();
             if p.tipo.deducir(&arg.valor.tipo, &mut prueba) {
@@ -681,8 +680,7 @@ impl Comprobador<'_, '_> {
         let mut valores = Vec::new();
         for (i, ranura) in ranuras.iter().enumerate() {
             let c = &campos[i];
-            let parcial = sustituir_parcial(&c.tipo, &deducidos);
-            let pista = if parcial.tiene_parametros() { None } else { Some(parcial.clone()) };
+            let pista = pista_argumento(&c.tipo, &deducidos);
             let v = match ranura {
                 Some(a) => self.expresion(&a.valor, pista.as_ref()),
                 None => match &c.valor {

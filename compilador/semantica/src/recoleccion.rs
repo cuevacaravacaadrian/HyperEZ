@@ -82,6 +82,7 @@ impl<'a> Contexto<'a> {
         preludio.insert("List".into(), Simbolo::Lista);
         preludio.insert("Ptr".into(), Simbolo::Puntero);
         preludio.insert("Option".into(), Simbolo::Opcion);
+        preludio.insert("Result".into(), Simbolo::Resultado);
         for (nombre, nativa) in nativas::GLOBALES {
             preludio.insert(nombre.to_string(), Simbolo::Nativa(*nativa));
         }
@@ -333,6 +334,13 @@ impl<'a> Contexto<'a> {
                         Some(mut a) => Tipo::Opcional(Box::new(a.remove(0))),
                         None => Tipo::Error,
                     },
+                    Simbolo::Resultado => match aridad(2, self, args_resueltos) {
+                        Some(mut a) => {
+                            let e = a.remove(1);
+                            Tipo::Resultado(Box::new(a.remove(0)), Box::new(e))
+                        }
+                        None => Tipo::Error,
+                    },
                     Simbolo::Tipo(id) => {
                         if let Some(ultimo) = ruta.last() {
                             let def = self.programa.tipos[id.0 as usize].tramo;
@@ -559,6 +567,9 @@ impl<'a> Contexto<'a> {
                 Some(Simbolo::Primitivo(p)) if params.is_empty() => Some(p),
                 Some(Simbolo::Lista) if params.len() == 1 => Some(Tipo::Lista(Box::new(params[0].clone()))),
                 Some(Simbolo::Opcion) if params.len() == 1 => Some(Tipo::Opcional(Box::new(params[0].clone()))),
+                Some(Simbolo::Resultado) if params.len() == 2 => {
+                    Some(Tipo::Resultado(Box::new(params[0].clone()), Box::new(params[1].clone())))
+                }
                 Some(Simbolo::Puntero) if params.len() == 1 => Some(Tipo::Puntero(Box::new(params[0].clone()))),
                 Some(_) => {
                     self.error("E0305", rec.tipo.tramo, &[&rec.tipo.texto]);

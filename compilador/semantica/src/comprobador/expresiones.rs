@@ -842,6 +842,20 @@ pub fn desopcional(t: &Tipo) -> &Tipo {
     }
 }
 
+/// Tipo esperado para un argumento con genéricos aún sin deducir. Un cierre recibe los tipos
+/// ya conocidos de sus parámetros y deduce del cuerpo lo que falta.
+pub fn pista_argumento(t: &Tipo, deducidos: &[Option<Tipo>]) -> Option<Tipo> {
+    let parcial = sustituir_parcial(t, deducidos);
+    if !parcial.tiene_parametros() {
+        return Some(parcial);
+    }
+    if !matches!(parcial, Tipo::Funcion(..)) {
+        return None;
+    }
+    let abiertos: Vec<Tipo> = deducidos.iter().map(|d| d.clone().unwrap_or(Tipo::Error)).collect();
+    Some(t.sustituir(&abiertos))
+}
+
 pub fn sustituir_parcial(t: &Tipo, deducidos: &[Option<Tipo>]) -> Tipo {
     match t {
         Tipo::Parametro(i, _) => match deducidos.get(*i as usize) {

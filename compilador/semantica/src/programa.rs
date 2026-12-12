@@ -14,6 +14,7 @@ pub enum ClaveTipo {
     Texto,
     Lista,
     Opcional,
+    Resultado,
     Puntero,
 }
 
@@ -28,6 +29,7 @@ impl ClaveTipo {
             Tipo::Texto => ClaveTipo::Texto,
             Tipo::Lista(_) => ClaveTipo::Lista,
             Tipo::Opcional(_) => ClaveTipo::Opcional,
+            Tipo::Resultado(..) => ClaveTipo::Resultado,
             Tipo::Puntero(_) => ClaveTipo::Puntero,
             _ => return None,
         })

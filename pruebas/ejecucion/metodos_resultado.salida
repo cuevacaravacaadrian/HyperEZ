@@ -1,0 +1,8 @@
+true false false true
+ok 84
+err not a number: x
+err NOT A NUMBER: X
+42 none none not a number: x
+42 0 -1
+42 42
+43 3!

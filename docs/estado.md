@@ -70,9 +70,10 @@ Limitaciones conocidas:
 
 | Herramienta | Estado |
 |---|---|
-| `hez` (new, check, build, run, test, fmt, doc, lsp) | Funciona; probado en Windows |
+| `hez` (new, check, build, run, test, fmt, doc, update, lsp) | Funciona; probado en Windows y Linux |
 | Servidor de lenguaje | Probado con una sesión LSP completa en las pruebas automáticas |
 | Extensión de VS Code | Empaquetada e instalada en VS Code en Windows. Su interfaz no se ha probado de forma automática |
 | Depurador | gdb con los *pretty printers* de HyperEZ, probado de forma automática (modo por lotes y modo MI). La depuración desde la interfaz de VS Code (extensión C/C++) no se ha probado de forma automática |
 | Scripts de instalación | `instalar.ps1` probado en Windows. `instalar.sh` probado con Git Bash, no en Linux |
+| Integración continua | [.github/workflows/pruebas.yml](../.github/workflows/pruebas.yml), Linux y Windows, solo se lanza a mano. Todavía no se ha ejecutado en GitHub |
 | Rendimiento | Comparación medida con C en Windows: [rendimiento/README.md](../rendimiento/README.md) |

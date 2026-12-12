@@ -24,6 +24,7 @@ pub(crate) enum Simbolo {
     Lista,
     Puntero,
     Opcion,
+    Resultado,
     Nativa(Nativa),
 }
 

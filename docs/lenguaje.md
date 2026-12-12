@@ -298,6 +298,39 @@ error: division by zero
 - `a else b` extrae el valor de `a` o, si falta, evalúa `b`.
 - `some(x)`, `ok(x)` y `err(e)` construyen los valores de forma explícita.
 
+Los opcionales y los resultados tienen métodos en la biblioteca estándar. `T ! E` también se escribe `Result[T, E]`,
+y `T?`, `Option[T]`.
+
+```hez
+parse(text: Text) -> Int ! Text {
+    n = text.to_int() else fail "not a number: {text}"
+    n
+}
+
+main() {
+    good = parse("20")
+    bad = parse("abc")
+    print(good.is_ok(), bad.is_err())
+    print(good.map((n) => n * 2).unwrap(), bad.value_or(0))
+    print(bad.map_err((e) => e.to_upper()).error())
+    print(good.value(), bad.value())
+}
+```
+
+```salida
+true true
+40 0
+NOT A NUMBER: ABC
+20 none
+```
+
+| Opcionales `T?` | Resultados `T ! E` |
+|---|---|
+| `is_some`, `is_none` | `is_ok`, `is_err` |
+| `map(f)` | `map(f)`, `map_err(f)` |
+| `unwrap`, `expect(mensaje)` | `unwrap`, `expect(mensaje)`, `value_or(x)` |
+| | `value() -> T?`, `error() -> E?` |
+
 ## Genéricos e interfaces
 
 ```hez

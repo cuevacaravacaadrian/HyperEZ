@@ -74,6 +74,78 @@ Option[T].expect(message: Text) -> T
 
 El valor; detiene el programa con `message` si no lo hay.
 
+## `Result.is_ok`
+
+```hez
+Result[T, E].is_ok() -> Bool
+```
+
+Indica si el resultado es correcto.
+
+## `Result.is_err`
+
+```hez
+Result[T, E].is_err() -> Bool
+```
+
+Indica si el resultado es un error.
+
+## `Result.map`
+
+```hez
+Result[T, E].map[U](f: (T) -> U) -> U ! E
+```
+
+Transforma el valor correcto y deja el error como está.
+
+## `Result.map_err`
+
+```hez
+Result[T, E].map_err[F](f: (E) -> F) -> T ! F
+```
+
+Transforma el error y deja el valor correcto como está.
+
+## `Result.value`
+
+```hez
+Result[T, E].value() -> T?
+```
+
+El valor correcto como opcional; `none` si es un error.
+
+## `Result.error`
+
+```hez
+Result[T, E].error() -> E?
+```
+
+El error como opcional; `none` si el resultado es correcto.
+
+## `Result.value_or`
+
+```hez
+Result[T, E].value_or(default: T) -> T
+```
+
+El valor correcto, o `default` si es un error.
+
+## `Result.unwrap`
+
+```hez
+Result[T, E].unwrap() -> T
+```
+
+El valor correcto; detiene el programa si es un error.
+
+## `Result.expect`
+
+```hez
+Result[T, E].expect(message: Text) -> T
+```
+
+El valor correcto; detiene el programa con `message` si es un error.
+
 ## `Int.to_float`
 
 ```hez
