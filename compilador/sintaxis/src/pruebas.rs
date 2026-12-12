@@ -212,3 +212,37 @@ fn tipos_compuestos() {
     assert!(matches!(f.parametros[2].tipo.clase, ClaseTipo::Funcion(..)));
     assert!(matches!(f.retorno.as_ref().unwrap().clase, ClaseTipo::Resultado(..)));
 }
+
+#[test]
+fn parentesis_sin_cerrar_no_se_traga_el_resto() {
+    let a = analizar("main() {\n    a = point(1, 2\n    print(a)\n    b = [1, 2\n    print(b)\n}\n\nother() = 1\n");
+    let lineas: Vec<u32> = a.diagnosticos.iter().map(|d| d.tramo.inicio).collect();
+    assert_eq!(a.diagnosticos.len(), 2, "{:#?}", a.diagnosticos);
+    assert!(lineas[0] < lineas[1]);
+    assert_eq!(a.modulo.elementos.len(), 2);
+}
+
+#[test]
+fn parentesis_en_varias_lineas_sigue_valiendo() {
+    sin_errores(
+        "main() {\n    total = sum(\n        1,\n        2\n    )\n    xs = [\n        1,\n    2]\n    print(total, xs)\n}\n",
+    );
+}
+
+#[test]
+fn llave_que_falta_se_detecta_en_la_siguiente_declaracion() {
+    let a = analizar(
+        "first(x: Int) -> Int {\n    if x > 0 {\n        return x\n    x + 1\n}\n\nsecond(y: Int) -> Int = y * 2\n\nPoint { x: Int }\n",
+    );
+    assert_eq!(codigos_de(&a), vec!["E0201"]);
+    assert_eq!(a.modulo.elementos.len(), 3);
+}
+
+#[test]
+fn cuerpo_sin_sangria_sigue_valiendo() {
+    sin_errores("main() {\nx = 1\nprint(x)\n}\n");
+}
+
+fn codigos_de(a: &Analisis) -> Vec<&'static str> {
+    a.diagnosticos.iter().map(|d| d.codigo).collect()
+}

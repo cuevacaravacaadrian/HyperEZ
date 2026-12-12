@@ -35,6 +35,7 @@ struct Analizador<'a> {
     comentarios: Vec<Tramo>,
     diagnosticos: Vec<Diagnostico>,
     pila: Vec<Delimitador>,
+    sangrias: Vec<usize>,
 }
 
 /// Divide un texto en tokens según el idioma indicado; `inicio` permite saltar la directiva de idioma.
@@ -50,6 +51,7 @@ pub fn analizar(texto: &str, archivo: IdArchivo, idioma: &Idioma, inicio: usize)
         comentarios: Vec::new(),
         diagnosticos: Vec::new(),
         pila: Vec::new(),
+        sangrias: Vec::new(),
     };
     a.ejecutar();
     Lexico {
@@ -88,6 +90,51 @@ impl<'a> Analizador<'a> {
             d = d.con(a);
         }
         self.diagnosticos.push(d);
+    }
+
+    fn abrir(&mut self, d: Delimitador) {
+        let linea = self.texto[..self.pos].rfind('\n').map(|i| i + 1).unwrap_or(0);
+        let sangria = self.bytes[linea..self.pos].iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
+        self.pila.push(d);
+        self.sangrias.push(sangria);
+    }
+
+    fn cerrar(&mut self) {
+        self.pila.pop();
+        self.sangrias.pop();
+    }
+
+    fn abandonar_delimitadores(&mut self) {
+        if !self.ignora_saltos() || !self.tokens.last().is_some_and(|t| t.clase.puede_terminar()) {
+            return;
+        }
+        let mut p = self.pos;
+        let mut sangria = 0;
+        while p < self.bytes.len() {
+            match self.bytes[p] {
+                b' ' | b'\t' => sangria += 1,
+                b'\r' => {}
+                b'\n' => sangria = 0,
+                b'-' if self.bytes.get(p + 1) == Some(&b'-') => {
+                    while p < self.bytes.len() && self.bytes[p] != b'\n' {
+                        p += 1;
+                    }
+                    continue;
+                }
+                _ => break,
+            }
+            p += 1;
+        }
+        let inicio_de_instruccion = p < self.bytes.len()
+            && (self.bytes[p].is_ascii_alphanumeric()
+                || matches!(self.bytes[p], b'_' | b'"' | b'\'')
+                || self.bytes[p] >= 0x80);
+        if !inicio_de_instruccion || self.continua_en_la_siguiente_linea() {
+            return;
+        }
+        while self.ignora_saltos() && self.sangrias.last().is_some_and(|s| *s >= sangria) {
+            self.cerrar();
+        }
     }
 
     fn ignora_saltos(&self) -> bool {
@@ -138,6 +185,7 @@ impl<'a> Analizador<'a> {
     }
 
     fn salto_de_linea(&mut self, inicio: usize) {
+        self.abandonar_delimitadores();
         if self.ignora_saltos() {
             return;
         }
@@ -383,7 +431,7 @@ impl<'a> Analizador<'a> {
                         if primero { Clase::TextoInicio(contenido) } else { Clase::TextoMedio(contenido) },
                         inicio,
                     );
-                    self.pila.push(Delimitador::Interpolacion);
+                    self.abrir(Delimitador::Interpolacion);
                     return;
                 }
                 _ => {
@@ -493,19 +541,17 @@ impl<'a> Analizador<'a> {
         };
         self.pos += largo;
         match clase {
-            Clase::AbreParentesis => self.pila.push(Delimitador::Parentesis),
-            Clase::AbreCorchete => self.pila.push(Delimitador::Corchete),
-            Clase::AbreLlave => self.pila.push(Delimitador::Llave),
-            Clase::CierraParentesis | Clase::CierraCorchete => {
-                self.pila.pop();
-            }
+            Clase::AbreParentesis => self.abrir(Delimitador::Parentesis),
+            Clase::AbreCorchete => self.abrir(Delimitador::Corchete),
+            Clase::AbreLlave => self.abrir(Delimitador::Llave),
+            Clase::CierraParentesis | Clase::CierraCorchete => self.cerrar(),
             Clase::CierraLlave => {
                 if self.pila.last() == Some(&Delimitador::Interpolacion) {
-                    self.pila.pop();
+                    self.cerrar();
                     self.texto_literal(inicio, false);
                     return;
                 }
-                self.pila.pop();
+                self.cerrar();
             }
             _ => {}
         }

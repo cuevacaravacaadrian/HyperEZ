@@ -161,6 +161,35 @@ impl<'a> Analizador<'a> {
         }
     }
 
+    /// Indica si el símbolo actual empieza en la columna 0 y tiene forma de declaración de
+    /// nivel superior. Sirve para cerrar un bloque al que le falta `}`.
+    pub(crate) fn parece_elemento(&self) -> bool {
+        let i = self.tramo_actual().inicio as usize;
+        if self.texto.is_empty() || (i > 0 && self.texto.as_bytes().get(i - 1) != Some(&b'\n')) {
+            return false;
+        }
+        let mayuscula = match self.actual() {
+            Clase::Palabra(Palabra::Pub | Palabra::Use | Palabra::Extern | Palabra::Test) => return true,
+            Clase::Identificador(n) => n.chars().next().is_some_and(char::is_uppercase),
+            _ => return false,
+        };
+        let mut profundidad = 0i32;
+        for n in 1.. {
+            match self.mirar(n) {
+                Clase::NuevaLinea | Clase::Fin => return false,
+                Clase::AbreParentesis | Clase::AbreCorchete => profundidad += 1,
+                Clase::CierraParentesis | Clase::CierraCorchete => profundidad -= 1,
+                Clase::Flecha if profundidad == 0 => return true,
+                Clase::AbreLlave | Clase::Igual if profundidad == 0 => {
+                    return matches!(self.mirar(n - 1), Clase::CierraParentesis)
+                        || (n == 1 && mayuscula && matches!(self.mirar(n), Clase::AbreLlave));
+                }
+                _ => {}
+            }
+        }
+        false
+    }
+
     pub(crate) fn saltar_lineas(&mut self) {
         while matches!(self.actual(), Clase::NuevaLinea | Clase::PuntoYComa) {
             self.avanzar();
@@ -282,6 +311,7 @@ impl<'a> Analizador<'a> {
                 Ok(())
             }
             Clase::CierraLlave | Clase::Fin => Ok(()),
+            _ if self.parece_elemento() => Ok(()),
             _ => {
                 let t = self.tramo_actual();
                 let d = self.describir_actual();

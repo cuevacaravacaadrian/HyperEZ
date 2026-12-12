@@ -1,4 +1,4 @@
-use crate::{Analizador, Bloque, ClaseExpr, ClaseInstr, Fallo, Instr, OpBinario, R};
+use crate::{Analizador, Bloque, ClaseExpr, ClaseInstr, Expr, Fallo, Instr, OpBinario, R};
 use idiomas::Palabra;
 use lexico::Clase;
 
@@ -15,6 +15,14 @@ impl Analizador<'_> {
             if self.es(&Clase::Fin) {
                 return Err(self.error_esperado("`}`"));
             }
+            if self.parece_elemento() {
+                self.error_esperado("`}`");
+                let tramo = self.tramo_anterior();
+                let error = Expr { clase: ClaseExpr::Error, tramo };
+                instrucciones.push(Instr { clase: ClaseInstr::Expresion(error), tramo });
+                break;
+            }
+            let comienzo = self.tramo_actual();
             match self.instruccion() {
                 Ok(i) => {
                     instrucciones.push(i);
@@ -22,7 +30,12 @@ impl Analizador<'_> {
                         self.recuperar_instruccion();
                     }
                 }
-                Err(Fallo) => self.recuperar_instruccion(),
+                Err(Fallo) => {
+                    self.recuperar_instruccion();
+                    let tramo = self.desde(comienzo);
+                    let error = Expr { clase: ClaseExpr::Error, tramo };
+                    instrucciones.push(Instr { clase: ClaseInstr::Expresion(error), tramo });
+                }
             }
         }
         Ok(Bloque { instrucciones, tramo: self.desde(inicio) })
