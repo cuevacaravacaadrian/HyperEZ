@@ -1,0 +1,95 @@
+Point { x: Int, y: Int }
+
+Point.sum() -> Int = self.x + self.y
+Point.move!(dx: Int) { self.x += dx }
+
+Shape {
+    | circle(r: F64)
+    | rect(w: F64, h: F64)
+    | empty
+}
+
+area(s: Shape) -> F64 = when s {
+    .circle(r) => 3.14159 * r * r,
+    .rect(w, h) => w * h,
+    .empty => 0.0,
+}
+
+Tree {
+    | leaf
+    | node(left: Tree, value: Int, right: Tree)
+}
+
+insert(t: Tree, v: Int) -> Tree = when t {
+    .leaf => .node(left: .leaf, value: v, right: .leaf),
+    .node(l, x, r) => if v < x { .node(left: insert(l, v), value: x, right: r) } else { .node(left: l, value: x, right: insert(r, v)) },
+}
+
+walk(t: Tree, var out: [Int]) {
+    when t {
+        .leaf => {},
+        .node(l, x, r) => {
+            walk(l, var out)
+            out.push!(x)
+            walk(r, var out)
+        },
+    }
+}
+
+divide(a: Int, b: Int) -> Int ! Text {
+    if b == 0 { fail "division by zero" }
+    a / b
+}
+
+calc() -> Int ! Text {
+    a = divide(10, 2)?
+    b = divide(a, 0)?
+    a + b
+}
+
+find(xs: [Int], v: Int) -> Int? {
+    each i, x in xs {
+        if x == v { return i }
+    }
+    none
+}
+
+main() {
+    var p = Point(x: 1, y: 2)
+    p.move!(10)
+    print(p)
+    print(p.sum())
+    shapes = [Shape.circle(r: 1.0), .rect(w: 2.0, h: 3.0), .empty]
+    each s in shapes { print(area(s)) }
+    var t = Tree.leaf
+    each v in [5, 3, 8, 1, 4, 9] { t = insert(t, v) }
+    var out: [Int] = []
+    walk(t, var out)
+    print(out)
+    print(calc())
+    print(divide(9, 3))
+    print(find([4, 5, 6], 6))
+    print(find([4, 5, 6], 7) else -1)
+    var total = 0
+    each i in 1..10 { total += i }
+    print("total {total}")
+    names = ["ana", "luis"]
+    var copy = names
+    copy.push!("eva")
+    print("{names} {copy} {copy.len()}")
+    sq = (n: Int) => n * n
+    print(sq(7))
+    k = 3
+    addk = (n: Int) => n + k
+    print(addk(4))
+    print(max(3, 9))
+    print(min("b", "a"))
+    print(abs(-5))
+    var i = 0
+    while i < 3 { i += 1 }
+    print(i)
+    word = "héllo"
+    each c in word { write("{c}|") }
+    print("")
+    print(word.len())
+}

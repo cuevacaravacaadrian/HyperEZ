@@ -111,6 +111,9 @@ impl Analizador<'_> {
 
     fn postfijos(&mut self, mut e: Expr) -> R<Expr> {
         loop {
+            let explicitos = self.es(&Clase::AbreCorchete)
+                && matches!(e.clase, ClaseExpr::Nombre(_) | ClaseExpr::Miembro(..))
+                && self.tipos_explicitos_adelante();
             match self.actual() {
                 Clase::Punto => {
                     self.avanzar();
@@ -129,6 +132,19 @@ impl Analizador<'_> {
                     e = self.llamada(e, true)?;
                 }
                 Clase::AbreParentesis => e = self.llamada(e, false)?,
+                Clase::AbreCorchete if explicitos => {
+                    self.avanzar();
+                    let mut tipos = Vec::new();
+                    while !self.es(&Clase::CierraCorchete) {
+                        tipos.push(self.tipo()?);
+                        if !self.tomar(&Clase::Coma) {
+                            break;
+                        }
+                    }
+                    self.esperar(Clase::CierraCorchete)?;
+                    let tramo = self.desde(e.tramo);
+                    e = Expr { clase: ClaseExpr::ConTipos(Box::new(e), tipos), tramo };
+                }
                 Clase::AbreCorchete => {
                     self.avanzar();
                     let indice = self.expresion()?;
@@ -144,6 +160,23 @@ impl Analizador<'_> {
                 _ => return Ok(e),
             }
         }
+    }
+
+    fn tipos_explicitos_adelante(&mut self) -> bool {
+        let pos = self.pos;
+        let n = self.diagnosticos.len();
+        self.avanzar();
+        let mut valido = !self.es(&Clase::CierraCorchete);
+        while valido && !self.es(&Clase::CierraCorchete) {
+            valido = self.tipo().is_ok();
+            if !self.tomar(&Clase::Coma) {
+                break;
+            }
+        }
+        valido = valido && self.tomar(&Clase::CierraCorchete) && self.es(&Clase::AbreParentesis);
+        self.pos = pos;
+        self.diagnosticos.truncate(n);
+        valido
     }
 
     fn llamada(&mut self, funcion: Expr, muta: bool) -> R<Expr> {

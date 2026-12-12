@@ -1,0 +1,5 @@
+#es
+
+pub doble(x: Entero) -> Entero = x * 2
+
+privada() -> Entero = 1

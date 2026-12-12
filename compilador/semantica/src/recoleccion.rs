@@ -48,6 +48,7 @@ fn funcion_vacia(nombre: String, modulo: String, tramo: Tramo, publica: bool) ->
         publica,
         tramo,
         capturas: Vec::new(),
+        es_cierre: false,
         documentacion: None,
         prueba: None,
     }
@@ -108,6 +109,7 @@ impl<'a> Contexto<'a> {
             preludio,
             pendientes: Vec::new(),
             genericos_tipo: HashMap::new(),
+            parametros_tipo: HashMap::new(),
         }
     }
 
@@ -152,6 +154,7 @@ impl<'a> Contexto<'a> {
                             let id = IdTipo(self.programa.tipos.len() as u32);
                             let genericos: Vec<String> = def.genericos.iter().map(|g| g.nombre.texto.clone()).collect();
                             self.genericos_tipo.insert(id, genericos.clone());
+                            self.parametros_tipo.insert(id, (m, &def.genericos));
                             self.programa.tipos.push(DefTipo {
                                 nombre: def.nombre.texto.clone(),
                                 modulo: ruta.clone(),
@@ -504,9 +507,23 @@ impl<'a> Contexto<'a> {
         let mut genericos: Vec<(String, Vec<IdInterfaz>)> = Vec::new();
         let mut receptor_tipo = None;
         if let Some(rec) = &f.receptor {
-            for g in &rec.genericos {
-                let c = self.cotas(m, g);
-                genericos.push((g.nombre.texto.clone(), c));
+            let implicitos = match self.buscar(m, &rec.tipo.texto) {
+                Some(Simbolo::Tipo(t)) if rec.genericos.is_empty() => self.parametros_tipo.get(&t).copied(),
+                _ => None,
+            };
+            match implicitos {
+                Some((mt, gs)) => {
+                    for g in gs {
+                        let c = self.cotas(mt, g);
+                        genericos.push((g.nombre.texto.clone(), c));
+                    }
+                }
+                None => {
+                    for g in &rec.genericos {
+                        let c = self.cotas(m, g);
+                        genericos.push((g.nombre.texto.clone(), c));
+                    }
+                }
             }
             let nombres: Vec<String> = genericos.iter().map(|g| g.0.clone()).collect();
             let params: Vec<Tipo> =

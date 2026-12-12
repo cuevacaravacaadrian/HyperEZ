@@ -27,6 +27,10 @@ impl Comprobador<'_, '_> {
                 hecho(ClaseExpr::Decimal(*v), tipo)
             }
             A::Texto(t) => hecho(ClaseExpr::Texto(t.clone()), Tipo::Texto),
+            A::ConTipos(..) => {
+                self.error("E0405", tramo, &[]);
+                Expr::error(tramo)
+            }
             A::Caracter(c) => hecho(ClaseExpr::Caracter(*c), Tipo::Caracter),
             A::Logico(b) => hecho(ClaseExpr::Logico(*b), Tipo::Logico),
             A::Nada => match esperado {
@@ -515,6 +519,20 @@ impl Comprobador<'_, '_> {
         if a.tipo.es_error() || b.tipo.es_error() {
             return Expr::error(tramo);
         }
+        let comparacion = matches!(op, OpBinario::Igual | OpBinario::Distinto);
+        let (a, b) = match (&a.tipo, &b.tipo) {
+            (Tipo::Opcional(x) | Tipo::Resultado(x, _), y) if comparacion && **x == *y => {
+                let t = a.tipo.clone();
+                let b = self.coercer(b, &t);
+                (a, b)
+            }
+            (y, Tipo::Opcional(x) | Tipo::Resultado(x, _)) if comparacion && **x == *y => {
+                let t = b.tipo.clone();
+                let a = self.coercer(a, &t);
+                (a, b)
+            }
+            _ => (a, b),
+        };
         let b = if a.tipo != b.tipo && !matches!(op, OpBinario::DesplazarIzq | OpBinario::DesplazarDer) {
             let t = a.tipo.clone();
             if matches!(t, Tipo::Opcional(_)) && matches!(b.clase, ClaseExpr::Nada) {
@@ -770,6 +788,7 @@ impl Comprobador<'_, '_> {
             publica: false,
             tramo,
             capturas: capturas_tipos,
+            es_cierre: true,
             documentacion: None,
             prueba: None,
         });

@@ -1,0 +1,5 @@
+main() {
+    var x = 9223372036854775800
+    each i in 1..10 { x += i }
+    print(x)
+}

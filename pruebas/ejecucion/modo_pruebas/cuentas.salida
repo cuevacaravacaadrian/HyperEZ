@@ -1,0 +1,5 @@
+  ok      main: saldo
+  FALLO   main: falla a propósito
+          afirmación fallida (cuentas.hez:43:5)
+
+1 de 2 pruebas superadas

@@ -1,0 +1,123 @@
+Shape {
+    area() -> F64
+    name() -> Text
+}
+
+Square { side: F64 }
+Circle { r: F64 }
+
+Square.area() -> F64 = self.side * self.side
+Square.name() -> Text = "square"
+Circle.area() -> F64 = 3.0 * self.r * self.r
+Circle.name() -> Text = "circle"
+
+describe[T: Shape](s: T) -> Text = "{s.name()} {s.area()}"
+
+Pair[A, B] { first: A, second: B }
+
+Pair.swap() -> Pair[B, A] = Pair(first: self.second, second: self.first)
+
+Stack[T] { items: [T] }
+
+Stack.push!(x: T) { self.items.push!(x) }
+Stack.pop!() -> T? = self.items.pop!()
+Stack.size() -> Int = self.items.len()
+
+map[T, U](xs: [T], f: (T) -> U) -> [U] {
+    var out: [U] = []
+    each x in xs { out.push!(f(x)) }
+    out
+}
+
+filter[T](xs: [T], keep: (T) -> Bool) -> [T] {
+    var out: [T] = []
+    each x in xs {
+        if keep(x) { out.push!(x) }
+    }
+    out
+}
+
+fold[T, A](xs: [T], start: A, f: (A, T) -> A) -> A {
+    var acc = start
+    each x in xs { acc = f(acc, x) }
+    acc
+}
+
+make_counter() -> () -> Int {
+    var n = 0
+    () => {
+        n += 1
+        n
+    }
+}
+
+fib(n: Int) -> Int = if n < 2 { n } else { fib(n - 1) + fib(n - 2) }
+
+Money { cents: Int }
+
+Money.to_text() -> Text = "${self.cents / 100}.{self.cents % 100}"
+Money.equals(o: Money) -> Bool = self.cents == o.cents
+Money.compare(o: Money) -> Int = self.cents - o.cents
+
+first_even(xs: [Int]) -> Int? {
+    each x in xs {
+        if x % 2 == 0 { return x }
+    }
+    none
+}
+
+double_first_even(xs: [Int]) -> Int? {
+    x = first_even(xs)?
+    x * 2
+}
+
+main() {
+    print(describe(Square(side: 2.0)))
+    print(describe(Circle(r: 1.0)))
+    p = Pair(first: 1, second: "uno")
+    print(p.swap())
+    var s = Stack[Int](items: [])
+    s.push!(1)
+    s.push!(2)
+    print(s.pop!())
+    print(s.size())
+    nums = [1, 2, 3, 4, 5, 6]
+    print(map(nums, (x: Int) => x * 10))
+    print(filter(nums, (x: Int) => x % 2 == 0))
+    print(fold(nums, 0, (a: Int, x: Int) => a + x))
+    print(map(nums, (x: Int) => "n{x}"))
+    c = make_counter()
+    c()
+    c()
+    print(c())
+    print(fib(20))
+    a = Money(cents: 1050)
+    b = Money(cents: 1050)
+    print(a)
+    print(a == b)
+    print(max(a, Money(cents: 99)))
+    print(double_first_even([1, 3, 4]))
+    print(double_first_even([1, 3]))
+    grid = [[1, 2], [3, 4]]
+    var g2 = grid
+    g2[0][1] = 99
+    print("{grid} {g2}")
+    t = (1, "dos", 3.5)
+    print(t)
+    print(t.1)
+    word = "hola mundo"
+    print(word.slice(0, 4))
+    print("abc" < "abd")
+    print(when word { "hola mundo" => 1, else => 2 })
+    print(42.to_text().len())
+    print("7".to_int())
+    print("x".to_int())
+    print(3 as F64 / 2.0)
+    print(7 / 2)
+    print(-7 % 3)
+    print(1_000_000 * 3)
+    print(0xff + 0b101)
+    print('a')
+    ch = 'ñ'
+    print("{ch}")
+}

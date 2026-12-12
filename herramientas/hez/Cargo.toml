@@ -1,0 +1,18 @@
+[package]
+name = "hez"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HyperEZ command line: create, check, build, run and test programs"
+
+[[bin]]
+name = "hez"
+path = "src/main.rs"
+
+[dependencies]
+controlador.workspace = true
+fuente.workspace = true
+idiomas.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,35 @@
+#es
+
+Cuenta { titular: Texto, saldo: Entero }
+
+Cuenta.ingresar!(cantidad: Entero) -> Entero ! Texto {
+    si cantidad <= 0 { fallar "cantidad no válida" }
+    yo.saldo += cantidad
+    yo.saldo
+}
+
+clasificar(n: Entero) -> Texto = según n {
+    0 => "cero",
+    1..9 => "pequeño",
+    _ si n < 0 => "negativo",
+    sino => "grande",
+}
+
+principal() {
+    var c = Cuenta(titular: "Ana", saldo: 100)
+    escribir(c.ingresar!(50))
+    escribir(c.ingresar!(-1))
+    escribir(c)
+    cada n en [0, 5, -3, 40] {
+        escribir("{n}: {clasificar(n)}")
+    }
+    var lista: Lista[Entero] = []
+    cada i en 1..<4 { lista.agregar!(i * i) }
+    escribir("{lista} largo={lista.largo()}")
+    x = lista.quitar!() sino 0
+    escribir(x)
+    repetir {
+        salir
+    }
+    escribir(verdadero && !falso)
+}

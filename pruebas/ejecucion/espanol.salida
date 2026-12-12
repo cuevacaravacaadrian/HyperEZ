@@ -1,0 +1,10 @@
+ok(150)
+err("cantidad no válida")
+Cuenta(titular: "Ana", saldo: 150)
+0: cero
+5: pequeño
+-3: negativo
+40: grande
+[1, 4, 9] largo=3
+9
+true

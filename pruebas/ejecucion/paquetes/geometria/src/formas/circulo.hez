@@ -1,0 +1,7 @@
+#es
+
+pub PI = 3.5
+
+pub Circulo { radio: Real }
+
+pub area(c: Circulo) -> Real = PI * c.radio * c.radio

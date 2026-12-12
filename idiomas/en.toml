@@ -32,6 +32,8 @@ aviso = "warning"
 nota = "note"
 un_nombre = "a name"
 un_texto = "a text literal"
+fin_archivo = "the end of the file"
+salto_linea = "a line break"
 
 [messages]
 E0101 = "unexpected character `{0}`"

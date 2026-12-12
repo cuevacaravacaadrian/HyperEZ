@@ -85,6 +85,7 @@ pub fn metodo(receptor: &Tipo, nombre: &str) -> Option<(Nativa, bool, Vec<Tipo>,
         (Tipo::Puntero(t), "write") => (Nativa::PunteroEscribir, false, vec![(**t).clone()], Tipo::Unidad),
         (Tipo::Puntero(_), "is_null") => (Nativa::PunteroEsNulo, false, vec![], Tipo::Logico),
         (Tipo::Puntero(_), "address") => (Nativa::PunteroAEntero, false, vec![], Tipo::INT),
+        (t, "to_text") if !t.es_error() => (Nativa::ATexto, false, vec![], Tipo::Texto),
         _ => return None,
     })
 }

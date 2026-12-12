@@ -61,6 +61,7 @@ pub(crate) struct Contexto<'a> {
     pub preludio: HashMap<String, Simbolo>,
     pub pendientes: Vec<Pendiente<'a>>,
     pub genericos_tipo: HashMap<IdTipo, Vec<String>>,
+    pub parametros_tipo: HashMap<IdTipo, (usize, &'a [sintaxis::ParamGenerico])>,
 }
 
 impl<'a> Contexto<'a> {

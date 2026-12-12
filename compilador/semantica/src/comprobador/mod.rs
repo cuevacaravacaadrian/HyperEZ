@@ -26,6 +26,7 @@ pub(crate) struct Comprobador<'c, 'a> {
     pub inseguro: u32,
     pub nombre_funcion: String,
     pub ultimo_repetir_sin_salida: bool,
+    pub explicitos: Option<Vec<Tipo>>,
 }
 
 pub(crate) enum Resuelto {
@@ -56,6 +57,7 @@ impl<'c, 'a> Comprobador<'c, 'a> {
             inseguro: 0,
             nombre_funcion: String::new(),
             ultimo_repetir_sin_salida: false,
+            explicitos: None,
         }
     }
 
@@ -143,7 +145,7 @@ impl<'c, 'a> Comprobador<'c, 'a> {
         let original = self.marcos[marco - 1].locales[exterior.0 as usize].clone();
         let m = &mut self.marcos[marco];
         let id = IdLocal(m.locales.len() as u32);
-        m.locales.push(Local { mutable: false, referencia: false, ..original.clone() });
+        m.locales.push(Local { referencia: false, ..original.clone() });
         m.usados.push(true);
         if let Some(a) = m.ambitos.first_mut() {
             a.push((original.nombre, id));

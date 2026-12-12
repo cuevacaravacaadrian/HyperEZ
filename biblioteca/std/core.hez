@@ -1,0 +1,13 @@
+--- Núcleo de la biblioteca estándar: disponible en todo programa sin `use`.
+
+--- Devuelve el menor de dos valores.
+pub min[T: Comparable](a: T, b: T) -> T = if b < a { b } else { a }
+
+--- Devuelve el mayor de dos valores.
+pub max[T: Comparable](a: T, b: T) -> T = if b > a { b } else { a }
+
+--- Limita `x` al intervalo cerrado `lo..hi`.
+pub clamp[T: Comparable](x: T, lo: T, hi: T) -> T = if x < lo { lo } else if x > hi { hi } else { x }
+
+--- Valor absoluto.
+pub abs[T: Numeric](x: T) -> T = if x < x - x { x - x - x } else { x }

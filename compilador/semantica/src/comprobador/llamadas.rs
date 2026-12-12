@@ -46,12 +46,49 @@ impl Comprobador<'_, '_> {
                     if let Some(Tipo::Definido(..)) = esperado.map(desopcional) {
                         return self.miembro_implicito(n, esperado, argumentos, tramo);
                     }
+                    let canonico = self.ctx.nombre_canonico(self.modulo, &n.texto).to_string();
+                    if matches!(canonico.as_str(), "some" | "ok" | "err") && argumentos.len() == 1 {
+                        self.no_muta(muta, funcion.tramo);
+                        return self.envoltura(&canonico, &argumentos[0], esperado, tramo);
+                    }
                     self.error("E0301", n.tramo, &[&n.texto]);
                     self.descartar(argumentos);
                     Expr::error(tramo)
                 }
             },
             A::MiembroImplicito(n) => self.miembro_implicito(n, esperado, argumentos, tramo),
+            A::ConTipos(base, tipos) => {
+                let tipos: Vec<Tipo> =
+                    tipos.iter().map(|t| self.ctx.resolver_tipo(self.modulo, t, &self.genericos)).collect();
+                let simbolo = match &base.clase {
+                    A::Nombre(n) => match self.resolver_nombre(&n.texto) {
+                        Some(Resuelto::Simbolo(s)) => Some(s),
+                        _ => None,
+                    },
+                    A::Miembro(..) => self.simbolo_estatico(base),
+                    _ => None,
+                };
+                match simbolo {
+                    Some(Simbolo::Tipo(id)) => {
+                        let n = self.ctx.programa.tipos[id.0 as usize].genericos.len();
+                        if n != tipos.len() {
+                            let nombre = self.ctx.programa.tipos[id.0 as usize].nombre.clone();
+                            self.error("E0416", base.tramo, &[&nombre, &n.to_string(), &tipos.len().to_string()]);
+                        }
+                        let pista = Tipo::Definido(id, tipos);
+                        self.construir(id, argumentos, Some(&pista), tramo)
+                    }
+                    Some(Simbolo::Funcion(f)) => {
+                        self.explicitos = Some(tipos);
+                        self.llamada_directa(f, None, argumentos, esperado, tramo)
+                    }
+                    _ => {
+                        self.error("E0405", base.tramo, &[]);
+                        self.descartar(argumentos);
+                        Expr::error(tramo)
+                    }
+                }
+            }
             A::Miembro(base, nombre) => {
                 if let Some(s) = self.simbolo_estatico(base) {
                     return self.llamada_estatica(s, nombre, argumentos, muta, esperado, tramo);
@@ -59,6 +96,41 @@ impl Comprobador<'_, '_> {
                 self.llamada_metodo(base, nombre, argumentos, muta, esperado, tramo)
             }
             _ => self.llamada_valor(funcion, argumentos, tramo),
+        }
+    }
+
+    fn envoltura(&mut self, cual: &str, a: &sintaxis::Argumento, esperado: Option<&Tipo>, tramo: Tramo) -> Expr {
+        let (pista, otro) = match (cual, esperado) {
+            ("some", Some(Tipo::Opcional(t))) => (Some((**t).clone()), None),
+            ("ok", Some(Tipo::Resultado(t, e))) => (Some((**t).clone()), Some((**e).clone())),
+            ("err", Some(Tipo::Resultado(t, e))) => (Some((**e).clone()), Some((**t).clone())),
+            _ => (None, None),
+        };
+        let v = self.expresion(&a.valor, pista.as_ref());
+        let v = match &pista {
+            Some(p) => self.coercer(v, p),
+            None => v,
+        };
+        if v.tipo.es_error() {
+            return Expr::error(tramo);
+        }
+        match (cual, otro) {
+            ("some", _) => {
+                let tipo = Tipo::Opcional(Box::new(v.tipo.clone()));
+                Expr { clase: ClaseExpr::Envolver(Box::new(v)), tipo, tramo }
+            }
+            ("ok", Some(e)) => {
+                let tipo = Tipo::Resultado(Box::new(v.tipo.clone()), Box::new(e));
+                Expr { clase: ClaseExpr::EnvolverBien(Box::new(v)), tipo, tramo }
+            }
+            ("err", Some(t)) => {
+                let tipo = Tipo::Resultado(Box::new(t), Box::new(v.tipo.clone()));
+                Expr { clase: ClaseExpr::EnvolverMal(Box::new(v)), tipo, tramo }
+            }
+            _ => {
+                self.error("E0405", tramo, &[]);
+                Expr::error(tramo)
+            }
         }
     }
 
@@ -238,6 +310,14 @@ impl Comprobador<'_, '_> {
     ) -> Expr {
         let (mut parametros, retorno, n_genericos, variadica, _) = self.parametros_de(f);
         let mut deducidos: Vec<Option<Tipo>> = vec![None; n_genericos];
+        if let Some(tipos) = self.explicitos.take() {
+            if tipos.len() == n_genericos {
+                deducidos = tipos.into_iter().map(Some).collect();
+            } else {
+                let nombre = self.ctx.programa.funcion(f).nombre.clone();
+                self.error("E0416", tramo, &[&nombre, &n_genericos.to_string(), &tipos.len().to_string()]);
+            }
+        }
         let mut previos = Vec::new();
         if let Some(r) = receptor {
             let p = parametros.remove(0);

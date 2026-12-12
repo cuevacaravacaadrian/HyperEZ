@@ -1,0 +1,13 @@
+[package]
+name = "generacion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fuente.workspace = true
+semantica.workspace = true
+sintaxis.workspace = true
+
+[lints]
+workspace = true

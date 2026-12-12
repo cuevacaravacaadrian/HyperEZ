@@ -67,6 +67,8 @@ aviso = "aviso"
 nota = "nota"
 un_nombre = "un nombre"
 un_texto = "un texto"
+fin_archivo = "el final del archivo"
+salto_linea = "un salto de línea"
 
 [messages]
 E0101 = "carácter inesperado `{0}`"

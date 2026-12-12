@@ -102,8 +102,8 @@ impl Clase {
             Clase::Decimal(v) => format!("`{v}`"),
             Clase::Caracter(c) => format!("`'{c}'`"),
             Clase::Texto(_) | Clase::TextoInicio(_) | Clase::TextoMedio(_) | Clase::TextoFin(_) => "\"…\"".into(),
-            Clase::NuevaLinea => "↵".into(),
-            Clase::Fin => "EOF".into(),
+            Clase::NuevaLinea => fuente::Plantillas::palabra(idioma, "salto_linea").into(),
+            Clase::Fin => fuente::Plantillas::palabra(idioma, "fin_archivo").into(),
             Clase::Error => "?".into(),
             otro => format!("`{}`", otro.simbolo()),
         }

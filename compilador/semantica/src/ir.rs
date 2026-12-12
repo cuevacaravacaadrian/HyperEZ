@@ -111,6 +111,7 @@ pub enum Nativa {
     Liberar,
     DecimalATexto,
     EnteroATexto,
+    ATexto,
     TextoAEntero,
     TextoADecimal,
 }
@@ -205,6 +206,7 @@ pub struct Funcion {
     pub publica: bool,
     pub tramo: Tramo,
     pub capturas: Vec<Tipo>,
+    pub es_cierre: bool,
     pub documentacion: Option<String>,
     pub prueba: Option<String>,
 }

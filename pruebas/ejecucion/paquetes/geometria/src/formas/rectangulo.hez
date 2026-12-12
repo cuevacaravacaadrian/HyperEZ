@@ -1,0 +1,3 @@
+pub Rectangulo { ancho: F64, alto: F64 }
+
+pub area(r: Rectangulo) -> F64 = r.ancho * r.alto

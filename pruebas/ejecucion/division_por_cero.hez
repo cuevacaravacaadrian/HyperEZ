@@ -1,0 +1,6 @@
+#es
+
+principal() {
+    d = argumentos().largo()
+    escribir(10 / d)
+}

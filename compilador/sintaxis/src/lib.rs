@@ -437,9 +437,10 @@ impl<'a> Analizador<'a> {
                 variadica = true;
                 break;
             }
+            let antes = self.tomar_palabra(Palabra::Var);
             let nombre = self.nombre()?;
             self.esperar(Clase::DosPuntos)?;
-            let mutable = self.tomar_palabra(Palabra::Var);
+            let mutable = self.tomar_palabra(Palabra::Var) || antes;
             let tipo = self.tipo()?;
             parametros.push(Parametro { nombre, tipo, mutable });
             if !self.tomar(&Clase::Coma) {

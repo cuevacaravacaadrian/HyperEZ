@@ -6,6 +6,9 @@ members = [
     "compilador/lexico",
     "compilador/sintaxis",
     "compilador/semantica",
+    "compilador/generacion",
+    "compilador/controlador",
+    "herramientas/hez",
 ]
 
 [workspace.package]

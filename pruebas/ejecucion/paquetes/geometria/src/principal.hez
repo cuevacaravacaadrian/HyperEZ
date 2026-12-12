@@ -1,0 +1,14 @@
+#es
+
+usar formas.circulo
+usar formas.rectangulo.{Rectangulo, area como area_rect}
+usar util como u
+
+principal() {
+    c = circulo.Circulo(radio: 2.0)
+    escribir(circulo.area(c))
+    r = Rectangulo(ancho: 3.0, alto: 4.0)
+    escribir(area_rect(r))
+    escribir(u.doble(21))
+    escribir(circulo.PI)
+}
