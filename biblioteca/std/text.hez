@@ -1,0 +1,147 @@
+--- Operaciones sobre `Text` y `Char`. Disponible en todo programa sin `use`.
+
+extern "c" {
+    @name("hez_texto_buscar") c_find(t: Text, p: Text, from: Int) -> Int
+    @name("hez_texto_buscar_ultimo") c_find_last(t: Text, p: Text) -> Int
+    @name("hez_texto_empieza") c_starts(t: Text, p: Text) -> I32
+    @name("hez_texto_termina") c_ends(t: Text, p: Text) -> I32
+    @name("hez_texto_reemplazar") c_replace(t: Text, from: Text, to: Text) -> Text
+    @name("hez_texto_dividir") c_split(t: Text, sep: Text) -> [Text]
+    @name("hez_texto_palabras") c_words(t: Text) -> [Text]
+    @name("hez_texto_lineas") c_lines(t: Text) -> [Text]
+    @name("hez_texto_recortar") c_trim(t: Text, mode: I32) -> Text
+    @name("hez_texto_caso") c_case(t: Text, upper: I32) -> Text
+    @name("hez_texto_repetir") c_repeat(t: Text, n: Int) -> Text
+    @name("hez_texto_unir") c_join(parts: [Text], sep: Text) -> Text
+    @name("hez_texto_contar_caracteres") c_char_count(t: Text) -> Int
+    @name("hez_texto_contar") c_count(t: Text, p: Text) -> Int
+    @name("hez_texto_invertir") c_reverse(t: Text) -> Text
+    @name("hez_decimal_a_texto_precision") c_fixed(x: F64, digits: Int) -> Text
+    @name("hez_entero_a_texto_base") c_radix(x: Int, base: Int) -> Text
+    @name("hez_caracter_caso") c_char_case(c: Char, upper: I32) -> Char
+    @name("hez_caracter_es") c_char_is(c: Char, class: I32) -> I32
+}
+
+--- Indica si el texto contiene `part`.
+pub Text.contains(part: Text) -> Bool = c_find(self, part, 0) >= 0
+
+--- Indica si el texto empieza por `prefix`.
+pub Text.starts_with(prefix: Text) -> Bool = c_starts(self, prefix) != 0
+
+--- Indica si el texto termina en `suffix`.
+pub Text.ends_with(suffix: Text) -> Bool = c_ends(self, suffix) != 0
+
+--- Posición en bytes de la primera aparición de `part`, si existe.
+pub Text.find(part: Text) -> Int? {
+    i = c_find(self, part, 0)
+    if i < 0 { none } else { i }
+}
+
+--- Posición en bytes de la primera aparición de `part` a partir de `from`.
+pub Text.find_from(part: Text, from: Int) -> Int? {
+    i = c_find(self, part, from)
+    if i < 0 { none } else { i }
+}
+
+--- Posición en bytes de la última aparición de `part`, si existe.
+pub Text.find_last(part: Text) -> Int? {
+    i = c_find_last(self, part)
+    if i < 0 { none } else { i }
+}
+
+--- Cuántas veces aparece `part` sin solaparse.
+pub Text.count(part: Text) -> Int = c_count(self, part)
+
+--- Sustituye todas las apariciones de `from` por `to`.
+pub Text.replace(from: Text, to: Text) -> Text = c_replace(self, from, to)
+
+--- Divide el texto en cada aparición de `separator` (con separador vacío, en caracteres).
+pub Text.split(separator: Text) -> [Text] = c_split(self, separator)
+
+--- Palabras separadas por espacios en blanco.
+pub Text.words() -> [Text] = c_words(self)
+
+--- Líneas del texto, sin los saltos de línea.
+pub Text.lines() -> [Text] = c_lines(self)
+
+--- Quita los espacios en blanco de ambos extremos.
+pub Text.trim() -> Text = c_trim(self, 0)
+
+--- Quita los espacios en blanco del principio.
+pub Text.trim_start() -> Text = c_trim(self, 1)
+
+--- Quita los espacios en blanco del final.
+pub Text.trim_end() -> Text = c_trim(self, 2)
+
+--- El texto en mayúsculas.
+pub Text.to_upper() -> Text = c_case(self, 1)
+
+--- El texto en minúsculas.
+pub Text.to_lower() -> Text = c_case(self, 0)
+
+--- El texto repetido `n` veces.
+pub Text.repeat(n: Int) -> Text = c_repeat(self, n)
+
+--- El texto con sus caracteres en orden inverso.
+pub Text.reversed() -> Text = c_reverse(self)
+
+--- Número de caracteres (no de bytes).
+pub Text.char_count() -> Int = c_char_count(self)
+
+--- Indica si el texto está vacío.
+pub Text.is_empty() -> Bool = self.len() == 0
+
+--- Une los textos de `parts` intercalando `separator`.
+pub join(parts: [Text], separator: Text) -> Text = c_join(parts, separator)
+
+--- Rellena por la izquierda con `fill` hasta tener `width` caracteres.
+pub Text.pad_start(width: Int, fill: Char) -> Text {
+    n = width - self.char_count()
+    if n <= 0 { self } else { text_from_char(fill).repeat(n) + self }
+}
+
+--- Rellena por la derecha con `fill` hasta tener `width` caracteres.
+pub Text.pad_end(width: Int, fill: Char) -> Text {
+    n = width - self.char_count()
+    if n <= 0 { self } else { self + text_from_char(fill).repeat(n) }
+}
+
+--- Elimina `prefix` del principio si está presente.
+pub Text.strip_prefix(prefix: Text) -> Text? {
+    if self.starts_with(prefix) { self.slice(prefix.len(), self.len()) } else { none }
+}
+
+--- Elimina `suffix` del final si está presente.
+pub Text.strip_suffix(suffix: Text) -> Text? {
+    if self.ends_with(suffix) { self.slice(0, self.len() - suffix.len()) } else { none }
+}
+
+--- Escribe el número con `digits` decimales.
+pub F64.to_fixed(digits: Int) -> Text = c_fixed(self, digits)
+
+--- Escribe el número en la base indicada (2 a 36).
+pub Int.to_radix(base: Int) -> Text = c_radix(self, base)
+
+--- El carácter en mayúscula.
+pub Char.to_upper() -> Char = c_char_case(self, 1)
+
+--- El carácter en minúscula.
+pub Char.to_lower() -> Char = c_char_case(self, 0)
+
+--- Indica si es un dígito decimal.
+pub Char.is_digit() -> Bool = c_char_is(self, 0) != 0
+
+--- Indica si es una letra.
+pub Char.is_letter() -> Bool = c_char_is(self, 1) != 0
+
+--- Indica si es un espacio en blanco.
+pub Char.is_whitespace() -> Bool = c_char_is(self, 2) != 0
+
+--- Indica si es una letra mayúscula.
+pub Char.is_upper() -> Bool = c_char_is(self, 3) != 0
+
+--- Indica si es una letra minúscula.
+pub Char.is_lower() -> Bool = c_char_is(self, 4) != 0
+
+--- Valor numérico de un dígito decimal.
+pub Char.digit_value() -> Int? = if self.is_digit() { (self as Int) - ('0' as Int) } else { none }

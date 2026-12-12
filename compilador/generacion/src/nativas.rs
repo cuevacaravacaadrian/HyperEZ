@@ -176,6 +176,32 @@ impl GenFuncion<'_, '_> {
                 self.soltar(&v[0]);
                 propio(r)
             }
+            Nativa::Hash => {
+                let v = self.valores(argumentos);
+                let t = v[0].tipo.clone();
+                let r = crate::glue::hash(self.g, &mut self.e, &v[0].op, &t);
+                self.soltar(&v[0]);
+                prestado(r)
+            }
+            Nativa::Depurar => {
+                let v = self.valores(argumentos);
+                let ty = self.llvm(&v[0].tipo);
+                let f = self.g.glue('q', &v[0].tipo);
+                let r = self.e.valor(format!("call ptr {f}({ty} {})", v[0].op));
+                self.soltar(&v[0]);
+                propio(r)
+            }
+            Nativa::SumaEnvolvente | Nativa::RestaEnvolvente | Nativa::ProductoEnvolvente => {
+                let v = self.valores(argumentos);
+                let ty = self.llvm(&v[0].tipo);
+                let op = match n {
+                    Nativa::SumaEnvolvente => "add",
+                    Nativa::RestaEnvolvente => "sub",
+                    _ => "mul",
+                };
+                let r = self.e.valor(format!("{op} {ty} {}, {}", v[0].op, v[1].op));
+                prestado(r)
+            }
             Nativa::ATexto => {
                 let v = self.valores(argumentos);
                 let r = self.a_texto(&v[0]);

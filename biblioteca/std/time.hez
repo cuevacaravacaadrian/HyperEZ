@@ -1,0 +1,25 @@
+--- Tiempo: reloj del sistema y medición de duraciones.
+
+extern "c" {
+    @name("hez_tiempo_unix_ms") c_unix_ms() -> Int
+}
+
+--- Milisegundos desde el 1 de enero de 1970 (UTC).
+pub now_ms() -> Int = c_unix_ms()
+
+--- Cronómetro basado en el reloj monótono.
+pub Stopwatch { start: Int }
+
+--- Crea un cronómetro que empieza a contar ahora.
+pub stopwatch() -> Stopwatch = Stopwatch(start: clock_ns())
+
+--- Nanosegundos transcurridos.
+pub Stopwatch.elapsed_ns() -> Int = clock_ns() - self.start
+
+--- Milisegundos transcurridos.
+pub Stopwatch.elapsed_ms() -> F64 = (clock_ns() - self.start) as F64 / 1000000.0
+
+--- Vuelve a empezar desde cero.
+pub Stopwatch.restart!() {
+    self.start = clock_ns()
+}

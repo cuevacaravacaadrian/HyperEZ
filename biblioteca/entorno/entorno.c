@@ -1,43 +1,4 @@
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <setjmp.h>
-#include <math.h>
-
-#ifdef _WIN32
-#include <windows.h>
-#include <io.h>
-#include <fcntl.h>
-#else
-#include <time.h>
-#include <unistd.h>
-#endif
-
-#define HEZ_INMORTAL INT64_MIN
-
-typedef struct {
-    int64_t rc;
-    int64_t largo;
-    char datos[];
-} HezTexto;
-
-typedef void (*HezGlue)(void *);
-
-typedef struct {
-    int64_t rc;
-    int64_t largo;
-    int64_t capacidad;
-    int64_t tam;
-    HezGlue retener;
-    HezGlue liberar;
-    char *datos;
-} HezLista;
-
-typedef struct {
-    int64_t rc;
-    void (*liberar)(void *);
-} HezEntorno;
+#include "entorno.h"
 
 static int hez_argc;
 static char **hez_argv;
@@ -45,14 +6,12 @@ static int hez_modo_pruebas;
 static jmp_buf hez_salto_prueba;
 static HezTexto *hez_mensaje_fallo;
 
-static HezTexto hez_texto_vacio_obj = {HEZ_INMORTAL, 0};
+HezTexto hez_texto_vacio_obj = {HEZ_INMORTAL, 0, {0}};
 
 void hez_escribir_bruto(const char *datos, int64_t largo, int error) {
     FILE *f = error ? stderr : stdout;
     if (largo > 0) fwrite(datos, 1, (size_t)largo, f);
 }
-
-void hez_detener_c(const char *mensaje, const char *ubicacion);
 
 static int hez_idioma = 0;
 
@@ -93,7 +52,7 @@ void *hez_reservar_cero(int64_t tam) {
 
 void hez_liberar_memoria(void *p) { free(p); }
 
-static void *hez_redimensionar(void *p, int64_t tam) {
+void *hez_redimensionar(void *p, int64_t tam) {
     void *q = realloc(p, (size_t)(tam <= 0 ? 1 : tam));
     if (!q) hez_detener_c(hez_m(HEZ_M_MEMORIA), "");
     return q;
@@ -206,7 +165,7 @@ int32_t hez_texto_caracter_en(HezTexto *t, int64_t *pos) {
     return (int32_t)c;
 }
 
-static int hez_codificar_utf8(uint32_t c, char *b) {
+int hez_codificar_utf8(uint32_t c, char *b) {
     if (c < 0x80) {
         b[0] = (char)c;
         return 1;
@@ -276,11 +235,6 @@ int32_t hez_texto_a_decimal(HezTexto *t, double *salida) {
     return 1;
 }
 
-typedef struct {
-    char *datos;
-    int64_t largo;
-    int64_t capacidad;
-} HezConstructor;
 
 HezConstructor *hez_constructor_nuevo(void) {
     HezConstructor *c = (HezConstructor *)hez_reservar(sizeof(HezConstructor));
@@ -312,7 +266,7 @@ HezTexto *hez_constructor_terminar(HezConstructor *c) {
 
 int64_t hez_lista_largo(HezLista *l) { return l ? l->largo : 0; }
 
-static HezLista *hez_lista_crear(int64_t capacidad, int64_t tam, HezGlue retener, HezGlue liberar) {
+HezLista *hez_lista_crear(int64_t capacidad, int64_t tam, HezGlue retener, HezGlue liberar) {
     HezLista *l = (HezLista *)hez_reservar(sizeof(HezLista));
     l->rc = 1;
     l->largo = 0;
@@ -522,8 +476,17 @@ int32_t hez_leer_linea(HezTexto **salida) {
     return 1;
 }
 
-static void hez_retener_texto_ptr(void *p) { hez_retener(*(void **)p); }
-static void hez_soltar_texto_ptr(void *p) { hez_texto_soltar(*(HezTexto **)p); }
+void hez_retener_texto_ptr(void *p) { hez_retener(*(void **)p); }
+void hez_soltar_texto_ptr(void *p) { hez_texto_soltar(*(HezTexto **)p); }
+
+void hez_lista_agregar_texto(HezLista *l, HezTexto *t) {
+    if (l->largo == l->capacidad) {
+        l->capacidad = l->capacidad ? l->capacidad * 2 : 4;
+        l->datos = (char *)hez_redimensionar(l->datos, l->capacidad * (int64_t)sizeof(void *));
+    }
+    memcpy(l->datos + l->largo * (int64_t)sizeof(void *), &t, sizeof(void *));
+    l->largo++;
+}
 
 HezLista *hez_argumentos(void) {
     if (hez_argc <= 1) return NULL;
@@ -596,6 +559,14 @@ void hez_iniciar(int argc, char **argv, int32_t idioma) {
     hez_idioma = idioma == 1 ? 1 : 0;
     hez_argc = argc;
     hez_argv = argv;
+#ifdef _WIN32
+    int n = 0;
+    char **utf8 = hez_argumentos_utf8(&n);
+    if (utf8) {
+        hez_argc = n;
+        hez_argv = utf8;
+    }
+#endif
 #ifdef _WIN32
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);

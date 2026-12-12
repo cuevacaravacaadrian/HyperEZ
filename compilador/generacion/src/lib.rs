@@ -63,6 +63,10 @@ declare void @hez_texto_soltar(ptr)
 declare ptr @hez_texto_concatenar(ptr, ptr)
 declare i32 @hez_texto_comparar(ptr, ptr)
 declare i32 @hez_texto_igual(ptr, ptr)
+declare i64 @hez_hash_mezclar(i64)
+declare i64 @hez_hash_combinar(i64, i64)
+declare i64 @hez_texto_hash(ptr)
+declare i64 @hez_lista_hash(ptr, ptr)
 declare ptr @hez_texto_subtexto(ptr, i64, i64, ptr)
 declare i8 @hez_texto_byte(ptr, i64, ptr)
 declare i32 @hez_texto_caracter_en(ptr, ptr)
@@ -272,7 +276,14 @@ impl<'p> Generador<'p> {
         {
             self.bibliotecas.insert(b.clone());
         }
-        let mut params: Vec<String> = f.parametros.iter().map(|p| self.d.llvm(&f.locales[p.0 as usize].tipo)).collect();
+        let mut params: Vec<String> = f
+            .parametros
+            .iter()
+            .map(|p| {
+                let l = &f.locales[p.0 as usize];
+                if l.referencia { "ptr".to_string() } else { self.d.llvm(&l.tipo) }
+            })
+            .collect();
         if ext.variadica {
             params.push("...".into());
         }

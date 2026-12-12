@@ -199,6 +199,9 @@ impl Comprobador<'_, '_> {
             Some(Tipo::Decimal(b)) => {
                 return Expr { clase: ClaseExpr::Decimal(v as f64), tipo: Tipo::Decimal(*b), tramo };
             }
+            Some(t @ Tipo::Parametro(..)) if self.parametro_cumple(t, InterfazNativa::Numerica) => {
+                return Expr { clase: ClaseExpr::Entero(v), tipo: t.clone(), tramo };
+            }
             _ => Tipo::INT,
         };
         if let Tipo::Entero(e) = tipo

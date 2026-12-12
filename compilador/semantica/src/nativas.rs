@@ -85,7 +85,12 @@ pub fn metodo(receptor: &Tipo, nombre: &str) -> Option<(Nativa, bool, Vec<Tipo>,
         (Tipo::Puntero(t), "write") => (Nativa::PunteroEscribir, false, vec![(**t).clone()], Tipo::Unidad),
         (Tipo::Puntero(_), "is_null") => (Nativa::PunteroEsNulo, false, vec![], Tipo::Logico),
         (Tipo::Puntero(_), "address") => (Nativa::PunteroAEntero, false, vec![], Tipo::INT),
+        (t @ Tipo::Entero(_), "wrapping_add") => (Nativa::SumaEnvolvente, false, vec![t.clone()], t.clone()),
+        (t @ Tipo::Entero(_), "wrapping_sub") => (Nativa::RestaEnvolvente, false, vec![t.clone()], t.clone()),
+        (t @ Tipo::Entero(_), "wrapping_mul") => (Nativa::ProductoEnvolvente, false, vec![t.clone()], t.clone()),
         (t, "to_text") if !t.es_error() => (Nativa::ATexto, false, vec![], Tipo::Texto),
+        (t, "debug") if !t.es_error() => (Nativa::Depurar, false, vec![], Tipo::Texto),
+        (t, "hash") if !t.es_error() && !matches!(t, Tipo::Funcion(..)) => (Nativa::Hash, false, vec![], Tipo::INT),
         _ => return None,
     })
 }

@@ -1,0 +1,28 @@
+--- Sistema operativo: variables de entorno, órdenes externas y espera.
+
+extern "c" {
+    @name("hez_variable_entorno") c_env(name: Text, var out: Text) -> I32
+    @name("hez_ejecutar_orden") c_run(command: Text) -> I32
+    @name("hez_dormir_ms") c_sleep(ms: Int)
+    @name("hez_es_windows") c_windows() -> I32
+}
+
+--- Valor de una variable de entorno.
+pub env(name: Text) -> Text? {
+    var out = ""
+    if c_env(name, var out) != 0 { out } else { none }
+}
+
+--- Ejecuta una orden del sistema y devuelve su código de salida.
+pub run(command: Text) -> Int = c_run(command) as Int
+
+--- Detiene el programa durante `ms` milisegundos.
+pub sleep_ms(ms: Int) {
+    c_sleep(ms)
+}
+
+--- Indica si el programa se ejecuta en Windows.
+pub is_windows() -> Bool = c_windows() != 0
+
+--- Argumentos del programa (sin el nombre del ejecutable).
+pub args() -> [Text] = arguments()

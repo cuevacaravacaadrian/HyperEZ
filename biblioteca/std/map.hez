@@ -1,0 +1,173 @@
+--- Diccionario `Map[K, V]`: tabla hash que conserva el orden de inserción. Disponible sin `use`.
+
+Entry[K, V] { key: K, value: V, hash: Int }
+
+--- Asociación de claves a valores. Se crea con `Map[K, V]()` o con `map_from(pares)`.
+pub Map[K: Equatable, V] {
+    entries: [Entry[K, V]?] = []
+    index: [Int] = []
+    live: Int = 0
+}
+
+Map.lookup(key: K, h: Int) -> Int {
+    n = self.index.len()
+    if n == 0 { return -1 }
+    mask = n - 1
+    var i = h & mask
+    loop {
+        e = self.index[i]
+        if e == -1 { return -1 }
+        if e >= 0 {
+            when self.entries[e] {
+                some(x) => {
+                    if x.hash == h && x.key == key { return i }
+                },
+                none => {},
+            }
+        }
+        i = (i + 1) & mask
+    }
+}
+
+Map.rebuild!(capacity: Int) {
+    var fresh: [Entry[K, V]?] = list_with_capacity(self.live)
+    each slot in self.entries {
+        when slot {
+            some(x) => fresh.push!(x),
+            none => {},
+        }
+    }
+    var idx = repeat_value(-1, capacity)
+    mask = capacity - 1
+    each p, slot in fresh {
+        when slot {
+            some(x) => {
+                var i = x.hash & mask
+                while idx[i] != -1 { i = (i + 1) & mask }
+                idx[i] = p
+            },
+            none => {},
+        }
+    }
+    self.entries = fresh
+    self.index = idx
+}
+
+--- Asocia `value` a `key`, sustituyendo el valor anterior si lo había.
+pub Map.set!(key: K, value: V) {
+    h = key.hash()
+    i = self.lookup(key, h)
+    if i >= 0 {
+        self.entries[self.index[i]] = Entry(key: key, value: value, hash: h)
+        return
+    }
+    if (self.entries.len() + 1) * 4 > self.index.len() * 3 {
+        var capacity = 8
+        while capacity * 3 <= (self.live + 1) * 4 { capacity *= 2 }
+        self.rebuild!(capacity)
+    }
+    mask = self.index.len() - 1
+    var j = h & mask
+    while self.index[j] >= 0 { j = (j + 1) & mask }
+    self.index[j] = self.entries.len()
+    self.entries.push!(Entry(key: key, value: value, hash: h))
+    self.live += 1
+}
+
+--- El valor asociado a `key`, si existe.
+pub Map.get(key: K) -> V? {
+    i = self.lookup(key, key.hash())
+    if i < 0 { return none }
+    when self.entries[self.index[i]] {
+        some(x) => x.value,
+        none => none,
+    }
+}
+
+--- El valor asociado a `key`, o `fallback` si no existe.
+pub Map.get_or(key: K, fallback: V) -> V = self.get(key) else fallback
+
+--- Indica si existe la clave `key`.
+pub Map.contains(key: K) -> Bool = self.lookup(key, key.hash()) >= 0
+
+--- Elimina `key` y devuelve su valor, si existía.
+pub Map.remove!(key: K) -> V? {
+    i = self.lookup(key, key.hash())
+    if i < 0 { return none }
+    p = self.index[i]
+    old = self.entries[p]
+    self.entries[p] = none
+    self.index[i] = -2
+    self.live -= 1
+    when old {
+        some(x) => x.value,
+        none => none,
+    }
+}
+
+--- Número de claves.
+pub Map.len() -> Int = self.live
+
+--- Indica si no hay claves.
+pub Map.is_empty() -> Bool = self.live == 0
+
+--- Elimina todas las claves.
+pub Map.clear!() {
+    self.entries = []
+    self.index = []
+    self.live = 0
+}
+
+--- Las claves en orden de inserción.
+pub Map.keys() -> [K] {
+    var out: [K] = list_with_capacity(self.live)
+    each slot in self.entries {
+        when slot {
+            some(x) => out.push!(x.key),
+            none => {},
+        }
+    }
+    out
+}
+
+--- Los valores en orden de inserción.
+pub Map.values() -> [V] {
+    var out: [V] = list_with_capacity(self.live)
+    each slot in self.entries {
+        when slot {
+            some(x) => out.push!(x.value),
+            none => {},
+        }
+    }
+    out
+}
+
+--- Los pares (clave, valor) en orden de inserción.
+pub Map.pairs() -> [(K, V)] {
+    var out: [(K, V)] = list_with_capacity(self.live)
+    each slot in self.entries {
+        when slot {
+            some(x) => out.push!((x.key, x.value)),
+            none => {},
+        }
+    }
+    out
+}
+
+pub Map.to_text() -> Text {
+    var parts: [Text] = list_with_capacity(self.live)
+    each slot in self.entries {
+        when slot {
+            some(x) => parts.push!("{x.key.debug()}: {x.value.debug()}"),
+            none => {},
+        }
+    }
+    "\{" + join(parts, ", ") + "}"
+}
+
+--- Crea un diccionario a partir de pares (clave, valor).
+pub map_from[K: Equatable, V](pairs: [(K, V)]) -> Map[K, V] {
+    var m = Map[K, V]()
+    each p in pairs { m.set!(p.0, p.1) }
+    m
+}

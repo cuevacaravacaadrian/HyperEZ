@@ -1,7 +1,12 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const ENTORNO_C: &str = include_str!("../../../biblioteca/entorno/entorno.c");
+const ENTORNO: &[(&str, &str)] = &[
+    ("entorno.h", include_str!("../../../biblioteca/entorno/entorno.h")),
+    ("entorno.c", include_str!("../../../biblioteca/entorno/entorno.c")),
+    ("texto.c", include_str!("../../../biblioteca/entorno/texto.c")),
+    ("sistema.c", include_str!("../../../biblioteca/entorno/sistema.c")),
+];
 
 /// Error al localizar o ejecutar la cadena de herramientas nativa.
 #[derive(Debug)]
@@ -151,49 +156,63 @@ impl Herramientas {
     }
 
     /// Compila (una vez por versión, objetivo y perfil) el entorno de ejecución en C.
-    pub fn entorno_compilado(&self, objetivo: Option<&str>, optimizar: bool) -> Result<PathBuf, ErrorHerramienta> {
+    pub fn entorno_compilado(&self, objetivo: Option<&str>, optimizar: bool) -> Result<Vec<PathBuf>, ErrorHerramienta> {
         let perfil = if optimizar { "O2" } else { "O0" };
-        let clave = huella(&[ENTORNO_C, objetivo.unwrap_or("nativo"), perfil, &self.clang.to_string_lossy()]);
+        let mut partes: Vec<&str> = ENTORNO.iter().flat_map(|(n, t)| [*n, *t]).collect();
+        let clang = self.clang.to_string_lossy();
+        partes.extend([objetivo.unwrap_or("nativo"), perfil, &clang]);
+        let clave = huella(&partes);
         let carpeta = carpeta_cache().join("entorno").join(&clave);
-        let objeto = carpeta.join("entorno.o");
-        if objeto.is_file() {
-            return Ok(objeto);
+        let objetos: Vec<PathBuf> = ENTORNO
+            .iter()
+            .filter(|(n, _)| n.ends_with(".c"))
+            .map(|(n, _)| carpeta.join(n.replace(".c", ".o")))
+            .collect();
+        if objetos.iter().all(|o| o.is_file()) {
+            return Ok(objetos);
         }
         std::fs::create_dir_all(&carpeta)
             .map_err(|e| ErrorHerramienta::Sistema(format!("{}: {e}", carpeta.display())))?;
-        let fuente = carpeta.join("entorno.c");
-        std::fs::write(&fuente, ENTORNO_C).map_err(|e| ErrorHerramienta::Sistema(e.to_string()))?;
-        let temporal = carpeta.join(format!("entorno.{}.o.tmp", std::process::id()));
-        let mut c = self.orden();
-        c.arg("-c").arg(&fuente).arg("-o").arg(&temporal).arg(format!("-{perfil}")).arg("-std=c11").arg("-w");
-        if optimizar {
-            c.arg("-DNDEBUG");
-        } else {
-            c.arg("-g");
+        for (nombre, texto) in ENTORNO {
+            std::fs::write(carpeta.join(nombre), texto).map_err(|e| ErrorHerramienta::Sistema(e.to_string()))?;
         }
-        if let Some(t) = objetivo {
-            c.arg(format!("--target={t}"));
-        }
-        if !objetivo.map(|t| t.contains("windows")).unwrap_or(cfg!(windows)) {
-            c.arg("-fPIC");
-        }
-        ejecutar(c)?;
-        std::fs::rename(&temporal, &objeto).or_else(|_| {
+        for objeto in &objetos {
             if objeto.is_file() {
-                let _ = std::fs::remove_file(&temporal);
-                Ok(())
-            } else {
-                Err(ErrorHerramienta::Sistema(format!("{}: could not be written", objeto.display())))
+                continue;
             }
-        })?;
-        Ok(objeto)
+            let fuente = objeto.with_extension("c");
+            let temporal = objeto.with_extension(format!("{}.tmp", std::process::id()));
+            let mut c = self.orden();
+            c.arg("-c").arg(&fuente).arg("-o").arg(&temporal).arg(format!("-{perfil}")).arg("-std=gnu11").arg("-w");
+            if optimizar {
+                c.arg("-DNDEBUG");
+            } else {
+                c.arg("-g");
+            }
+            if let Some(t) = objetivo {
+                c.arg(format!("--target={t}"));
+            }
+            if !objetivo.map(|t| t.contains("windows")).unwrap_or(cfg!(windows)) {
+                c.arg("-fPIC");
+            }
+            ejecutar(c)?;
+            std::fs::rename(&temporal, objeto).or_else(|_| {
+                if objeto.is_file() {
+                    let _ = std::fs::remove_file(&temporal);
+                    Ok(())
+                } else {
+                    Err(ErrorHerramienta::Sistema(format!("{}: could not be written", objeto.display())))
+                }
+            })?;
+        }
+        Ok(objetos)
     }
 
     /// Optimiza y enlaza el IR del programa con el entorno de ejecución.
     pub fn enlazar(
         &self,
         ir: &Path,
-        entorno: &Path,
+        entorno: &[PathBuf],
         salida: &Path,
         optimizar: bool,
         objetivo: Option<&str>,
@@ -203,7 +222,7 @@ impl Herramientas {
             std::fs::create_dir_all(p).map_err(|e| ErrorHerramienta::Sistema(format!("{}: {e}", p.display())))?;
         }
         let mut c = self.orden();
-        c.arg(ir).arg(entorno).arg("-o").arg(salida).arg("-Wno-override-module");
+        c.arg(ir).args(entorno).arg("-o").arg(salida).arg("-Wno-override-module");
         c.arg(if optimizar { "-O2" } else { "-O0" });
         if !optimizar {
             c.arg("-g");

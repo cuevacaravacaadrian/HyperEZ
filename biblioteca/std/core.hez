@@ -10,4 +10,31 @@ pub max[T: Comparable](a: T, b: T) -> T = if b > a { b } else { a }
 pub clamp[T: Comparable](x: T, lo: T, hi: T) -> T = if x < lo { lo } else if x > hi { hi } else { x }
 
 --- Valor absoluto.
-pub abs[T: Numeric](x: T) -> T = if x < x - x { x - x - x } else { x }
+pub abs[T: Numeric](x: T) -> T = if x < 0 { 0 - x } else { x }
+
+--- Indica si hay un valor.
+pub Option[T].is_some() -> Bool = when self {
+    some(_) => true,
+    none => false,
+}
+
+--- Indica si no hay valor.
+pub Option[T].is_none() -> Bool = !self.is_some()
+
+--- Transforma el valor, si lo hay.
+pub Option[T].map[U](f: (T) -> U) -> U? = when self {
+    some(x) => f(x),
+    none => none,
+}
+
+--- El valor; detiene el programa si no lo hay.
+pub Option[T].unwrap() -> T = when self {
+    some(x) => x,
+    none => panic("unwrap on none"),
+}
+
+--- El valor; detiene el programa con `message` si no lo hay.
+pub Option[T].expect(message: Text) -> T = when self {
+    some(x) => x,
+    none => panic(message),
+}

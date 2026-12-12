@@ -1,0 +1,39 @@
+[Hola, Mundo de HyperEZ]
+true true true
+1 none 10
+H0la, Mund0 de HyperEZ
+["Hola", "Mundo de HyperEZ"]
+["a", "b", "c", "d"]
+["uno", "dos", "tres"]
+HOLA, MUNDO DE HYPEREZ hola, mundo de hyperez
+ÑANDÚ ÁRBOL ñandú
+ababab olléh 5 6
+a-b-c
+007 x..
+1.2 none
+3.14 ff 101
+A z true true true
+7 none
+["a", "b", "", "c"] ["a", "b", "c"]
+2
+[1, 2, 3, 5, 8, 9] [2, 9, 1, 8, 3, 5] 28 1 9
+[25, 64, 81]
+28 true true
+8 4
+true 4 none
+[3, 8, 1] [5, 3] [9, 2] 5 2 none
+[9, 8, 5, 3, 2, 1] [5, 3, 8, 1, 9, 2]
+[1, 2, 3] [1, 2, 3]
+["a", "b", "c"] 4.0
+["y", "z", "x"]
+[(0, "a"), (1, "b")] [(1, "x"), (2, "y")]
+["ab", "ab", "ab"] [2, 3, 4, 5]
+true none 0 none
+{"el": 3, "gato": 1, "y": 2, "perro": 1, "pez": 1}
+5 3 none true
+2 none 4
+["el", "gato", "perro", "pez"] [3, 1, 1, 1]
+99990000 5000 19998 none
+{"a": [1, 2], "b": []} [("a", [1, 2]), ("b", [])]
+true false
+3.5 7 10 "hi"

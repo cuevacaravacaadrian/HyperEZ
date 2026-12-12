@@ -122,13 +122,20 @@ impl Analizador<'_> {
                     Clase::PorIgual => Some(Some(OpBinario::Producto)),
                     Clase::EntreIgual => Some(Some(OpBinario::Division)),
                     Clase::RestoIgual => Some(Some(OpBinario::Resto)),
+                    Clase::YBitsIgual => Some(Some(OpBinario::YBits)),
+                    Clase::OBitsIgual => Some(Some(OpBinario::OBits)),
+                    Clase::OExclusivoIgual => Some(Some(OpBinario::OExclusivo)),
+                    Clase::DesplazarIzqIgual => Some(Some(OpBinario::DesplazarIzq)),
+                    Clase::DesplazarDerIgual => Some(Some(OpBinario::DesplazarDer)),
                     _ => None,
                 };
                 match operador {
                     Some(operador) => {
                         self.avanzar();
-                        if !matches!(expr.clase, ClaseExpr::Nombre(_) | ClaseExpr::Miembro(..) | ClaseExpr::Indice(..))
-                        {
+                        if !matches!(
+                            expr.clase,
+                            ClaseExpr::Nombre(_) | ClaseExpr::Yo | ClaseExpr::Miembro(..) | ClaseExpr::Indice(..)
+                        ) {
                             self.error_en("E0206", expr.tramo, &[]);
                         }
                         let valor = self.expresion()?;

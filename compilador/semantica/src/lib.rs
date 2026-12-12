@@ -18,12 +18,16 @@ use ir::{ClaseExpr, Expr};
 use sintaxis::{OpBinario, OpUnario};
 use tipos::Tipo;
 
+/// Módulos de la biblioteca estándar cuyos elementos públicos están disponibles sin `use`.
+pub const PRELUDIO: &[&str] = &["std.core", "std.text", "std.list", "std.map"];
+
 /// Analiza un programa completo. El primer módulo es la raíz, donde se busca `main`.
 pub fn analizar(entradas: &[ModuloEntrada<'_>]) -> (Programa, Vec<Diagnostico>) {
     let mut ctx = Contexto::nuevo(entradas);
     let recoleccion = ctx.recolectar();
     ctx.resolver_usos();
-    if let Some(nucleo) = ctx.modulo_por_ruta("std.core") {
+    let nucleos: Vec<usize> = PRELUDIO.iter().filter_map(|r| ctx.modulo_por_ruta(r)).collect();
+    for nucleo in nucleos {
         let exportados: Vec<(String, Simbolo)> = ctx.modulos[nucleo]
             .ambito
             .iter()

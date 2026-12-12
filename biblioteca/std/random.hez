@@ -1,0 +1,78 @@
+--- Números pseudoaleatorios (xoshiro256**). No aptos para criptografía.
+
+extern "c" {
+    @name("hez_semilla") c_seed() -> Int
+}
+
+--- Generador de números pseudoaleatorios.
+pub Random { a: U64, b: U64, c: U64, d: U64 }
+
+splitmix(x: U64) -> U64 {
+    var z = x.wrapping_add(0x9e3779b97f4a7c15)
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9)
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb)
+    z ^ (z >> 31)
+}
+
+--- Generador con una semilla fija: siempre produce la misma secuencia.
+pub seeded(seed: Int) -> Random {
+    s = seed as U64
+    a = splitmix(s)
+    b = splitmix(a)
+    c = splitmix(b)
+    d = splitmix(c)
+    Random(a: a, b: b, c: c, d: d)
+}
+
+--- Generador con una semilla distinta en cada ejecución.
+pub new_random() -> Random = seeded(c_seed())
+
+rotl(x: U64, k: U64) -> U64 = (x << k) | (x >> (64 - k))
+
+--- Siguientes 64 bits aleatorios.
+pub Random.next!() -> U64 {
+    result = rotl(self.b.wrapping_mul(5), 7).wrapping_mul(9)
+    t = self.b << 17
+    self.c ^= self.a
+    self.d ^= self.b
+    self.b ^= self.c
+    self.a ^= self.d
+    self.c ^= t
+    self.d = rotl(self.d, 45)
+    result
+}
+
+--- Entero en el intervalo cerrado `from..to`.
+pub Random.int!(from: Int, to: Int) -> Int {
+    if to <= from { return from }
+    span = (to - from) as U64 + 1
+    if span == 0 { return self.next!() as Int }
+    limit = 0xffffffffffffffff - 0xffffffffffffffff % span
+    var x = self.next!()
+    while x >= limit { x = self.next!() }
+    from + (x % span) as Int
+}
+
+--- Número real en el intervalo `[0, 1)`.
+pub Random.float!() -> F64 = (self.next!() >> 11) as F64 / 9007199254740992.0
+
+--- Verdadero o falso con la misma probabilidad.
+pub Random.bool!() -> Bool = self.next!() >> 63 == 1
+
+--- Un elemento al azar de la lista.
+pub Random.choose![T](xs: [T]) -> T? {
+    if xs.len() == 0 { return none }
+    xs[self.int!(0, xs.len() - 1)]
+}
+
+--- Mezcla la lista en su sitio (Fisher-Yates).
+pub Random.shuffle![T](var xs: [T]) {
+    var i = xs.len() - 1
+    while i > 0 {
+        j = self.int!(0, i)
+        t = xs[i]
+        xs[i] = xs[j]
+        xs[j] = t
+        i -= 1
+    }
+}

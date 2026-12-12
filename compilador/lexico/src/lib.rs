@@ -437,6 +437,8 @@ impl<'a> Analizador<'a> {
         let e = self.siguiente(2);
         let (clase, largo) = match (c, d, e) {
             (b'.', b'.', b'<') => (Clase::RangoAbierto, 3),
+            (b'<', b'<', b'=') => (Clase::DesplazarIzqIgual, 3),
+            (b'>', b'>', b'=') => (Clase::DesplazarDerIgual, 3),
             (b'.', b'.', _) => (Clase::Rango, 2),
             (b'-', b'>', _) => (Clase::Flecha, 2),
             (b'=', b'>', _) => (Clase::FlechaDoble, 2),
@@ -449,6 +451,9 @@ impl<'a> Analizador<'a> {
             (b'&', b'&', _) => (Clase::Y, 2),
             (b'|', b'|', _) => (Clase::O, 2),
             (b'+', b'=', _) => (Clase::MasIgual, 2),
+            (b'&', b'=', _) => (Clase::YBitsIgual, 2),
+            (b'|', b'=', _) => (Clase::OBitsIgual, 2),
+            (b'^', b'=', _) => (Clase::OExclusivoIgual, 2),
             (b'-', b'=', _) => (Clase::MenosIgual, 2),
             (b'*', b'=', _) => (Clase::PorIgual, 2),
             (b'/', b'=', _) => (Clase::EntreIgual, 2),

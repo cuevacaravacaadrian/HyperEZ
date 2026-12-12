@@ -1,0 +1,59 @@
+use std.math
+use std.math.{sqrt, PI}
+use std.fs
+use std.os
+use std.time
+use std.random
+
+main() {
+    print(sqrt(16.0), math.pow(2.0, 10.0), math.floor(2.7), math.ceil(2.1), math.round(2.5))
+    print(math.sin(0.0), math.cos(0.0), math.atan2(1.0, 1.0) * 4.0 == PI)
+    print(math.gcd(48, 18), math.lcm(4, 6), math.ipow(3, 4), math.isqrt(99), math.is_prime(97), math.is_prime(91))
+    print(2.0.sqrt().to_fixed(4), (-3).abs(), 2.pow(10), math.degrees(PI), math.is_nan(0.0 / 0.0))
+    print(math.ln(math.E), math.log10(1000.0), math.log2(8.0), math.hypot(3.0, 4.0))
+
+    dir = fs.join_path(fs.current_dir(), "objetivo/prueba_fs")
+    fs.create_dir(dir) else false
+    path = fs.join_path(dir, "datos ñ.txt")
+    print(fs.write_text(path, "línea 1\n"))
+    print(fs.append_text(path, "línea 2\n"))
+    content = fs.read_text(path) else ""
+    print(content.lines(), fs.size(path), fs.is_file(path), fs.is_dir(dir), fs.exists(path))
+    print(fs.list_dir(dir))
+    print(fs.read_text(fs.join_path(dir, "no-existe.txt")))
+    when fs.read_text("") {
+        ok(_) => print("?"),
+        err(e) => print("error: {e}"),
+    }
+    print(fs.rename(path, fs.join_path(dir, "otro.txt")), fs.list_dir(dir))
+    print(fs.remove(fs.join_path(dir, "otro.txt")), fs.list_dir(dir))
+    print(fs.file_name("a/b/c.tar.gz"), fs.extension("a/b/c.tar.gz"), fs.extension("Makefile"))
+
+    print(os.env("HEZ_VARIABLE_QUE_NO_EXISTE"), os.env("PATH").is_some(), os.env("PATH").map((p: Text) => p.len() > 0))
+    print(os.args())
+
+    sw = time.stopwatch()
+    os.sleep_ms(20)
+    print(sw.elapsed_ms() >= 15.0, time.now_ms() > 1700000000000)
+
+    var r = random.seeded(42)
+    var r2 = random.seeded(42)
+    a = r.next!()
+    print(a == r2.next!())
+    var counts = [0, 0, 0, 0, 0, 0]
+    each _ in 0..<6000 {
+        k = r.int!(1, 6) - 1
+        counts[k] += 1
+    }
+    print(counts.all((c: Int) => c > 850 && c < 1150))
+    var xs = range_list(0, 10)
+    r.shuffle!(var xs)
+    print(xs.sorted() == range_list(0, 10), xs != range_list(0, 10))
+    f = r.float!()
+    print(f >= 0.0 && f < 1.0, r.choose!([7]), r.choose!(empty_ints()))
+    var fresh = random.new_random()
+    print(fresh.int!(5, 5))
+}
+
+empty_ints() -> [Int] = []
+

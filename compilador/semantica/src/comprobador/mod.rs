@@ -195,6 +195,11 @@ impl<'c, 'a> Comprobador<'c, 'a> {
             let tramo = e.tramo;
             return Expr { clase: e.clase, tipo: e.tipo, tramo };
         }
+        match (destino, &e.tipo) {
+            (Tipo::Lista(_), Tipo::Lista(x)) if **x == Tipo::Nunca => return Expr { tipo: destino.clone(), ..e },
+            (Tipo::Opcional(_), Tipo::Opcional(x)) if **x == Tipo::Nunca => return Expr { tipo: destino.clone(), ..e },
+            _ => {}
+        }
         match destino {
             Tipo::Opcional(interior) => {
                 if matches!(e.clase, ClaseExpr::Nada) {

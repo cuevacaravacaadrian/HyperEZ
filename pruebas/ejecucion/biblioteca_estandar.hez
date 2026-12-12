@@ -1,0 +1,63 @@
+Word { text: Text, n: Int }
+
+main() {
+    s = "  Hola, Mundo de HyperEZ  "
+    t = s.trim()
+    print("[{t}]")
+    print(t.contains("Mundo"), t.starts_with("Hola"), t.ends_with("EZ"))
+    print(t.find("o"), t.find("zz"), t.find_last("o"))
+    print(t.replace("o", "0"))
+    print(t.split(", "))
+    print("a b  c\td".words())
+    print("uno\ndos\r\ntres\n".lines())
+    print(t.to_upper(), t.to_lower())
+    print("ñandú ÁRBOL".to_upper(), "ÑANDÚ".to_lower())
+    print("ab".repeat(3), "héllo".reversed(), "héllo".char_count(), "héllo".len())
+    print(join(["a", "b", "c"], "-"))
+    print("7".pad_start(3, '0'), "x".pad_end(3, '.'))
+    print("v1.2".strip_prefix("v"), "abc".strip_suffix("z"))
+    print(3.14159.to_fixed(2), 255.to_radix(16), 5.to_radix(2))
+    print('a'.to_upper(), 'Z'.to_lower(), '7'.is_digit(), 'é'.is_letter(), ' '.is_whitespace())
+    print('7'.digit_value(), 'x'.digit_value())
+    print("a,b,,c".split(","), "abc".split(""))
+    print("banana".count("an"))
+
+    xs = [5, 3, 8, 1, 9, 2]
+    print(xs.sorted(), xs.reversed(), xs.sum(), xs.min(), xs.max())
+    print(xs.map((x: Int) => x * x).filter((x: Int) => x > 10))
+    print(xs.fold(0, (a: Int, x: Int) => a + x), xs.any((x: Int) => x > 8), xs.all((x: Int) => x > 0))
+    print(xs.find((x: Int) => x > 5), xs.count((x: Int) => x % 2 == 1))
+    print(xs.contains(8), xs.index_of(9), xs.index_of(4))
+    print(xs.slice(1, 4), xs.take(2), xs.skip(4), xs.first(), xs.last(), xs.get(10))
+    var ys = xs
+    ys.sort!()
+    ys.reverse!()
+    print(ys, xs)
+    print([1, 2].concat([3]), [1, 1, 2, 3, 3].unique())
+    print(["b", "a", "c"].sorted(), [2.5, 1.5].sum())
+    words = [Word(text: "x", n: 3), Word(text: "y", n: 1), Word(text: "z", n: 2)]
+    print(words.sorted_by((a: Word, b: Word) => a.n < b.n).map((w: Word) => w.text))
+    print(["a", "b"].enumerate(), [1, 2, 3].zip(["x", "y"]))
+    print(repeat_value("ab", 3), range_list(2, 6))
+    empty: [Int] = []
+    print(empty.is_empty(), empty.first(), empty.sum(), empty.max())
+
+    var m = Map[Text, Int]()
+    each w in "el gato y el perro y el pez".words() {
+        m.set!(w, m.get_or(w, 0) + 1)
+    }
+    print(m)
+    print(m.len(), m.get("el"), m.get("vaca"), m.contains("gato"))
+    print(m.remove!("y"), m.remove!("y"), m.len())
+    print(m.keys(), m.values())
+    var big = Map[Int, Int]()
+    each i in 0..<10000 { big.set!(i, i * 2) }
+    var total = 0
+    each i in 0..<10000 { total += big.get(i) else 0 }
+    each i in 0..<5000 { big.remove!(i * 2) }
+    print(total, big.len(), big.get(9999), big.get(10))
+    m2 = map_from([("a", [1, 2]), ("b", [])])
+    print(m2, m2.pairs())
+    print((1, "a").hash() == (1, "a").hash(), "x".hash() == "y".hash())
+    print(abs(-3.5), abs(-7), clamp(15, 0, 10), "hi".debug())
+}

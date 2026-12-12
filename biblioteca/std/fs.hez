@@ -1,0 +1,129 @@
+--- Archivos y carpetas. Las rutas usan `/` en todos los sistemas (también se acepta `\` en Windows).
+
+extern "c" {
+    @name("hez_archivo_leer") c_read(path: Text, var out: Text) -> I32
+    @name("hez_archivo_escribir") c_write(path: Text, data: Text, append: I32, var error: Text) -> I32
+    @name("hez_archivo_tipo") c_kind(path: Text) -> I32
+    @name("hez_archivo_tamano") c_size(path: Text) -> Int
+    @name("hez_archivo_eliminar") c_remove(path: Text, var error: Text) -> I32
+    @name("hez_archivo_renombrar") c_rename(from: Text, to: Text, var error: Text) -> I32
+    @name("hez_carpeta_crear") c_create_dir(path: Text, var error: Text) -> I32
+    @name("hez_carpeta_listar") c_list_dir(path: Text, var out: [Text], var error: Text) -> I32
+    @name("hez_carpeta_actual") c_current_dir() -> Text
+}
+
+--- Motivo por el que falló una operación con archivos.
+pub FileError {
+    | not_found
+    | permission_denied
+    | already_exists
+    | other(message: Text)
+}
+
+pub FileError.to_text() -> Text = when self {
+    .not_found => "not found",
+    .permission_denied => "permission denied",
+    .already_exists => "already exists",
+    .other(m) => m,
+}
+
+error_of(code: I32, message: Text) -> FileError = when code {
+    1 => .not_found,
+    2 => .permission_denied,
+    3 => .already_exists,
+    else => .other(message: message),
+}
+
+--- Lee un archivo de texto completo.
+pub read_text(path: Text) -> Text ! FileError {
+    var out = ""
+    code = c_read(path, var out)
+    if code != 0 { fail error_of(code, out) }
+    out
+}
+
+--- Escribe `content` en el archivo, sustituyendo su contenido.
+pub write_text(path: Text, content: Text) -> Bool ! FileError {
+    var error = ""
+    code = c_write(path, content, 0, var error)
+    if code != 0 { fail error_of(code, error) }
+    true
+}
+
+--- Añade `content` al final del archivo (lo crea si no existe).
+pub append_text(path: Text, content: Text) -> Bool ! FileError {
+    var error = ""
+    code = c_write(path, content, 1, var error)
+    if code != 0 { fail error_of(code, error) }
+    true
+}
+
+--- Indica si existe un archivo o carpeta en `path`.
+pub exists(path: Text) -> Bool = c_kind(path) != 0
+
+--- Indica si `path` es un archivo.
+pub is_file(path: Text) -> Bool = c_kind(path) == 1
+
+--- Indica si `path` es una carpeta.
+pub is_dir(path: Text) -> Bool = c_kind(path) == 2
+
+--- Tamaño del archivo en bytes.
+pub size(path: Text) -> Int? {
+    n = c_size(path)
+    if n < 0 { none } else { n }
+}
+
+--- Elimina un archivo o una carpeta vacía.
+pub remove(path: Text) -> Bool ! FileError {
+    var error = ""
+    code = c_remove(path, var error)
+    if code != 0 { fail error_of(code, error) }
+    true
+}
+
+--- Cambia el nombre (o la ubicación) de un archivo.
+pub rename(from: Text, to: Text) -> Bool ! FileError {
+    var error = ""
+    code = c_rename(from, to, var error)
+    if code != 0 { fail error_of(code, error) }
+    true
+}
+
+--- Crea una carpeta y las carpetas intermedias que falten.
+pub create_dir(path: Text) -> Bool ! FileError {
+    var error = ""
+    code = c_create_dir(path, var error)
+    if code != 0 { fail error_of(code, error) }
+    true
+}
+
+--- Nombres de las entradas de una carpeta, en orden alfabético.
+pub list_dir(path: Text) -> [Text] ! FileError {
+    var out: [Text] = []
+    var error = ""
+    code = c_list_dir(path, var out, var error)
+    if code != 0 { fail error_of(code, error) }
+    out.sorted()
+}
+
+--- Carpeta de trabajo actual.
+pub current_dir() -> Text = c_current_dir()
+
+--- Une dos partes de una ruta con `/`.
+pub join_path(a: Text, b: Text) -> Text {
+    if a.is_empty() { return b }
+    if a.ends_with("/") || a.ends_with("\\") { a + b } else { a + "/" + b }
+}
+
+--- Nombre del archivo de una ruta (la última parte).
+pub file_name(path: Text) -> Text {
+    i = max(path.find_last("/") else -1, path.find_last("\\") else -1)
+    path.slice(i + 1, path.len())
+}
+
+--- Extensión del archivo sin el punto, si tiene.
+pub extension(path: Text) -> Text? {
+    name = file_name(path)
+    i = name.find_last(".")?
+    if i == 0 { none } else { name.slice(i + 1, name.len()) }
+}

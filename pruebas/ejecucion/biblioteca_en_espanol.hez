@@ -1,0 +1,31 @@
+#es
+
+usar std.matemáticas
+usar std.azar
+usar std.archivos
+
+Persona { nombre: Texto, edad: Entero }
+
+principal() {
+    frase = "  el sol y la luna  ".recortar()
+    escribir(frase.mayúsculas(), frase.palabras().largo(), frase.contiene("sol"))
+    escribir(frase.dividir(" ").mapear((p: Texto) => p.largo()))
+    escribir(unir(["a", "b"], "+"), "7".rellenar_inicio(3, '0'))
+    números = [4, 1, 3]
+    escribir(números.ordenada(), números.suma(), números.máximo(), números.primero())
+    escribir(números.filtrar((n: Entero) => n > 1).mapear((n: Entero) => n * 10))
+    var d = Diccionario[Texto, Entero]()
+    d.poner!("uno", 1)
+    d.poner!("dos", 2)
+    escribir(d, d.obtener("dos"), d.obtener_o("tres", 0), d.claves())
+    escribir(matemáticas.raíz(81.0), matemáticas.es_primo(13), matemáticas.mcd(12, 18))
+    var g = azar.con_semilla(7)
+    x = g.entero!(1, 10)
+    escribir(x >= 1 && x <= 10)
+    escribir(archivos.existe("no/existe/nada.txt"))
+    var gente = [Persona(nombre: "Eva", edad: 30), Persona(nombre: "Ana", edad: 25)]
+    gente.ordenar_por!((a: Persona, b: Persona) => a.edad < b.edad)
+    escribir(gente.mapear((p: Persona) => p.nombre))
+    opcional: Entero? = nada
+    escribir(opcional.es_nada(), algo(3).desenvolver())
+}

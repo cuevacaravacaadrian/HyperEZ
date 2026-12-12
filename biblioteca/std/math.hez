@@ -1,0 +1,132 @@
+--- Matemáticas: constantes, funciones trigonométricas, exponenciales y enteras.
+
+extern "c" {
+    @name("sqrt") c_sqrt(x: F64) -> F64
+    @name("cbrt") c_cbrt(x: F64) -> F64
+    @name("sin") c_sin(x: F64) -> F64
+    @name("cos") c_cos(x: F64) -> F64
+    @name("tan") c_tan(x: F64) -> F64
+    @name("asin") c_asin(x: F64) -> F64
+    @name("acos") c_acos(x: F64) -> F64
+    @name("atan") c_atan(x: F64) -> F64
+    @name("atan2") c_atan2(y: F64, x: F64) -> F64
+    @name("exp") c_exp(x: F64) -> F64
+    @name("log") c_log(x: F64) -> F64
+    @name("log10") c_log10(x: F64) -> F64
+    @name("log2") c_log2(x: F64) -> F64
+    @name("pow") c_pow(x: F64, y: F64) -> F64
+    @name("floor") c_floor(x: F64) -> F64
+    @name("ceil") c_ceil(x: F64) -> F64
+    @name("round") c_round(x: F64) -> F64
+    @name("trunc") c_trunc(x: F64) -> F64
+    @name("hypot") c_hypot(x: F64, y: F64) -> F64
+    @name("fmod") c_fmod(x: F64, y: F64) -> F64
+}
+
+--- π
+pub PI = 3.141592653589793
+
+--- τ = 2π
+pub TAU = 6.283185307179586
+
+--- Número de Euler
+pub E = 2.718281828459045
+
+pub sqrt(x: F64) -> F64 = c_sqrt(x)
+pub cbrt(x: F64) -> F64 = c_cbrt(x)
+pub sin(x: F64) -> F64 = c_sin(x)
+pub cos(x: F64) -> F64 = c_cos(x)
+pub tan(x: F64) -> F64 = c_tan(x)
+pub asin(x: F64) -> F64 = c_asin(x)
+pub acos(x: F64) -> F64 = c_acos(x)
+pub atan(x: F64) -> F64 = c_atan(x)
+pub atan2(y: F64, x: F64) -> F64 = c_atan2(y, x)
+pub exp(x: F64) -> F64 = c_exp(x)
+
+--- Logaritmo natural.
+pub ln(x: F64) -> F64 = c_log(x)
+pub log10(x: F64) -> F64 = c_log10(x)
+pub log2(x: F64) -> F64 = c_log2(x)
+pub pow(x: F64, y: F64) -> F64 = c_pow(x, y)
+pub floor(x: F64) -> F64 = c_floor(x)
+pub ceil(x: F64) -> F64 = c_ceil(x)
+
+--- Redondea al entero más cercano (los medios se alejan del cero).
+pub round(x: F64) -> F64 = c_round(x)
+pub trunc(x: F64) -> F64 = c_trunc(x)
+pub hypot(x: F64, y: F64) -> F64 = c_hypot(x, y)
+
+--- Resto de la división real con el signo del dividendo.
+pub fmod(x: F64, y: F64) -> F64 = c_fmod(x, y)
+
+--- Grados a radianes.
+pub radians(degrees: F64) -> F64 = degrees * PI / 180.0
+
+--- Radianes a grados.
+pub degrees(radians: F64) -> F64 = radians * 180.0 / PI
+
+--- Indica si `x` no es un número.
+pub is_nan(x: F64) -> Bool = x != x
+
+--- Indica si `x` es infinito.
+pub is_infinite(x: F64) -> Bool = !is_nan(x) && is_nan(x - x)
+
+--- Máximo común divisor.
+pub gcd(a: Int, b: Int) -> Int {
+    var x = abs(a)
+    var y = abs(b)
+    while y != 0 {
+        t = x % y
+        x = y
+        y = t
+    }
+    x
+}
+
+--- Mínimo común múltiplo.
+pub lcm(a: Int, b: Int) -> Int = if a == 0 || b == 0 { 0 } else { abs(a / gcd(a, b) * b) }
+
+--- Potencia entera (con comprobación de desbordamiento en depuración).
+pub ipow(base: Int, exponent: Int) -> Int {
+    var result = 1
+    var b = base
+    var e = exponent
+    while e > 0 {
+        if e % 2 == 1 { result *= b }
+        e /= 2
+        if e > 0 { b *= b }
+    }
+    result
+}
+
+--- Raíz cuadrada entera (parte entera).
+pub isqrt(n: Int) -> Int {
+    if n < 2 { return n }
+    var x = c_sqrt(n as F64) as Int
+    while x * x > n { x -= 1 }
+    while (x + 1) * (x + 1) <= n { x += 1 }
+    x
+}
+
+--- Indica si `n` es primo.
+pub is_prime(n: Int) -> Bool {
+    if n < 2 { return false }
+    if n < 4 { return true }
+    if n % 2 == 0 || n % 3 == 0 { return false }
+    var i = 5
+    while i * i <= n {
+        if n % i == 0 || n % (i + 2) == 0 { return false }
+        i += 6
+    }
+    true
+}
+
+pub F64.sqrt() -> F64 = c_sqrt(self)
+pub F64.floor() -> F64 = c_floor(self)
+pub F64.ceil() -> F64 = c_ceil(self)
+pub F64.round() -> F64 = c_round(self)
+pub F64.trunc() -> F64 = c_trunc(self)
+pub F64.pow(y: F64) -> F64 = c_pow(self, y)
+pub F64.abs() -> F64 = if self < 0.0 { 0.0 - self } else { self }
+pub Int.abs() -> Int = if self < 0 { 0 - self } else { self }
+pub Int.pow(exponent: Int) -> Int = ipow(self, exponent)

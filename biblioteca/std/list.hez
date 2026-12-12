@@ -1,0 +1,265 @@
+--- Operaciones sobre listas. Disponible en todo programa sin `use`.
+
+--- Indica si la lista está vacía.
+pub List[T].is_empty() -> Bool = self.len() == 0
+
+--- El primer elemento, si existe.
+pub List[T].first() -> T? = if self.len() > 0 { self[0] } else { none }
+
+--- El último elemento, si existe.
+pub List[T].last() -> T? = if self.len() > 0 { self[self.len() - 1] } else { none }
+
+--- El elemento en la posición `i`, si existe.
+pub List[T].get(i: Int) -> T? = if i >= 0 && i < self.len() { self[i] } else { none }
+
+--- Aplica `f` a cada elemento.
+pub List[T].map[U](f: (T) -> U) -> [U] {
+    var out: [U] = list_with_capacity(self.len())
+    each x in self { out.push!(f(x)) }
+    out
+}
+
+--- Los elementos que cumplen `keep`.
+pub List[T].filter(keep: (T) -> Bool) -> [T] {
+    var out: [T] = []
+    each x in self {
+        if keep(x) { out.push!(x) }
+    }
+    out
+}
+
+--- Combina los elementos de izquierda a derecha partiendo de `start`.
+pub List[T].fold[A](start: A, f: (A, T) -> A) -> A {
+    var acc = start
+    each x in self { acc = f(acc, x) }
+    acc
+}
+
+--- Indica si algún elemento cumple `check`.
+pub List[T].any(check: (T) -> Bool) -> Bool {
+    each x in self {
+        if check(x) { return true }
+    }
+    false
+}
+
+--- Indica si todos los elementos cumplen `test`.
+pub List[T].all(check: (T) -> Bool) -> Bool {
+    each x in self {
+        if !check(x) { return false }
+    }
+    true
+}
+
+--- El primer elemento que cumple `check`.
+pub List[T].find(check: (T) -> Bool) -> T? {
+    each x in self {
+        if check(x) { return x }
+    }
+    none
+}
+
+--- Cuántos elementos cumplen `test`.
+pub List[T].count(check: (T) -> Bool) -> Int {
+    var n = 0
+    each x in self {
+        if check(x) { n += 1 }
+    }
+    n
+}
+
+--- Indica si la lista contiene `value`.
+pub List[T: Equatable].contains(value: T) -> Bool {
+    each x in self {
+        if x == value { return true }
+    }
+    false
+}
+
+--- Posición de la primera aparición de `value`.
+pub List[T: Equatable].index_of(value: T) -> Int? {
+    each i, x in self {
+        if x == value { return i }
+    }
+    none
+}
+
+--- Los elementos entre `from` (incluido) y `to` (excluido), ajustados a los límites.
+pub List[T].slice(from: Int, to: Int) -> [T] {
+    a = clamp(from, 0, self.len())
+    b = clamp(to, a, self.len())
+    var out: [T] = list_with_capacity(b - a)
+    var i = a
+    while i < b {
+        out.push!(self[i])
+        i += 1
+    }
+    out
+}
+
+--- Los primeros `n` elementos.
+pub List[T].take(n: Int) -> [T] = self.slice(0, n)
+
+--- Todos menos los primeros `n` elementos.
+pub List[T].skip(n: Int) -> [T] = self.slice(n, self.len())
+
+--- La lista en orden inverso.
+pub List[T].reversed() -> [T] {
+    var out: [T] = list_with_capacity(self.len())
+    var i = self.len() - 1
+    while i >= 0 {
+        out.push!(self[i])
+        i -= 1
+    }
+    out
+}
+
+--- Invierte la lista en su sitio.
+pub List[T].reverse!() {
+    var i = 0
+    var j = self.len() - 1
+    while i < j {
+        a = self[i]
+        self[i] = self[j]
+        self[j] = a
+        i += 1
+        j -= 1
+    }
+}
+
+--- Añade todos los elementos de `other` al final.
+pub List[T].extend!(other: [T]) {
+    each x in other { self.push!(x) }
+}
+
+--- Une dos listas en una nueva.
+pub List[T].concat(other: [T]) -> [T] {
+    var out = self
+    out.extend!(other)
+    out
+}
+
+--- Ordena la lista en su sitio con un orden dado por `before` (estable).
+pub List[T].sort_by!(before: (T, T) -> Bool) {
+    n = self.len()
+    if n < 2 { return }
+    var buffer = self
+    var width = 1
+    while width < n {
+        var start = 0
+        while start < n {
+            mid = min(start + width, n)
+            end = min(start + 2 * width, n)
+            var i = start
+            var j = mid
+            var k = start
+            while k < end {
+                if i < mid && (j >= end || !before(self[j], self[i])) {
+                    buffer[k] = self[i]
+                    i += 1
+                } else {
+                    buffer[k] = self[j]
+                    j += 1
+                }
+                k += 1
+            }
+            start += 2 * width
+        }
+        tmp = self
+        self = buffer
+        buffer = tmp
+        width *= 2
+    }
+}
+
+--- Ordena la lista en su sitio de menor a mayor (estable).
+pub List[T: Comparable].sort!() {
+    self.sort_by!((a: T, b: T) => a < b)
+}
+
+--- Una copia ordenada de menor a mayor.
+pub List[T: Comparable].sorted() -> [T] {
+    var out = self
+    out.sort!()
+    out
+}
+
+--- Una copia ordenada según `before`.
+pub List[T].sorted_by(before: (T, T) -> Bool) -> [T] {
+    var out = self
+    out.sort_by!(before)
+    out
+}
+
+--- Suma de los elementos.
+pub List[T: Numeric].sum() -> T {
+    var acc: T = 0
+    each x in self { acc += x }
+    acc
+}
+
+--- El menor elemento, si la lista no está vacía.
+pub List[T: Comparable].min() -> T? {
+    if self.len() == 0 { return none }
+    var m = self[0]
+    each x in self {
+        if x < m { m = x }
+    }
+    m
+}
+
+--- El mayor elemento, si la lista no está vacía.
+pub List[T: Comparable].max() -> T? {
+    if self.len() == 0 { return none }
+    var m = self[0]
+    each x in self {
+        if x > m { m = x }
+    }
+    m
+}
+
+--- Pares (posición, elemento).
+pub List[T].enumerate() -> [(Int, T)] {
+    var out: [(Int, T)] = list_with_capacity(self.len())
+    each i, x in self { out.push!((i, x)) }
+    out
+}
+
+--- Pares formados con los elementos de ambas listas, hasta la más corta.
+pub List[T].zip[U](other: [U]) -> [(T, U)] {
+    n = min(self.len(), other.len())
+    var out: [(T, U)] = list_with_capacity(n)
+    var i = 0
+    while i < n {
+        out.push!((self[i], other[i]))
+        i += 1
+    }
+    out
+}
+
+--- La lista sin elementos repetidos, conservando el primer orden de aparición.
+pub List[T: Equatable].unique() -> [T] {
+    var out: [T] = []
+    each x in self {
+        if !out.contains(x) { out.push!(x) }
+    }
+    out
+}
+
+--- Lista de `n` copias de `value`.
+pub repeat_value[T](value: T, n: Int) -> [T] {
+    var out: [T] = list_with_capacity(n)
+    var i = 0
+    while i < n {
+        out.push!(value)
+        i += 1
+    }
+    out
+}
+
+--- Lista de enteros de `from` a `to` (excluido).
+pub range_list(from: Int, to: Int) -> [Int] {
+    var out: [Int] = list_with_capacity(max(to - from, 0))
+    each i in from..<to { out.push!(i) }
+    out
+}

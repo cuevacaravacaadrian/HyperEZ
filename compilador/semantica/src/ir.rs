@@ -112,6 +112,11 @@ pub enum Nativa {
     DecimalATexto,
     EnteroATexto,
     ATexto,
+    SumaEnvolvente,
+    RestaEnvolvente,
+    ProductoEnvolvente,
+    Depurar,
+    Hash,
     TextoAEntero,
     TextoADecimal,
 }

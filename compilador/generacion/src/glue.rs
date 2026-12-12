@@ -15,6 +15,8 @@ pub(crate) fn generar(g: &mut Generador<'_>, clase: char, t: &Tipo, nombre: &str
         't' | 'q' => format!("define internal ptr {nombre}({ty} %v)"),
         'Q' => format!("define internal ptr {nombre}(ptr %p)"),
         'e' => format!("define internal i1 {nombre}({ty} %a, {ty} %b)"),
+        'h' => format!("define internal i64 {nombre}({ty} %v)"),
+        'H' => format!("define internal i64 {nombre}(ptr %p)"),
         _ => format!("define internal i32 {nombre}(ptr %a, ptr %b)"),
     };
     match clase {
@@ -53,6 +55,15 @@ pub(crate) fn generar(g: &mut Generador<'_>, clase: char, t: &Tipo, nombre: &str
         'e' => {
             let r = igual(g, &mut e, "%a", "%b", t);
             e.terminar(format!("ret i1 {r}"));
+        }
+        'h' => {
+            let r = hash(g, &mut e, "%v", t);
+            e.terminar(format!("ret i64 {r}"));
+        }
+        'H' => {
+            let v = e.valor(format!("load {ty}, ptr %p"));
+            let r = hash_simple(g, &mut e, &v, t);
+            e.terminar(format!("ret i64 {r}"));
         }
         'u' => {
             let celda = g.d.celda(t);
@@ -341,7 +352,7 @@ fn a_texto(g: &mut Generador<'_>, e: &mut Emisor, v: &str, t: &Tipo, citar: bool
             e.bifurcar(&etiqueta, &si, &no);
             e.bloque(&si);
             let interior = e.valor(format!("extractvalue {ty} {v}, 1"));
-            let s = texto_de(g, e, &interior, x, true);
+            let s = texto_de(g, e, &interior, x, citar);
             e.linea(format!("store ptr {s}, ptr {slot}"));
             e.saltar(&fin);
             e.bloque(&no);
@@ -649,5 +660,178 @@ fn igual(g: &mut Generador<'_>, e: &mut Emisor, a: &str, b: &str, t: &Tipo) -> S
             }
         }
         otro => sub(g, e, a, b, otro),
+    }
+}
+
+fn hash_simple(g: &mut Generador<'_>, e: &mut Emisor, v: &str, t: &Tipo) -> String {
+    match t {
+        Tipo::Entero(k) => {
+            let ty = g.d.llvm(t);
+            let x = if ty == "i64" {
+                v.to_string()
+            } else if k.con_signo() {
+                e.valor(format!("sext {ty} {v} to i64"))
+            } else {
+                e.valor(format!("zext {ty} {v} to i64"))
+            };
+            e.valor(format!("call i64 @hez_hash_mezclar(i64 {x})"))
+        }
+        Tipo::Logico => {
+            let x = e.valor(format!("zext i1 {v} to i64"));
+            e.valor(format!("call i64 @hez_hash_mezclar(i64 {x})"))
+        }
+        Tipo::Caracter => {
+            let x = e.valor(format!("zext i32 {v} to i64"));
+            e.valor(format!("call i64 @hez_hash_mezclar(i64 {x})"))
+        }
+        Tipo::Decimal(_) => {
+            let ty = g.d.llvm(t);
+            let d = if ty == "double" { v.to_string() } else { e.valor(format!("fpext {ty} {v} to double")) };
+            let cero = e.valor(format!("fadd double {d}, 0.0"));
+            let x = e.valor(format!("bitcast double {cero} to i64"));
+            e.valor(format!("call i64 @hez_hash_mezclar(i64 {x})"))
+        }
+        Tipo::Puntero(_) => {
+            let x = e.valor(format!("ptrtoint ptr {v} to i64"));
+            e.valor(format!("call i64 @hez_hash_mezclar(i64 {x})"))
+        }
+        Tipo::Texto => e.valor(format!("call i64 @hez_texto_hash(ptr {v})")),
+        Tipo::Unidad | Tipo::Nunca | Tipo::Funcion(..) => "0".to_string(),
+        _ => {
+            let ty = g.d.llvm(t);
+            let f = g.glue('h', t);
+            e.valor(format!("call i64 {f}({ty} {v})"))
+        }
+    }
+}
+
+fn combinar(e: &mut Emisor, acc: &str, x: &str) -> String {
+    e.valor(format!("call i64 @hez_hash_combinar(i64 {acc}, i64 {x})"))
+}
+
+/// Calcula el hash estructural de un valor (o llama al método `hash` del tipo si existe).
+pub(crate) fn hash(g: &mut Generador<'_>, e: &mut Emisor, v: &str, t: &Tipo) -> String {
+    let ty = g.d.llvm(t);
+    if let Tipo::Definido(..) = t
+        && let Some(f) = g.p.metodo(t, "hash")
+    {
+        let fun = g.p.funcion(f);
+        let mut deducidos = vec![None; fun.genericos.len()];
+        if let Some(r) = &fun.receptor {
+            r.deducir(t, &mut deducidos);
+        }
+        let args: Vec<Tipo> = deducidos.into_iter().map(|d| d.unwrap_or(Tipo::Error)).collect();
+        let destino = g.instancia(f, &args);
+        return e.valor(format!("call i64 {destino}({ty} {v})"));
+    }
+    match t {
+        Tipo::Lista(x) => {
+            let f = g.glue('H', x);
+            e.valor(format!("call i64 @hez_lista_hash(ptr {v}, ptr {f})"))
+        }
+        Tipo::Opcional(x) => {
+            let slot = e.reservar("i64");
+            e.linea(format!("store i64 0, ptr {slot}"));
+            let tag = e.valor(format!("extractvalue {ty} {v}, 0"));
+            let si = e.etiqueta("hay");
+            let fin = e.etiqueta("fin");
+            e.bifurcar(&tag, &si, &fin);
+            e.bloque(&si);
+            let x0 = e.valor(format!("extractvalue {ty} {v}, 1"));
+            let h = hash_simple(g, e, &x0, x);
+            let r = combinar(e, "1", &h);
+            e.linea(format!("store i64 {r}, ptr {slot}"));
+            e.saltar(&fin);
+            e.bloque(&fin);
+            e.valor(format!("load i64, ptr {slot}"))
+        }
+        Tipo::Resultado(a, b) => {
+            let slot = e.reservar("i64");
+            let tag = e.valor(format!("extractvalue {ty} {v}, 0"));
+            let si = e.etiqueta("bien");
+            let no = e.etiqueta("mal");
+            let fin = e.etiqueta("fin");
+            e.bifurcar(&tag, &si, &no);
+            for (et, campo, sub, semilla) in [(&si, 1, a, "1"), (&no, 2, b, "2")] {
+                e.bloque(et);
+                let x = e.valor(format!("extractvalue {ty} {v}, {campo}"));
+                let h = hash_simple(g, e, &x, sub);
+                let r = combinar(e, semilla, &h);
+                e.linea(format!("store i64 {r}, ptr {slot}"));
+                e.saltar(&fin);
+            }
+            e.bloque(&fin);
+            e.valor(format!("load i64, ptr {slot}"))
+        }
+        Tipo::Tupla(tipos) => {
+            let mut acc = "7".to_string();
+            for (i, x) in tipos.iter().enumerate() {
+                let xi = e.valor(format!("extractvalue {ty} {v}, {i}"));
+                let h = hash_simple(g, e, &xi, x);
+                acc = combinar(e, &acc, &h);
+            }
+            acc
+        }
+        Tipo::Definido(id, args) => {
+            let def = g.p.tipo(*id).clone();
+            let interior = g.d.interior(t);
+            let vi = if g.d.es_caja(t) {
+                let celda = g.d.celda(t);
+                let p = e.valor(format!("getelementptr {celda}, ptr {v}, i32 0, i32 1"));
+                e.valor(format!("load {interior}, ptr {p}"))
+            } else {
+                v.to_string()
+            };
+            match &def.forma {
+                FormaTipo::Registro(campos) => {
+                    let mut acc = "11".to_string();
+                    for (i, c) in campos.iter().enumerate() {
+                        let ct = c.tipo.sustituir(args);
+                        let x = e.valor(format!("extractvalue {interior} {vi}, {i}"));
+                        let h = hash_simple(g, e, &x, &ct);
+                        acc = combinar(e, &acc, &h);
+                    }
+                    acc
+                }
+                FormaTipo::Eleccion(variantes) => {
+                    let resultado = e.reservar("i64");
+                    let s = e.reservar(&interior);
+                    e.linea(format!("store {interior} {vi}, ptr {s}"));
+                    let pe = e.valor(format!("getelementptr {interior}, ptr {s}, i32 0, i32 0"));
+                    let etiqueta = e.valor(format!("load i32, ptr {pe}"));
+                    let et64 = e.valor(format!("zext i32 {etiqueta} to i64"));
+                    let base = e.valor(format!("call i64 @hez_hash_mezclar(i64 {et64})"));
+                    e.linea(format!("store i64 {base}, ptr {resultado}"));
+                    let carga = e.valor(format!("getelementptr {interior}, ptr {s}, i32 0, i32 1"));
+                    let fin = e.etiqueta("fin");
+                    let mut casos = Vec::new();
+                    let mut bloques = Vec::new();
+                    for i in 0..variantes.len() {
+                        let et = e.etiqueta("variante");
+                        casos.push(format!("i32 {i}, label %{et}"));
+                        bloques.push(et);
+                    }
+                    e.terminar(format!("switch i32 {etiqueta}, label %{fin} [ {} ]", casos.join(" ")));
+                    for (i, var) in variantes.iter().enumerate() {
+                        e.bloque(&bloques[i]);
+                        let tipos: Vec<Tipo> = var.campos.iter().map(|c| c.tipo.sustituir(args)).collect();
+                        let (vty, _) = g.d.variante(t, i as u32);
+                        let mut acc = base.clone();
+                        for (k, x) in tipos.iter().enumerate() {
+                            let xty = g.d.llvm(x);
+                            let p = e.valor(format!("getelementptr {vty}, ptr {carga}, i32 0, i32 {k}"));
+                            let xv = e.valor(format!("load {xty}, ptr {p}"));
+                            let h = hash_simple(g, e, &xv, x);
+                            acc = combinar(e, &acc, &h);
+                        }
+                        e.linea(format!("store i64 {acc}, ptr {resultado}"));
+                        e.saltar(&fin);
+                    }
+                    e.bloque(&fin);
+                    e.valor(format!("load i64, ptr {resultado}"))
+                }
+            }
+        }
+        otro => hash_simple(g, e, v, otro),
     }
 }
