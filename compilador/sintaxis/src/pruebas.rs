@@ -11,23 +11,12 @@ fn sin_errores(texto: &str) -> Modulo {
 }
 
 fn codigos(texto: &str) -> Vec<&'static str> {
-    analizar(texto)
-        .diagnosticos
-        .iter()
-        .map(|d| d.codigo)
-        .collect()
+    analizar(texto).diagnosticos.iter().map(|d| d.codigo).collect()
 }
 
 fn cuerpo_de(m: &Modulo, i: usize) -> &Bloque {
     match &m.elementos[i].clase {
-        ClaseElemento::Funcion(Funcion {
-            cuerpo:
-                Some(Expr {
-                    clase: ClaseExpr::Bloque(b),
-                    ..
-                }),
-            ..
-        }) => b,
+        ClaseElemento::Funcion(Funcion { cuerpo: Some(Expr { clase: ClaseExpr::Bloque(b), .. }), .. }) => b,
         otro => panic!("no es una función con bloque: {otro:?}"),
     }
 }
@@ -118,13 +107,7 @@ extern "c" {
     assert_eq!(m.elementos.len(), 15);
     match &m.elementos[2] {
         Elemento {
-            clase:
-                ClaseElemento::Tipo(DefTipo {
-                    cuerpo: CuerpoTipo::Registro(c),
-                    ..
-                }),
-            documentacion,
-            ..
+            clase: ClaseElemento::Tipo(DefTipo { cuerpo: CuerpoTipo::Registro(c), .. }), documentacion, ..
         } => {
             assert_eq!(c.len(), 2);
             assert_eq!(documentacion.as_deref(), Some("A point in the plane."));
@@ -132,29 +115,17 @@ extern "c" {
         otro => panic!("{otro:?}"),
     }
     match &m.elementos[3].clase {
-        ClaseElemento::Tipo(DefTipo {
-            cuerpo: CuerpoTipo::Eleccion(v),
-            ..
-        }) => {
+        ClaseElemento::Tipo(DefTipo { cuerpo: CuerpoTipo::Eleccion(v), .. }) => {
             assert_eq!(v.len(), 3);
             assert_eq!(v[1].campos[0].nombre.texto, "0");
         }
         otro => panic!("{otro:?}"),
     }
-    assert!(matches!(
-        &m.elementos[4].clase,
-        ClaseElemento::Tipo(DefTipo {
-            cuerpo: CuerpoTipo::Interfaz(_),
-            ..
-        })
-    ));
+    assert!(matches!(&m.elementos[4].clase, ClaseElemento::Tipo(DefTipo { cuerpo: CuerpoTipo::Interfaz(_), .. })));
     match &m.elementos[8].clase {
         ClaseElemento::Funcion(f) => {
             assert!(f.muta);
-            assert_eq!(
-                f.receptor.as_ref().map(|r| r.tipo.texto.as_str()),
-                Some("Point")
-            );
+            assert_eq!(f.receptor.as_ref().map(|r| r.tipo.texto.as_str()), Some("Point"));
         }
         otro => panic!("{otro:?}"),
     }
@@ -185,32 +156,17 @@ fn programa_en_espanol() {
 #[test]
 fn precedencia() {
     let m = sin_errores("f() = 1 + 2 * 3 - 4\n");
-    let ClaseElemento::Funcion(f) = &m.elementos[0].clase else {
-        panic!()
-    };
-    let Some(Expr {
-        clase: ClaseExpr::Binario(OpBinario::Resta, izq, _),
-        ..
-    }) = &f.cuerpo
-    else {
-        panic!("{f:?}")
-    };
-    let ClaseExpr::Binario(OpBinario::Suma, _, der) = &izq.clase else {
-        panic!()
-    };
-    assert!(matches!(
-        der.clase,
-        ClaseExpr::Binario(OpBinario::Producto, ..)
-    ));
+    let ClaseElemento::Funcion(f) = &m.elementos[0].clase else { panic!() };
+    let Some(Expr { clase: ClaseExpr::Binario(OpBinario::Resta, izq, _), .. }) = &f.cuerpo else { panic!("{f:?}") };
+    let ClaseExpr::Binario(OpBinario::Suma, _, der) = &izq.clase else { panic!() };
+    assert!(matches!(der.clase, ClaseExpr::Binario(OpBinario::Producto, ..)));
 }
 
 #[test]
 fn alternativa_y_propagacion() {
     let m = sin_errores("f() {\n    a = g()? + 1\n    b = h() else 0\n}\n");
     let b = cuerpo_de(&m, 0);
-    let ClaseInstr::Asignacion { valor, .. } = &b.instrucciones[1].clase else {
-        panic!()
-    };
+    let ClaseInstr::Asignacion { valor, .. } = &b.instrucciones[1].clase else { panic!() };
     assert!(matches!(valor.clase, ClaseExpr::Alternativa(..)));
 }
 
@@ -238,35 +194,21 @@ fn patrones() {
         "f(x: Int) -> Text {\n    when x {\n        0 => \"cero\"\n        1 | 2 => \"poco\"\n        3..9 => \"varios\"\n        -1 => \"menos\"\n        n if n > 100 => \"mucho\"\n        _ => \"otro\"\n    }\n}\n",
     );
     let b = cuerpo_de(&m, 0);
-    let ClaseInstr::Expresion(Expr {
-        clase: ClaseExpr::Segun { brazos, .. },
-        ..
-    }) = &b.instrucciones[0].clase
-    else {
+    let ClaseInstr::Expresion(Expr { clase: ClaseExpr::Segun { brazos, .. }, .. }) = &b.instrucciones[0].clase else {
         panic!()
     };
     assert_eq!(brazos.len(), 6);
-    assert!(matches!(
-        brazos[1].patron.clase,
-        ClasePatron::Alternativas(_)
-    ));
+    assert!(matches!(brazos[1].patron.clase, ClasePatron::Alternativas(_)));
     assert!(matches!(brazos[2].patron.clase, ClasePatron::Rango(..)));
     assert!(brazos[4].guarda.is_some());
 }
 
 #[test]
 fn tipos_compuestos() {
-    let m = sin_errores(
-        "f(a: [Int], b: Text?, c: (Int, F64) -> Bool) -> Map[Text, [Int]] ! Error = g()\n",
-    );
-    let ClaseElemento::Funcion(f) = &m.elementos[0].clase else {
-        panic!()
-    };
+    let m = sin_errores("f(a: [Int], b: Text?, c: (Int, F64) -> Bool) -> Map[Text, [Int]] ! Error = g()\n");
+    let ClaseElemento::Funcion(f) = &m.elementos[0].clase else { panic!() };
     assert!(matches!(f.parametros[0].tipo.clase, ClaseTipo::Lista(_)));
     assert!(matches!(f.parametros[1].tipo.clase, ClaseTipo::Opcional(_)));
     assert!(matches!(f.parametros[2].tipo.clase, ClaseTipo::Funcion(..)));
-    assert!(matches!(
-        f.retorno.as_ref().unwrap().clase,
-        ClaseTipo::Resultado(..)
-    ));
+    assert!(matches!(f.retorno.as_ref().unwrap().clase, ClaseTipo::Resultado(..)));
 }

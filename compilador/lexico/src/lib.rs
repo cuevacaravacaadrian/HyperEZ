@@ -91,10 +91,7 @@ impl<'a> Analizador<'a> {
     }
 
     fn ignora_saltos(&self) -> bool {
-        matches!(
-            self.pila.last(),
-            Some(Delimitador::Parentesis | Delimitador::Corchete)
-        )
+        matches!(self.pila.last(), Some(Delimitador::Parentesis | Delimitador::Corchete))
     }
 
     fn ejecutar(&mut self) {
@@ -130,23 +127,14 @@ impl<'a> Analizador<'a> {
         }
         let fin = self.bytes.len();
         if self.pila.contains(&Delimitador::Interpolacion) {
-            self.diagnosticos.push(Diagnostico::error(
-                "E0107",
-                Tramo::vacio_en(self.archivo, fin as u32),
-            ));
+            self.diagnosticos.push(Diagnostico::error("E0107", Tramo::vacio_en(self.archivo, fin as u32)));
         }
         if let Some(t) = self.tokens.last()
             && t.clase.puede_terminar()
         {
-            self.tokens.push(Token {
-                clase: Clase::NuevaLinea,
-                tramo: Tramo::vacio_en(self.archivo, fin as u32),
-            });
+            self.tokens.push(Token { clase: Clase::NuevaLinea, tramo: Tramo::vacio_en(self.archivo, fin as u32) });
         }
-        self.tokens.push(Token {
-            clase: Clase::Fin,
-            tramo: Tramo::vacio_en(self.archivo, fin as u32),
-        });
+        self.tokens.push(Token { clase: Clase::Fin, tramo: Tramo::vacio_en(self.archivo, fin as u32) });
     }
 
     fn salto_de_linea(&mut self, inicio: usize) {
@@ -196,9 +184,7 @@ impl<'a> Analizador<'a> {
             .unwrap_or(resto.len());
         fin > 0
             && self.idioma.palabra_clave(&resto[..fin]) == Some(Palabra::Else)
-            && !resto[fin..]
-                .trim_start_matches([' ', '\t'])
-                .starts_with("=>")
+            && !resto[fin..].trim_start_matches([' ', '\t']).starts_with("=>")
     }
 
     fn comentario(&mut self) {
@@ -269,10 +255,7 @@ impl<'a> Analizador<'a> {
             while self.actual().is_ascii_alphanumeric() || self.actual() == b'_' {
                 self.pos += 1;
             }
-            let digitos: String = self.texto[desde..self.pos]
-                .chars()
-                .filter(|c| *c != '_')
-                .collect();
+            let digitos: String = self.texto[desde..self.pos].chars().filter(|c| *c != '_').collect();
             match u64::from_str_radix(&digitos, base) {
                 Ok(v) if !digitos.is_empty() => self.emitir(Clase::Entero(v), inicio),
                 _ => {
@@ -308,10 +291,7 @@ impl<'a> Analizador<'a> {
         while self.actual().is_ascii_alphanumeric() || self.actual() == b'_' {
             self.pos += 1;
         }
-        let texto: String = self.texto[inicio..self.pos]
-            .chars()
-            .filter(|c| *c != '_')
-            .collect();
+        let texto: String = self.texto[inicio..self.pos].chars().filter(|c| *c != '_').collect();
         if mal_terminado {
             let t = self.texto[inicio..self.pos].to_string();
             self.error("E0104", inicio, Some(t));
@@ -379,38 +359,17 @@ impl<'a> Analizador<'a> {
             match self.actual() {
                 0 if self.pos >= self.bytes.len() => {
                     self.error("E0102", inicio, None);
-                    self.emitir(
-                        if primero {
-                            Clase::Texto(contenido)
-                        } else {
-                            Clase::TextoFin(contenido)
-                        },
-                        inicio,
-                    );
+                    self.emitir(if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) }, inicio);
                     return;
                 }
                 b'\n' => {
                     self.error("E0102", inicio, None);
-                    self.emitir(
-                        if primero {
-                            Clase::Texto(contenido)
-                        } else {
-                            Clase::TextoFin(contenido)
-                        },
-                        inicio,
-                    );
+                    self.emitir(if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) }, inicio);
                     return;
                 }
                 b'"' => {
                     self.pos += 1;
-                    self.emitir(
-                        if primero {
-                            Clase::Texto(contenido)
-                        } else {
-                            Clase::TextoFin(contenido)
-                        },
-                        inicio,
-                    );
+                    self.emitir(if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) }, inicio);
                     return;
                 }
                 b'\\' => {
@@ -421,11 +380,7 @@ impl<'a> Analizador<'a> {
                 b'{' => {
                     self.pos += 1;
                     self.emitir(
-                        if primero {
-                            Clase::TextoInicio(contenido)
-                        } else {
-                            Clase::TextoMedio(contenido)
-                        },
+                        if primero { Clase::TextoInicio(contenido) } else { Clase::TextoMedio(contenido) },
                         inicio,
                     );
                     self.pila.push(Delimitador::Interpolacion);

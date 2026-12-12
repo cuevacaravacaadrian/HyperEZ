@@ -8,10 +8,7 @@ impl Analizador<'_> {
             self.avanzar();
             let error = self.tipo_postfijo()?;
             let tramo = base.tramo.unir(error.tramo);
-            return Ok(ExprTipo {
-                clase: ClaseTipo::Resultado(Box::new(base), Box::new(error)),
-                tramo,
-            });
+            return Ok(ExprTipo { clase: ClaseTipo::Resultado(Box::new(base), Box::new(error)), tramo });
         }
         Ok(base)
     }
@@ -21,10 +18,7 @@ impl Analizador<'_> {
         while self.es(&Clase::Interrogacion) {
             let fin = self.avanzar().tramo;
             let tramo = t.tramo.unir(fin);
-            t = ExprTipo {
-                clase: ClaseTipo::Opcional(Box::new(t)),
-                tramo,
-            };
+            t = ExprTipo { clase: ClaseTipo::Opcional(Box::new(t)), tramo };
         }
         Ok(t)
     }
@@ -48,19 +42,13 @@ impl Analizador<'_> {
                     }
                     self.esperar(Clase::CierraCorchete)?;
                 }
-                Ok(ExprTipo {
-                    clase: ClaseTipo::Nombre(ruta, argumentos),
-                    tramo: self.desde(inicio),
-                })
+                Ok(ExprTipo { clase: ClaseTipo::Nombre(ruta, argumentos), tramo: self.desde(inicio) })
             }
             Clase::AbreCorchete => {
                 self.avanzar();
                 let elemento = self.tipo()?;
                 self.esperar(Clase::CierraCorchete)?;
-                Ok(ExprTipo {
-                    clase: ClaseTipo::Lista(Box::new(elemento)),
-                    tramo: self.desde(inicio),
-                })
+                Ok(ExprTipo { clase: ClaseTipo::Lista(Box::new(elemento)), tramo: self.desde(inicio) })
             }
             Clase::AbreParentesis => {
                 self.avanzar();
@@ -80,17 +68,11 @@ impl Analizador<'_> {
                     });
                 }
                 if elementos.len() == 1 {
-                    let mut unico = elementos.pop().unwrap_or(ExprTipo {
-                        clase: ClaseTipo::Error,
-                        tramo: inicio,
-                    });
+                    let mut unico = elementos.pop().unwrap_or(ExprTipo { clase: ClaseTipo::Error, tramo: inicio });
                     unico.tramo = self.desde(inicio);
                     return Ok(unico);
                 }
-                Ok(ExprTipo {
-                    clase: ClaseTipo::Tupla(elementos),
-                    tramo: self.desde(inicio),
-                })
+                Ok(ExprTipo { clase: ClaseTipo::Tupla(elementos), tramo: self.desde(inicio) })
             }
             _ => {
                 let t = self.tramo_actual();

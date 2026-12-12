@@ -1,6 +1,6 @@
 use crate::{
-    Analizador, Argumento, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario,
-    ParamCierre, ParteTexto, Patron, R,
+    Analizador, Argumento, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario, ParamCierre, ParteTexto,
+    Patron, R,
 };
 use idiomas::Palabra;
 use lexico::Clase;
@@ -47,10 +47,7 @@ impl Analizador<'_> {
                 self.avanzar();
                 let der = self.expresion_nivel(NIVEL_ALTERNATIVA)?;
                 let tramo = izq.tramo.unir(der.tramo);
-                izq = Expr {
-                    clase: ClaseExpr::Alternativa(Box::new(izq), Box::new(der)),
-                    tramo,
-                };
+                izq = Expr { clase: ClaseExpr::Alternativa(Box::new(izq), Box::new(der)), tramo };
                 continue;
             }
             if matches!(actual, Clase::Rango | Clase::RangoAbierto) && minimo < NIVEL_RANGO {
@@ -71,10 +68,7 @@ impl Analizador<'_> {
                 self.avanzar();
                 let tipo = self.tipo()?;
                 let tramo = izq.tramo.unir(tipo.tramo);
-                izq = Expr {
-                    clase: ClaseExpr::Conversion(Box::new(izq), tipo),
-                    tramo,
-                };
+                izq = Expr { clase: ClaseExpr::Conversion(Box::new(izq), tipo), tramo };
                 continue;
             }
             let Some((op, nivel)) = operador_binario(&actual) else {
@@ -93,10 +87,7 @@ impl Analizador<'_> {
                 }
             }
             let tramo = izq.tramo.unir(der.tramo);
-            izq = Expr {
-                clase: ClaseExpr::Binario(op, Box::new(izq), Box::new(der)),
-                tramo,
-            };
+            izq = Expr { clase: ClaseExpr::Binario(op, Box::new(izq), Box::new(der)), tramo };
         }
         Ok(izq)
     }
@@ -113,10 +104,7 @@ impl Analizador<'_> {
             self.avanzar();
             let e = self.unaria()?;
             let tramo = inicio.unir(e.tramo);
-            return Ok(Expr {
-                clase: ClaseExpr::Unario(op, Box::new(e)),
-                tramo,
-            });
+            return Ok(Expr { clase: ClaseExpr::Unario(op, Box::new(e)), tramo });
         }
         let base = self.primaria()?;
         self.postfijos(base)
@@ -130,18 +118,12 @@ impl Analizador<'_> {
                     let nombre = match self.actual().clone() {
                         Clase::Entero(n) => {
                             let tramo = self.avanzar().tramo;
-                            crate::Nombre {
-                                texto: n.to_string(),
-                                tramo,
-                            }
+                            crate::Nombre { texto: n.to_string(), tramo }
                         }
                         _ => self.nombre()?,
                     };
                     let tramo = e.tramo.unir(nombre.tramo);
-                    e = Expr {
-                        clase: ClaseExpr::Miembro(Box::new(e), nombre),
-                        tramo,
-                    };
+                    e = Expr { clase: ClaseExpr::Miembro(Box::new(e), nombre), tramo };
                 }
                 Clase::Exclamacion if self.mirar(1) == &Clase::AbreParentesis => {
                     self.avanzar();
@@ -153,18 +135,12 @@ impl Analizador<'_> {
                     let indice = self.expresion()?;
                     self.esperar(Clase::CierraCorchete)?;
                     let tramo = self.desde(e.tramo);
-                    e = Expr {
-                        clase: ClaseExpr::Indice(Box::new(e), Box::new(indice)),
-                        tramo,
-                    };
+                    e = Expr { clase: ClaseExpr::Indice(Box::new(e), Box::new(indice)), tramo };
                 }
                 Clase::Interrogacion => {
                     self.avanzar();
                     let tramo = self.desde(e.tramo);
-                    e = Expr {
-                        clase: ClaseExpr::Propagar(Box::new(e)),
-                        tramo,
-                    };
+                    e = Expr { clase: ClaseExpr::Propagar(Box::new(e)), tramo };
                 }
                 _ => return Ok(e),
             }
@@ -176,9 +152,7 @@ impl Analizador<'_> {
         let mut argumentos = Vec::new();
         while !self.es(&Clase::CierraParentesis) {
             let mutable = self.tomar_palabra(Palabra::Var);
-            let nombre = if matches!(self.actual(), Clase::Identificador(_))
-                && self.mirar(1) == &Clase::DosPuntos
-            {
+            let nombre = if matches!(self.actual(), Clase::Identificador(_)) && self.mirar(1) == &Clase::DosPuntos {
                 let n = self.nombre()?;
                 self.avanzar();
                 Some(n)
@@ -186,25 +160,14 @@ impl Analizador<'_> {
                 None
             };
             let valor = self.expresion()?;
-            argumentos.push(Argumento {
-                nombre,
-                valor,
-                mutable,
-            });
+            argumentos.push(Argumento { nombre, valor, mutable });
             if !self.tomar(&Clase::Coma) {
                 break;
             }
         }
         self.esperar(Clase::CierraParentesis)?;
         let tramo = self.desde(funcion.tramo);
-        Ok(Expr {
-            clase: ClaseExpr::Llamada {
-                funcion: Box::new(funcion),
-                argumentos,
-                muta,
-            },
-            tramo,
-        })
+        Ok(Expr { clase: ClaseExpr::Llamada { funcion: Box::new(funcion), argumentos, muta }, tramo })
     }
 
     fn es_cierre(&self) -> bool {
@@ -315,10 +278,7 @@ impl Analizador<'_> {
                 return Err(Fallo);
             }
         };
-        Ok(Expr {
-            clase,
-            tramo: self.desde(inicio),
-        })
+        Ok(Expr { clase, tramo: self.desde(inicio) })
     }
 
     fn interpolacion(&mut self, primero: String) -> R<Expr> {
@@ -347,10 +307,7 @@ impl Analizador<'_> {
                 _ => return Err(self.error_esperado("`}`")),
             }
         }
-        Ok(Expr {
-            clase: ClaseExpr::Interpolacion(partes),
-            tramo: self.desde(inicio),
-        })
+        Ok(Expr { clase: ClaseExpr::Interpolacion(partes), tramo: self.desde(inicio) })
     }
 
     fn cierre(&mut self) -> R<Expr> {
@@ -358,11 +315,7 @@ impl Analizador<'_> {
         let mut parametros = Vec::new();
         while !self.es(&Clase::CierraParentesis) {
             let nombre = self.nombre()?;
-            let tipo = if self.tomar(&Clase::DosPuntos) {
-                Some(self.tipo()?)
-            } else {
-                None
-            };
+            let tipo = if self.tomar(&Clase::DosPuntos) { Some(self.tipo()?) } else { None };
             parametros.push(ParamCierre { nombre, tipo });
             if !self.tomar(&Clase::Coma) {
                 break;
@@ -372,13 +325,7 @@ impl Analizador<'_> {
         self.esperar(Clase::FlechaDoble)?;
         let cuerpo = self.expresion()?;
         let tramo = inicio.unir(cuerpo.tramo);
-        Ok(Expr {
-            clase: ClaseExpr::Cierre {
-                parametros,
-                cuerpo: Box::new(cuerpo),
-            },
-            tramo,
-        })
+        Ok(Expr { clase: ClaseExpr::Cierre { parametros, cuerpo: Box::new(cuerpo) }, tramo })
     }
 
     fn si(&mut self) -> R<Expr> {
@@ -391,22 +338,12 @@ impl Analizador<'_> {
             } else {
                 let b = self.bloque()?;
                 let tramo = b.tramo;
-                Some(Box::new(Expr {
-                    clase: ClaseExpr::Bloque(b),
-                    tramo,
-                }))
+                Some(Box::new(Expr { clase: ClaseExpr::Bloque(b), tramo }))
             }
         } else {
             None
         };
-        Ok(Expr {
-            clase: ClaseExpr::Si {
-                condicion: Box::new(condicion),
-                entonces,
-                sino,
-            },
-            tramo: self.desde(inicio),
-        })
+        Ok(Expr { clase: ClaseExpr::Si { condicion: Box::new(condicion), entonces, sino }, tramo: self.desde(inicio) })
     }
 
     fn segun(&mut self) -> R<Expr> {
@@ -427,36 +364,19 @@ impl Analizador<'_> {
             }
             let patron = if self.es_palabra(Palabra::Else) {
                 let t = self.avanzar().tramo;
-                Patron {
-                    clase: ClasePatron::Comodin,
-                    tramo: t,
-                }
+                Patron { clase: ClasePatron::Comodin, tramo: t }
             } else {
                 self.patron()?
             };
-            let guarda = if self.tomar_palabra(Palabra::If) {
-                Some(self.expresion()?)
-            } else {
-                None
-            };
+            let guarda = if self.tomar_palabra(Palabra::If) { Some(self.expresion()?) } else { None };
             self.esperar(Clase::FlechaDoble)?;
             let cuerpo = self.expresion()?;
-            brazos.push(Brazo {
-                patron,
-                guarda,
-                cuerpo,
-            });
+            brazos.push(Brazo { patron, guarda, cuerpo });
             if !matches!(self.actual(), Clase::CierraLlave | Clase::Coma) {
                 self.fin_de_instruccion()?;
             }
         }
-        Ok(Expr {
-            clase: ClaseExpr::Segun {
-                valor: Box::new(valor),
-                brazos,
-            },
-            tramo: self.desde(inicio),
-        })
+        Ok(Expr { clase: ClaseExpr::Segun { valor: Box::new(valor), brazos }, tramo: self.desde(inicio) })
     }
 
     pub(crate) fn patron(&mut self) -> R<Patron> {
@@ -468,13 +388,8 @@ impl Analizador<'_> {
         while self.tomar(&Clase::Barra) {
             alternativas.push(self.patron_simple()?);
         }
-        let tramo = alternativas[0]
-            .tramo
-            .unir(alternativas[alternativas.len() - 1].tramo);
-        Ok(Patron {
-            clase: ClasePatron::Alternativas(alternativas),
-            tramo,
-        })
+        let tramo = alternativas[0].tramo.unir(alternativas[alternativas.len() - 1].tramo);
+        Ok(Patron { clase: ClasePatron::Alternativas(alternativas), tramo })
     }
 
     fn literal_de_patron(&mut self) -> R<Expr> {
@@ -498,10 +413,7 @@ impl Analizador<'_> {
         let tramo = self.desde(inicio);
         let e = Expr { clase, tramo };
         if negativo {
-            return Ok(Expr {
-                clase: ClaseExpr::Unario(OpUnario::Negativo, Box::new(e)),
-                tramo,
-            });
+            return Ok(Expr { clase: ClaseExpr::Unario(OpUnario::Negativo, Box::new(e)), tramo });
         }
         Ok(e)
     }
@@ -550,9 +462,6 @@ impl Analizador<'_> {
                 }
             }
         };
-        Ok(Patron {
-            clase,
-            tramo: self.desde(inicio),
-        })
+        Ok(Patron { clase, tramo: self.desde(inicio) })
     }
 }

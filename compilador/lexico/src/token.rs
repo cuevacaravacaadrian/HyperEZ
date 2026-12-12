@@ -101,9 +101,7 @@ impl Clase {
             Clase::Entero(v) => format!("`{v}`"),
             Clase::Decimal(v) => format!("`{v}`"),
             Clase::Caracter(c) => format!("`'{c}'`"),
-            Clase::Texto(_) | Clase::TextoInicio(_) | Clase::TextoMedio(_) | Clase::TextoFin(_) => {
-                "\"…\"".into()
-            }
+            Clase::Texto(_) | Clase::TextoInicio(_) | Clase::TextoMedio(_) | Clase::TextoFin(_) => "\"…\"".into(),
             Clase::NuevaLinea => "↵".into(),
             Clase::Fin => "EOF".into(),
             Clase::Error => "?".into(),

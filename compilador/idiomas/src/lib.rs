@@ -162,22 +162,18 @@ impl std::fmt::Display for ErrorIdioma {
 pub fn es_identificador(s: &str) -> bool {
     let mut c = s.chars();
     match c.next() {
-        Some(p) if p == '_' || unicode_ident::is_xid_start(p) => {
-            c.all(unicode_ident::is_xid_continue)
-        }
+        Some(p) if p == '_' || unicode_ident::is_xid_start(p) => c.all(unicode_ident::is_xid_continue),
         _ => false,
     }
 }
 
 impl Idioma {
     pub fn desde_toml(texto: &str) -> Result<Idioma, ErrorIdioma> {
-        let archivo: ArchivoIdioma =
-            toml::from_str(texto).map_err(|e| ErrorIdioma::Formato(e.to_string()))?;
+        let archivo: ArchivoIdioma = toml::from_str(texto).map_err(|e| ErrorIdioma::Formato(e.to_string()))?;
         let mut palabras = HashMap::new();
         let mut preferidas = HashMap::new();
         for (clave, valor) in archivo.keywords {
-            let palabra = Palabra::desde_clave(&clave)
-                .ok_or_else(|| ErrorIdioma::PalabraDesconocida(clave.clone()))?;
+            let palabra = Palabra::desde_clave(&clave).ok_or_else(|| ErrorIdioma::PalabraDesconocida(clave.clone()))?;
             for (i, texto) in valor.lista().into_iter().enumerate() {
                 if !es_identificador(&texto) {
                     return Err(ErrorIdioma::PalabraInvalida(texto));
@@ -203,9 +199,7 @@ impl Idioma {
             if palabras.contains_key(alias) {
                 return Err(ErrorIdioma::PalabraRepetida(alias.clone()));
             }
-            inversos
-                .entry(canonico.clone())
-                .or_insert_with(|| alias.clone());
+            inversos.entry(canonico.clone()).or_insert_with(|| alias.clone());
         }
         Ok(Idioma {
             codigo: archivo.language.code,
@@ -274,10 +268,8 @@ impl fuente::Plantillas for Idioma {
     }
 }
 
-const INCLUIDOS: [(&str, &str); 2] = [
-    ("en", include_str!("../../../idiomas/en.toml")),
-    ("es", include_str!("../../../idiomas/es.toml")),
-];
+const INCLUIDOS: [(&str, &str); 2] =
+    [("en", include_str!("../../../idiomas/en.toml")), ("es", include_str!("../../../idiomas/es.toml"))];
 
 fn tabla() -> &'static Vec<Idioma> {
     static TABLA: OnceLock<Vec<Idioma>> = OnceLock::new();
@@ -285,8 +277,7 @@ fn tabla() -> &'static Vec<Idioma> {
         INCLUIDOS
             .iter()
             .map(|(codigo, texto)| {
-                Idioma::desde_toml(texto)
-                    .unwrap_or_else(|e| panic!("built-in language `{codigo}` is invalid: {e}"))
+                Idioma::desde_toml(texto).unwrap_or_else(|e| panic!("built-in language `{codigo}` is invalid: {e}"))
             })
             .collect()
     })
@@ -315,11 +306,7 @@ pub fn directiva(texto: &str) -> Option<(&str, usize)> {
             continue;
         }
         let codigo = limpia.strip_prefix('#')?;
-        if !codigo.is_empty()
-            && codigo
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || c == '-')
-        {
+        if !codigo.is_empty() && codigo.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
             let inicio = desplazamiento + linea.find('#').unwrap_or(0);
             return Some((codigo, inicio));
         }
@@ -350,16 +337,10 @@ mod pruebas {
         let en = ingles();
         let es = incluido("es").unwrap();
         for codigo in en.codigos_mensajes() {
-            assert!(
-                es.mensaje(codigo).is_some(),
-                "falta el mensaje {codigo} en es"
-            );
+            assert!(es.mensaje(codigo).is_some(), "falta el mensaje {codigo} en es");
         }
         for codigo in es.codigos_mensajes() {
-            assert!(
-                en.mensaje(codigo).is_some(),
-                "falta el mensaje {codigo} en en"
-            );
+            assert!(en.mensaje(codigo).is_some(), "falta el mensaje {codigo} en en");
         }
         assert_eq!(es.palabra("error"), "error");
     }
@@ -373,8 +354,7 @@ mod pruebas {
 
     #[test]
     fn rechaza_idioma_incompleto() {
-        let r =
-            Idioma::desde_toml("[language]\ncode = \"x\"\nname = \"X\"\n[keywords]\nuse = \"u\"\n");
+        let r = Idioma::desde_toml("[language]\ncode = \"x\"\nname = \"X\"\n[keywords]\nuse = \"u\"\n");
         assert!(matches!(r, Err(ErrorIdioma::FaltaPalabra(_))));
     }
 
@@ -384,10 +364,7 @@ mod pruebas {
         for p in Palabra::TODAS {
             texto.push_str(&format!("{} = \"k\"\n", p.clave()));
         }
-        assert!(matches!(
-            Idioma::desde_toml(&texto),
-            Err(ErrorIdioma::PalabraRepetida(_))
-        ));
+        assert!(matches!(Idioma::desde_toml(&texto), Err(ErrorIdioma::PalabraRepetida(_))));
     }
 
     #[test]

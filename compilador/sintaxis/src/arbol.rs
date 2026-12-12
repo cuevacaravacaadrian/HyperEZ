@@ -218,31 +218,12 @@ pub enum OpUnario {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum ClaseInstr {
-    Declaracion {
-        mutable: bool,
-        nombre: Nombre,
-        tipo: Option<ExprTipo>,
-        valor: Expr,
-    },
-    Asignacion {
-        destino: Expr,
-        operador: Option<OpBinario>,
-        valor: Expr,
-    },
+    Declaracion { mutable: bool, nombre: Nombre, tipo: Option<ExprTipo>, valor: Expr },
+    Asignacion { destino: Expr, operador: Option<OpBinario>, valor: Expr },
     Expresion(Expr),
-    Cada {
-        indice: Option<Nombre>,
-        variable: Nombre,
-        iterable: Expr,
-        cuerpo: Bloque,
-    },
-    Mientras {
-        condicion: Expr,
-        cuerpo: Bloque,
-    },
-    Repetir {
-        cuerpo: Bloque,
-    },
+    Cada { indice: Option<Nombre>, variable: Nombre, iterable: Expr, cuerpo: Bloque },
+    Mientras { condicion: Expr, cuerpo: Bloque },
+    Repetir { cuerpo: Bloque },
     Salir,
     Siguiente,
     Devolver(Option<Expr>),
@@ -312,38 +293,20 @@ pub enum ClaseExpr {
     Yo,
     Miembro(Box<Expr>, Nombre),
     MiembroImplicito(Nombre),
-    Llamada {
-        funcion: Box<Expr>,
-        argumentos: Vec<Argumento>,
-        muta: bool,
-    },
+    Llamada { funcion: Box<Expr>, argumentos: Vec<Argumento>, muta: bool },
     Indice(Box<Expr>, Box<Expr>),
     Unario(OpUnario, Box<Expr>),
     Binario(OpBinario, Box<Expr>, Box<Expr>),
-    Rango {
-        desde: Box<Expr>,
-        hasta: Box<Expr>,
-        inclusivo: bool,
-    },
+    Rango { desde: Box<Expr>, hasta: Box<Expr>, inclusivo: bool },
     Conversion(Box<Expr>, ExprTipo),
     Propagar(Box<Expr>),
     Alternativa(Box<Expr>, Box<Expr>),
     Lista(Vec<Expr>),
     Tupla(Vec<Expr>),
-    Si {
-        condicion: Box<Expr>,
-        entonces: Bloque,
-        sino: Option<Box<Expr>>,
-    },
-    Segun {
-        valor: Box<Expr>,
-        brazos: Vec<Brazo>,
-    },
+    Si { condicion: Box<Expr>, entonces: Bloque, sino: Option<Box<Expr>> },
+    Segun { valor: Box<Expr>, brazos: Vec<Brazo> },
     Bloque(Bloque),
     Inseguro(Bloque),
-    Cierre {
-        parametros: Vec<ParamCierre>,
-        cuerpo: Box<Expr>,
-    },
+    Cierre { parametros: Vec<ParamCierre>, cuerpo: Box<Expr> },
     Error,
 }

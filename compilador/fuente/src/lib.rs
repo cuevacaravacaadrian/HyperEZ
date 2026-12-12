@@ -20,27 +20,15 @@ pub struct Tramo {
 
 impl Tramo {
     pub fn nuevo(archivo: IdArchivo, inicio: u32, fin: u32) -> Self {
-        Tramo {
-            archivo,
-            inicio,
-            fin,
-        }
+        Tramo { archivo, inicio, fin }
     }
 
     pub fn unir(self, otro: Tramo) -> Tramo {
-        Tramo {
-            archivo: self.archivo,
-            inicio: self.inicio.min(otro.inicio),
-            fin: self.fin.max(otro.fin),
-        }
+        Tramo { archivo: self.archivo, inicio: self.inicio.min(otro.inicio), fin: self.fin.max(otro.fin) }
     }
 
     pub fn vacio_en(archivo: IdArchivo, pos: u32) -> Tramo {
-        Tramo {
-            archivo,
-            inicio: pos,
-            fin: pos,
-        }
+        Tramo { archivo, inicio: pos, fin: pos }
     }
 
     pub fn contiene(&self, pos: u32) -> bool {
@@ -68,11 +56,7 @@ impl Archivo {
                 inicios_linea.push(i as u32 + 1);
             }
         }
-        Archivo {
-            ruta,
-            texto,
-            inicios_linea,
-        }
+        Archivo { ruta, texto, inicios_linea }
     }
 
     /// Línea y columna (ambas desde 1) de un desplazamiento en bytes; la columna cuenta caracteres.
@@ -83,11 +67,7 @@ impl Archivo {
         };
         let inicio = self.inicios_linea[linea] as usize;
         let fin = (pos as usize).min(self.texto.len());
-        let columna = self
-            .texto
-            .get(inicio..fin)
-            .map(|s| s.chars().count())
-            .unwrap_or(fin - inicio);
+        let columna = self.texto.get(inicio..fin).map(|s| s.chars().count()).unwrap_or(fin - inicio);
         (linea as u32 + 1, columna as u32 + 1)
     }
 
@@ -115,11 +95,7 @@ impl Archivo {
         };
         let inicio = self.inicios_linea[linea] as usize;
         let fin = (pos as usize).min(self.texto.len());
-        let columna = self
-            .texto
-            .get(inicio..fin)
-            .map(|s| s.encode_utf16().count())
-            .unwrap_or(0);
+        let columna = self.texto.get(inicio..fin).map(|s| s.encode_utf16().count()).unwrap_or(0);
         (linea as u32, columna as u32)
     }
 
@@ -160,8 +136,7 @@ impl Fuentes {
 
     pub fn agregar(&mut self, ruta: impl Into<PathBuf>, texto: impl Into<String>) -> IdArchivo {
         let id = IdArchivo(self.archivos.len() as u32);
-        self.archivos
-            .push(Archivo::nuevo(ruta.into(), texto.into()));
+        self.archivos.push(Archivo::nuevo(ruta.into(), texto.into()));
         id
     }
 
@@ -170,10 +145,7 @@ impl Fuentes {
     }
 
     pub fn buscar(&self, ruta: &Path) -> Option<IdArchivo> {
-        self.archivos
-            .iter()
-            .position(|a| a.ruta == ruta)
-            .map(|i| IdArchivo(i as u32))
+        self.archivos.iter().position(|a| a.ruta == ruta).map(|i| IdArchivo(i as u32))
     }
 
     pub fn reemplazar(&mut self, id: IdArchivo, texto: String) {

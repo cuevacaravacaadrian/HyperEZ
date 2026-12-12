@@ -25,10 +25,7 @@ impl Analizador<'_> {
                 Err(Fallo) => self.recuperar_instruccion(),
             }
         }
-        Ok(Bloque {
-            instrucciones,
-            tramo: self.desde(inicio),
-        })
+        Ok(Bloque { instrucciones, tramo: self.desde(inicio) })
     }
 
     fn recuperar_instruccion(&mut self) {
@@ -38,9 +35,7 @@ impl Analizador<'_> {
                 Clase::Fin => return,
                 Clase::CierraLlave if profundidad == 0 => return,
                 Clase::AbreLlave | Clase::AbreParentesis | Clase::AbreCorchete => profundidad += 1,
-                Clase::CierraLlave | Clase::CierraParentesis | Clase::CierraCorchete => {
-                    profundidad -= 1
-                }
+                Clase::CierraLlave | Clase::CierraParentesis | Clase::CierraCorchete => profundidad -= 1,
                 Clase::NuevaLinea if profundidad <= 0 => {
                     self.avanzar();
                     return;
@@ -52,10 +47,7 @@ impl Analizador<'_> {
     }
 
     fn termina_instruccion(&self) -> bool {
-        matches!(
-            self.actual(),
-            Clase::NuevaLinea | Clase::PuntoYComa | Clase::CierraLlave | Clase::Fin
-        )
+        matches!(self.actual(), Clase::NuevaLinea | Clase::PuntoYComa | Clase::CierraLlave | Clase::Fin)
     }
 
     pub(crate) fn instruccion(&mut self) -> R<Instr> {
@@ -64,19 +56,10 @@ impl Analizador<'_> {
             Clase::Palabra(Palabra::Var) => {
                 self.avanzar();
                 let nombre = self.nombre()?;
-                let tipo = if self.tomar(&Clase::DosPuntos) {
-                    Some(self.tipo()?)
-                } else {
-                    None
-                };
+                let tipo = if self.tomar(&Clase::DosPuntos) { Some(self.tipo()?) } else { None };
                 self.esperar(Clase::Igual)?;
                 let valor = self.expresion()?;
-                ClaseInstr::Declaracion {
-                    mutable: true,
-                    nombre,
-                    tipo,
-                    valor,
-                }
+                ClaseInstr::Declaracion { mutable: true, nombre, tipo, valor }
             }
             Clase::Identificador(_) if self.mirar(1) == &Clase::DosPuntos => {
                 let nombre = self.nombre()?;
@@ -84,33 +67,20 @@ impl Analizador<'_> {
                 let tipo = Some(self.tipo()?);
                 self.esperar(Clase::Igual)?;
                 let valor = self.expresion()?;
-                ClaseInstr::Declaracion {
-                    mutable: false,
-                    nombre,
-                    tipo,
-                    valor,
-                }
+                ClaseInstr::Declaracion { mutable: false, nombre, tipo, valor }
             }
             Clase::Palabra(Palabra::Each) => {
                 self.avanzar();
                 let primero = self.nombre()?;
-                let (indice, variable) = if self.tomar(&Clase::Coma) {
-                    (Some(primero), self.nombre()?)
-                } else {
-                    (None, primero)
-                };
+                let (indice, variable) =
+                    if self.tomar(&Clase::Coma) { (Some(primero), self.nombre()?) } else { (None, primero) };
                 if !self.tomar_palabra(Palabra::In) {
                     let esperado = format!("`{}`", self.idioma.escribir(Palabra::In));
                     return Err(self.error_esperado(&esperado));
                 }
                 let iterable = self.expresion()?;
                 let cuerpo = self.bloque()?;
-                ClaseInstr::Cada {
-                    indice,
-                    variable,
-                    iterable,
-                    cuerpo,
-                }
+                ClaseInstr::Cada { indice, variable, iterable, cuerpo }
             }
             Clase::Palabra(Palabra::While) => {
                 self.avanzar();
@@ -157,26 +127,17 @@ impl Analizador<'_> {
                 match operador {
                     Some(operador) => {
                         self.avanzar();
-                        if !matches!(
-                            expr.clase,
-                            ClaseExpr::Nombre(_) | ClaseExpr::Miembro(..) | ClaseExpr::Indice(..)
-                        ) {
+                        if !matches!(expr.clase, ClaseExpr::Nombre(_) | ClaseExpr::Miembro(..) | ClaseExpr::Indice(..))
+                        {
                             self.error_en("E0206", expr.tramo, &[]);
                         }
                         let valor = self.expresion()?;
-                        ClaseInstr::Asignacion {
-                            destino: expr,
-                            operador,
-                            valor,
-                        }
+                        ClaseInstr::Asignacion { destino: expr, operador, valor }
                     }
                     None => ClaseInstr::Expresion(expr),
                 }
             }
         };
-        Ok(Instr {
-            clase,
-            tramo: self.desde(inicio),
-        })
+        Ok(Instr { clase, tramo: self.desde(inicio) })
     }
 }

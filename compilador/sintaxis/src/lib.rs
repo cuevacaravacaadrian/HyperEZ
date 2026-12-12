@@ -21,11 +21,7 @@ pub struct Analisis {
 }
 
 /// Analiza un archivo: detecta su idioma, lo divide en tokens y construye el árbol.
-pub fn analizar_archivo(
-    texto: &str,
-    archivo: IdArchivo,
-    idioma_por_defecto: &'static Idioma,
-) -> Analisis {
+pub fn analizar_archivo(texto: &str, archivo: IdArchivo, idioma_por_defecto: &'static Idioma) -> Analisis {
     let mut diagnosticos = Vec::new();
     let (idioma, inicio) = match idiomas::directiva(texto) {
         Some((codigo, pos)) => {
@@ -33,10 +29,8 @@ pub fn analizar_archivo(
             match idiomas::incluido(codigo) {
                 Some(i) => (i, fin),
                 None => {
-                    diagnosticos.push(
-                        Diagnostico::error("E0106", Tramo::nuevo(archivo, pos as u32, fin as u32))
-                            .con(codigo),
-                    );
+                    diagnosticos
+                        .push(Diagnostico::error("E0106", Tramo::nuevo(archivo, pos as u32, fin as u32)).con(codigo));
                     (idioma_por_defecto, fin)
                 }
             }
@@ -48,12 +42,7 @@ pub fn analizar_archivo(
     let mut p = Analizador::nuevo(&lexico.tokens, &lexico.documentacion, idioma);
     let modulo = p.modulo();
     diagnosticos.extend(p.diagnosticos);
-    Analisis {
-        modulo,
-        idioma,
-        diagnosticos,
-        lexico,
-    }
+    Analisis { modulo, idioma, diagnosticos, lexico }
 }
 
 pub(crate) struct Analizador<'a> {
@@ -69,18 +58,8 @@ pub(crate) struct Fallo;
 pub(crate) type R<T> = Result<T, Fallo>;
 
 impl<'a> Analizador<'a> {
-    fn nuevo(
-        tokens: &'a [Token],
-        documentacion: &'a [(Tramo, String)],
-        idioma: &'a Idioma,
-    ) -> Self {
-        Analizador {
-            tokens,
-            documentacion,
-            pos: 0,
-            idioma,
-            diagnosticos: Vec::new(),
-        }
+    fn nuevo(tokens: &'a [Token], documentacion: &'a [(Tramo, String)], idioma: &'a Idioma) -> Self {
+        Analizador { tokens, documentacion, pos: 0, idioma, diagnosticos: Vec::new() }
     }
 
     pub(crate) fn actual(&self) -> &Clase {
@@ -97,11 +76,7 @@ impl<'a> Analizador<'a> {
     }
 
     pub(crate) fn tramo_anterior(&self) -> Tramo {
-        if self.pos == 0 {
-            self.tokens[0].tramo
-        } else {
-            self.tokens[self.pos - 1].tramo
-        }
+        if self.pos == 0 { self.tokens[0].tramo } else { self.tokens[self.pos - 1].tramo }
     }
 
     pub(crate) fn desde(&self, inicio: Tramo) -> Tramo {
@@ -148,9 +123,7 @@ impl<'a> Analizador<'a> {
 
     pub(crate) fn error_esperado(&mut self, esperado: &str) -> Fallo {
         let encontrado = self.describir_actual();
-        let d = Diagnostico::error("E0201", self.tramo_actual())
-            .con(esperado)
-            .con(encontrado);
+        let d = Diagnostico::error("E0201", self.tramo_actual()).con(esperado).con(encontrado);
         self.diagnosticos.push(d);
         Fallo
     }
@@ -216,9 +189,7 @@ impl<'a> Analizador<'a> {
             match self.actual() {
                 Clase::Fin => return,
                 Clase::AbreLlave | Clase::AbreParentesis | Clase::AbreCorchete => profundidad += 1,
-                Clase::CierraLlave | Clase::CierraParentesis | Clase::CierraCorchete => {
-                    profundidad -= 1
-                }
+                Clase::CierraLlave | Clase::CierraParentesis | Clase::CierraCorchete => profundidad -= 1,
                 Clase::NuevaLinea if profundidad <= 0 => {
                     self.avanzar();
                     return;
@@ -290,13 +261,7 @@ impl<'a> Analizador<'a> {
         };
         let tramo = self.desde(inicio);
         self.fin_de_instruccion()?;
-        Ok(Elemento {
-            clase,
-            publico,
-            documentacion,
-            atributos,
-            tramo,
-        })
+        Ok(Elemento { clase, publico, documentacion, atributos, tramo })
     }
 
     pub(crate) fn fin_de_instruccion(&mut self) -> R<()> {
@@ -325,11 +290,7 @@ impl<'a> Analizador<'a> {
                 self.saltar_lineas();
                 while !self.es(&Clase::CierraLlave) {
                     let n = self.nombre()?;
-                    let alias = if self.tomar_palabra(Palabra::As) {
-                        Some(self.nombre()?)
-                    } else {
-                        None
-                    };
+                    let alias = if self.tomar_palabra(Palabra::As) { Some(self.nombre()?) } else { None };
                     lista.push((n, alias));
                     self.saltar_lineas();
                     if !self.tomar(&Clase::Coma) {
@@ -344,16 +305,8 @@ impl<'a> Analizador<'a> {
             }
             ruta.push(self.nombre()?);
         }
-        let alias = if seleccion.is_none() && self.tomar_palabra(Palabra::As) {
-            Some(self.nombre()?)
-        } else {
-            None
-        };
-        Ok(Uso {
-            ruta,
-            seleccion,
-            alias,
-        })
+        let alias = if seleccion.is_none() && self.tomar_palabra(Palabra::As) { Some(self.nombre()?) } else { None };
+        Ok(Uso { ruta, seleccion, alias })
     }
 
     fn externo(&mut self) -> R<Externo> {
@@ -386,10 +339,7 @@ impl<'a> Analizador<'a> {
             funciones.push((f, tramo, atributos));
             self.fin_de_instruccion()?;
         }
-        Ok(Externo {
-            biblioteca,
-            funciones,
-        })
+        Ok(Externo { biblioteca, funciones })
     }
 
     fn prueba(&mut self) -> R<Prueba> {
@@ -437,10 +387,7 @@ impl<'a> Analizador<'a> {
         match self.actual() {
             Clase::Punto => {
                 self.avanzar();
-                let receptor = Receptor {
-                    tipo: nombre,
-                    genericos,
-                };
+                let receptor = Receptor { tipo: nombre, genericos };
                 let metodo = self.nombre()?;
                 let muta = self.tomar(&Clase::Exclamacion);
                 let genericos_metodo = self.parametros_genericos()?;
@@ -455,25 +402,13 @@ impl<'a> Analizador<'a> {
             }
             Clase::AbreLlave => {
                 let cuerpo = self.cuerpo_tipo()?;
-                Ok(ClaseElemento::Tipo(DefTipo {
-                    nombre,
-                    genericos,
-                    cuerpo,
-                }))
+                Ok(ClaseElemento::Tipo(DefTipo { nombre, genericos, cuerpo }))
             }
             Clase::Igual | Clase::DosPuntos if genericos.is_empty() => {
-                let tipo = if self.tomar(&Clase::DosPuntos) {
-                    Some(self.tipo()?)
-                } else {
-                    None
-                };
+                let tipo = if self.tomar(&Clase::DosPuntos) { Some(self.tipo()?) } else { None };
                 self.esperar(Clase::Igual)?;
                 let valor = self.expresion()?;
-                Ok(ClaseElemento::Constante(Constante {
-                    nombre,
-                    tipo,
-                    valor,
-                }))
+                Ok(ClaseElemento::Constante(Constante { nombre, tipo, valor }))
             }
             _ => {
                 let t = self.tramo_actual();
@@ -506,31 +441,14 @@ impl<'a> Analizador<'a> {
             self.esperar(Clase::DosPuntos)?;
             let mutable = self.tomar_palabra(Palabra::Var);
             let tipo = self.tipo()?;
-            parametros.push(Parametro {
-                nombre,
-                tipo,
-                mutable,
-            });
+            parametros.push(Parametro { nombre, tipo, mutable });
             if !self.tomar(&Clase::Coma) {
                 break;
             }
         }
         self.esperar(Clase::CierraParentesis)?;
-        let retorno = if self.tomar(&Clase::Flecha) {
-            Some(self.tipo()?)
-        } else {
-            None
-        };
-        Ok(Funcion {
-            receptor,
-            nombre,
-            muta,
-            genericos,
-            parametros,
-            retorno,
-            cuerpo: None,
-            variadica,
-        })
+        let retorno = if self.tomar(&Clase::Flecha) { Some(self.tipo()?) } else { None };
+        Ok(Funcion { receptor, nombre, muta, genericos, parametros, retorno, cuerpo: None, variadica })
     }
 
     fn cuerpo_funcion(&mut self) -> R<Expr> {
@@ -539,10 +457,7 @@ impl<'a> Analizador<'a> {
         }
         let b = self.bloque()?;
         let tramo = b.tramo;
-        Ok(Expr {
-            clase: ClaseExpr::Bloque(b),
-            tramo,
-        })
+        Ok(Expr { clase: ClaseExpr::Bloque(b), tramo })
     }
 
     fn cuerpo_tipo(&mut self) -> R<CuerpoTipo> {
@@ -575,10 +490,7 @@ impl<'a> Analizador<'a> {
                     }
                     self.esperar(Clase::CierraParentesis)?;
                 }
-                variantes.push(Variante {
-                    nombre,
-                    campos: campos_variante,
-                });
+                variantes.push(Variante { nombre, campos: campos_variante });
                 continue;
             }
             let publico = self.tomar_palabra(Palabra::Pub);
@@ -593,30 +505,14 @@ impl<'a> Analizador<'a> {
             } else {
                 self.esperar(Clase::DosPuntos)?;
                 let tipo = self.tipo()?;
-                let valor = if self.tomar(&Clase::Igual) {
-                    Some(self.expresion()?)
-                } else {
-                    None
-                };
-                campos.push(Campo {
-                    nombre,
-                    tipo,
-                    valor,
-                    publico,
-                });
+                let valor = if self.tomar(&Clase::Igual) { Some(self.expresion()?) } else { None };
+                campos.push(Campo { nombre, tipo, valor, publico });
             }
             if !matches!(self.actual(), Clase::CierraLlave | Clase::Coma) {
                 self.fin_de_instruccion()?;
             }
         }
-        let clases = [
-            !campos.is_empty(),
-            !variantes.is_empty(),
-            !firmas.is_empty(),
-        ]
-        .iter()
-        .filter(|x| **x)
-        .count();
+        let clases = [!campos.is_empty(), !variantes.is_empty(), !firmas.is_empty()].iter().filter(|x| **x).count();
         if clases > 1 {
             let t = self.desde(inicio);
             self.error_en("E0208", t, &[]);
@@ -635,24 +531,11 @@ impl<'a> Analizador<'a> {
             let nombre = self.nombre()?;
             self.avanzar();
             let tipo = self.tipo()?;
-            return Ok(Campo {
-                nombre,
-                tipo,
-                valor: None,
-                publico: true,
-            });
+            return Ok(Campo { nombre, tipo, valor: None, publico: true });
         }
         let tipo = self.tipo()?;
-        let nombre = Nombre {
-            texto: posicion.to_string(),
-            tramo: tipo.tramo,
-        };
-        Ok(Campo {
-            nombre,
-            tipo,
-            valor: None,
-            publico: true,
-        })
+        let nombre = Nombre { texto: posicion.to_string(), tramo: tipo.tramo };
+        Ok(Campo { nombre, tipo, valor: None, publico: true })
     }
 }
 

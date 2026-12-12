@@ -39,28 +39,13 @@ fn palabras_por_idioma() {
             Clase::Fin
         ]
     );
-    assert_eq!(
-        clases("each", "es"),
-        vec![id("each"), Clase::NuevaLinea, Clase::Fin]
-    );
+    assert_eq!(clases("each", "es"), vec![id("each"), Clase::NuevaLinea, Clase::Fin]);
 }
 
 #[test]
 fn palabra_tras_punto_es_nombre() {
-    assert_eq!(
-        clases("p.cada", "es"),
-        vec![
-            id("p"),
-            Clase::Punto,
-            id("cada"),
-            Clase::NuevaLinea,
-            Clase::Fin
-        ]
-    );
-    assert_eq!(
-        clases("`cada`", "es"),
-        vec![id("cada"), Clase::NuevaLinea, Clase::Fin]
-    );
+    assert_eq!(clases("p.cada", "es"), vec![id("p"), Clase::Punto, id("cada"), Clase::NuevaLinea, Clase::Fin]);
+    assert_eq!(clases("`cada`", "es"), vec![id("cada"), Clase::NuevaLinea, Clase::Fin]);
 }
 
 #[test]
@@ -77,24 +62,15 @@ fn numeros() {
             Clase::Decimal(0.03)
         ]
     );
-    assert_eq!(
-        clases("1..10", "en")[..3],
-        [Clase::Entero(1), Clase::Rango, Clase::Entero(10)]
-    );
-    assert_eq!(
-        clases("0..<n", "en")[..3],
-        [Clase::Entero(0), Clase::RangoAbierto, id("n")]
-    );
+    assert_eq!(clases("1..10", "en")[..3], [Clase::Entero(1), Clase::Rango, Clase::Entero(10)]);
+    assert_eq!(clases("0..<n", "en")[..3], [Clase::Entero(0), Clase::RangoAbierto, id("n")]);
     assert_eq!(codigos("12abc"), vec!["E0104"]);
     assert_eq!(codigos("99999999999999999999999"), vec!["E0104"]);
 }
 
 #[test]
 fn textos_e_interpolacion() {
-    assert_eq!(
-        clases(r#""a\n\{b\}""#, "en")[0],
-        Clase::Texto("a\n{b}".into())
-    );
+    assert_eq!(clases(r#""a\n\{b\}""#, "en")[0], Clase::Texto("a\n{b}".into()));
     assert_eq!(
         clases(r#""Hola {nombre}, tienes {años + 1} años""#, "es")[..8],
         [
@@ -129,14 +105,7 @@ fn textos_e_interpolacion() {
 
 #[test]
 fn caracteres() {
-    assert_eq!(
-        clases("'a' '\\n' 'ñ'", "en")[..3],
-        [
-            Clase::Caracter('a'),
-            Clase::Caracter('\n'),
-            Clase::Caracter('ñ')
-        ]
-    );
+    assert_eq!(clases("'a' '\\n' 'ñ'", "en")[..3], [Clase::Caracter('a'), Clase::Caracter('\n'), Clase::Caracter('ñ')]);
     assert_eq!(codigos("''"), vec!["E0105"]);
     assert_eq!(codigos("'ab'"), vec!["E0105"]);
 }
@@ -163,15 +132,7 @@ fn saltos_de_linea() {
     );
     assert_eq!(
         clases("a = b +\n c", "en"),
-        vec![
-            id("a"),
-            Clase::Igual,
-            id("b"),
-            Clase::Mas,
-            id("c"),
-            Clase::NuevaLinea,
-            Clase::Fin
-        ]
+        vec![id("a"), Clase::Igual, id("b"), Clase::Mas, id("c"), Clase::NuevaLinea, Clase::Fin]
     );
     assert_eq!(
         clases("xs\n  .len()", "en"),
@@ -187,23 +148,13 @@ fn saltos_de_linea() {
     );
     assert_eq!(
         clases("}\nsino {", "es"),
-        vec![
-            Clase::CierraLlave,
-            Clase::Palabra(Palabra::Else),
-            Clase::AbreLlave,
-            Clase::Fin
-        ]
+        vec![Clase::CierraLlave, Clase::Palabra(Palabra::Else), Clase::AbreLlave, Clase::Fin]
     );
 }
 
 #[test]
 fn comentarios_y_documentacion() {
-    let l = analizar(
-        "--- Suma dos números.\nsuma -- nada\n---- regla\n",
-        IdArchivo(0),
-        idiomas::ingles(),
-        0,
-    );
+    let l = analizar("--- Suma dos números.\nsuma -- nada\n---- regla\n", IdArchivo(0), idiomas::ingles(), 0);
     assert_eq!(l.documentacion.len(), 1);
     assert_eq!(l.documentacion[0].1, "Suma dos números.");
     assert_eq!(l.comentarios.len(), 2);
@@ -240,10 +191,7 @@ fn simbolos() {
 
 #[test]
 fn identificadores_unicode() {
-    assert_eq!(
-        clases("año π_2 日本", "es")[..3],
-        [id("año"), id("π_2"), id("日本")]
-    );
+    assert_eq!(clases("año π_2 日本", "es")[..3], [id("año"), id("π_2"), id("日本")]);
 }
 
 #[test]
