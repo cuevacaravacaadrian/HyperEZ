@@ -14,6 +14,7 @@ pub struct Textos {
     pub formateado: &'static str,
     pub sin_formato: &'static str,
     pub no_formateable: &'static str,
+    pub documentado: &'static str,
 }
 
 const ES: Textos = Textos {
@@ -29,6 +30,8 @@ const ES: Textos = Textos {
                         compila y ejecuta los bloques `prueba`
   formatear [ruta...] [--comprobar]
                         formatea archivos .hez (o comprueba si lo están)
+  doc [ruta|std] [-o carpeta]
+                        genera documentación Markdown de los elementos públicos
   servidor              inicia el servidor de lenguaje (LSP) por stdio
   idiomas               lista los idiomas incluidos
   versión               muestra la versión y el compilador nativo
@@ -55,6 +58,7 @@ Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, 
     formateado: "formateado:",
     sin_formato: "sin formatear:",
     no_formateable: "no se puede formatear (errores léxicos):",
+    documentado: "documentación generada en",
 };
 
 const EN: Textos = Textos {
@@ -69,6 +73,8 @@ Commands:
                         compile and run the `test` blocks
   fmt [path...] [--check]
                         format .hez files (or check that they are formatted)
+  doc [path|std] [-o dir]
+                        write Markdown documentation of the public items
   lsp                   start the language server (LSP) over stdio
   languages             list the built-in languages
   version               show the version and the native backend
@@ -95,6 +101,7 @@ Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, pr
     formateado: "formatted:",
     sin_formato: "not formatted:",
     no_formateable: "cannot format (lexical errors):",
+    documentado: "documentation written to",
 };
 
 fn idioma_sistema() -> Option<String> {

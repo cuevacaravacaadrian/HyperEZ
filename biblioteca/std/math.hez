@@ -32,28 +32,61 @@ pub TAU = 6.283185307179586
 --- Número de Euler
 pub E = 2.718281828459045
 
+--- Raíz cuadrada.
 pub sqrt(x: F64) -> F64 = c_sqrt(x)
+
+--- Raíz cúbica.
 pub cbrt(x: F64) -> F64 = c_cbrt(x)
+
+--- Seno (en radianes).
 pub sin(x: F64) -> F64 = c_sin(x)
+
+--- Coseno (en radianes).
 pub cos(x: F64) -> F64 = c_cos(x)
+
+--- Tangente (en radianes).
 pub tan(x: F64) -> F64 = c_tan(x)
+
+--- Arcoseno, en radianes.
 pub asin(x: F64) -> F64 = c_asin(x)
+
+--- Arcocoseno, en radianes.
 pub acos(x: F64) -> F64 = c_acos(x)
+
+--- Arcotangente, en radianes.
 pub atan(x: F64) -> F64 = c_atan(x)
+
+--- Ángulo del punto (`x`, `y`) respecto al eje X, en radianes, entre -π y π.
 pub atan2(y: F64, x: F64) -> F64 = c_atan2(y, x)
+
+--- e elevado a `x`.
 pub exp(x: F64) -> F64 = c_exp(x)
 
 --- Logaritmo natural.
 pub ln(x: F64) -> F64 = c_log(x)
+
+--- Logaritmo en base 10.
 pub log10(x: F64) -> F64 = c_log10(x)
+
+--- Logaritmo en base 2.
 pub log2(x: F64) -> F64 = c_log2(x)
+
+--- `x` elevado a `y`.
 pub pow(x: F64, y: F64) -> F64 = c_pow(x, y)
+
+--- Redondea hacia abajo.
 pub floor(x: F64) -> F64 = c_floor(x)
+
+--- Redondea hacia arriba.
 pub ceil(x: F64) -> F64 = c_ceil(x)
 
 --- Redondea al entero más cercano (los medios se alejan del cero).
 pub round(x: F64) -> F64 = c_round(x)
+
+--- Quita la parte decimal (redondea hacia el cero).
 pub trunc(x: F64) -> F64 = c_trunc(x)
+
+--- Hipotenusa: la raíz de `x² + y²`, sin desbordamientos intermedios.
 pub hypot(x: F64, y: F64) -> F64 = c_hypot(x, y)
 
 --- Resto de la división real con el signo del dividendo.
@@ -121,12 +154,29 @@ pub is_prime(n: Int) -> Bool {
     true
 }
 
+--- Raíz cuadrada.
 pub F64.sqrt() -> F64 = c_sqrt(self)
+
+--- Redondea hacia abajo.
 pub F64.floor() -> F64 = c_floor(self)
+
+--- Redondea hacia arriba.
 pub F64.ceil() -> F64 = c_ceil(self)
+
+--- Redondea al entero más cercano (los medios se alejan del cero).
 pub F64.round() -> F64 = c_round(self)
+
+--- Quita la parte decimal.
 pub F64.trunc() -> F64 = c_trunc(self)
+
+--- El número elevado a `y`.
 pub F64.pow(y: F64) -> F64 = c_pow(self, y)
+
+--- Valor absoluto.
 pub F64.abs() -> F64 = if self < 0.0 { 0.0 - self } else { self }
+
+--- Valor absoluto.
 pub Int.abs() -> Int = if self < 0 { 0 - self } else { self }
+
+--- Potencia entera.
 pub Int.pow(exponent: Int) -> Int = ipow(self, exponent)

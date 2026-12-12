@@ -13,6 +13,7 @@ path = "src/main.rs"
 controlador.workspace = true
 fuente.workspace = true
 idiomas.workspace = true
+sintaxis.workspace = true
 formato.workspace = true
 servidor.workspace = true
 

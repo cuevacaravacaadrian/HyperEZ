@@ -1,6 +1,6 @@
 use crate::{
-    Analizador, Argumento, Bloque, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario, ParamCierre, ParteTexto,
-    Patron, R,
+    Analizador, Argumento, Bloque, Brazo, ClaseExpr, ClasePatron, Expr, Fallo, OpBinario, OpUnario, ParamCierre,
+    ParteTexto, Patron, R,
 };
 use idiomas::Palabra;
 use lexico::Clase;

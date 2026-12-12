@@ -4,6 +4,7 @@ mod biblioteca;
 mod herramientas;
 mod proyecto;
 
+pub use biblioteca::MODULOS;
 pub use herramientas::{ErrorHerramienta, Herramientas};
 pub use proyecto::{Manifiesto, Proyecto, cargar_proyecto};
 

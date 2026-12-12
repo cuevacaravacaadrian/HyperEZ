@@ -1,5 +1,6 @@
 //! `hez`: la herramienta de línea de órdenes de HyperEZ.
 
+mod documentar;
 mod formatear;
 mod nuevo;
 mod textos;
@@ -79,6 +80,7 @@ fn canonica(orden: &str) -> &str {
         "idiomas" | "languages" => "languages",
         "formatear" | "fmt" | "format" => "fmt",
         "servidor" | "lsp" => "lsp",
+        "doc" | "documentar" => "doc",
         _ => orden,
     }
 }
@@ -118,6 +120,7 @@ fn main() -> ExitCode {
         }
         "new" => nuevo::crear(&a.posicionales, a.idioma.as_deref(), t),
         "fmt" => formatear::ejecutar(&a.posicionales, a.comprobar_formato, t),
+        "doc" => documentar::ejecutar(&a.posicionales, a.salida.as_deref(), t),
         "lsp" => {
             servidor::ejecutar();
             ExitCode::SUCCESS

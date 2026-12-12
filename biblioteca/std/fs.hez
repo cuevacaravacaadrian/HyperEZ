@@ -20,6 +20,7 @@ pub FileError {
     | other(message: Text)
 }
 
+--- Descripción legible del error.
 pub FileError.to_text() -> Text = when self {
     .not_found => "not found",
     .permission_denied => "permission denied",

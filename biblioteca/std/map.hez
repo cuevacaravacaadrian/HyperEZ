@@ -154,6 +154,7 @@ pub Map.pairs() -> [(K, V)] {
     out
 }
 
+--- Representación `{clave: valor, ...}` en orden de inserción.
 pub Map.to_text() -> Text {
     var parts: [Text] = list_with_capacity(self.live)
     each slot in self.entries {

@@ -40,6 +40,7 @@ pub fn analizar_archivo(texto: &str, archivo: IdArchivo, idioma_por_defecto: &'s
     let lexico = lexico::analizar(texto, archivo, idioma, inicio);
     diagnosticos.extend(lexico.diagnosticos.iter().cloned());
     let mut p = Analizador::nuevo(&lexico.tokens, &lexico.documentacion, idioma);
+    p.texto = texto;
     let modulo = p.modulo();
     diagnosticos.extend(p.diagnosticos);
     Analisis { modulo, idioma, diagnosticos, lexico }
@@ -48,6 +49,7 @@ pub fn analizar_archivo(texto: &str, archivo: IdArchivo, idioma_por_defecto: &'s
 pub(crate) struct Analizador<'a> {
     tokens: &'a [Token],
     documentacion: &'a [(Tramo, String)],
+    texto: &'a str,
     pos: usize,
     idioma: &'a Idioma,
     pub(crate) diagnosticos: Vec<Diagnostico>,
@@ -59,7 +61,7 @@ pub(crate) type R<T> = Result<T, Fallo>;
 
 impl<'a> Analizador<'a> {
     fn nuevo(tokens: &'a [Token], documentacion: &'a [(Tramo, String)], idioma: &'a Idioma) -> Self {
-        Analizador { tokens, documentacion, pos: 0, idioma, diagnosticos: Vec::new() }
+        Analizador { tokens, documentacion, texto: "", pos: 0, idioma, diagnosticos: Vec::new() }
     }
 
     pub(crate) fn actual(&self) -> &Clase {
@@ -169,18 +171,27 @@ impl<'a> Analizador<'a> {
         let mut lineas: Vec<&str> = Vec::new();
         let mut limite = tramo.inicio;
         for (t, texto) in self.documentacion.iter().rev() {
-            if t.fin <= limite && limite - t.fin <= 64 {
-                lineas.push(texto);
-                limite = t.inicio;
-            } else if t.fin <= limite {
+            if t.fin > limite {
+                continue;
+            }
+            if !self.contiguo(t.fin, limite) {
                 break;
             }
+            lineas.push(texto);
+            limite = t.inicio;
         }
         if lineas.is_empty() {
             return None;
         }
         lineas.reverse();
         Some(lineas.join("\n"))
+    }
+
+    fn contiguo(&self, desde: u32, hasta: u32) -> bool {
+        match self.texto.get(desde as usize..hasta as usize) {
+            Some(hueco) => hueco.chars().all(char::is_whitespace) && hueco.matches('\n').count() <= 1,
+            None => hasta - desde <= 64,
+        }
     }
 
     fn recuperar_elemento(&mut self) {
