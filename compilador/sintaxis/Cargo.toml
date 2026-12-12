@@ -1,0 +1,13 @@
+[package]
+name = "sintaxis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fuente.workspace = true
+idiomas.workspace = true
+lexico.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+    "compilador/fuente",
+    "compilador/idiomas",
+    "compilador/lexico",
+    "compilador/sintaxis",
+]
+
+[workspace.package]
+version = "2.0.0-dev"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+authors = ["Adrián Cueva Caravaca"]
+
+[workspace.dependencies]
+fuente = { path = "compilador/fuente" }
+idiomas = { path = "compilador/idiomas" }
+lexico = { path = "compilador/lexico" }
+sintaxis = { path = "compilador/sintaxis" }
+semantica = { path = "compilador/semantica" }
+generacion = { path = "compilador/generacion" }
+controlador = { path = "compilador/controlador" }
+unicode-ident = "1"
+toml = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4

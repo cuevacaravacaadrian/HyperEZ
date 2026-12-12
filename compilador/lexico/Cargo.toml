@@ -1,0 +1,13 @@
+[package]
+name = "lexico"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fuente.workspace = true
+idiomas.workspace = true
+unicode-ident.workspace = true
+
+[lints]
+workspace = true
