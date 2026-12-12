@@ -1,0 +1,13 @@
+[package]
+name = "semantica"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fuente.workspace = true
+idiomas.workspace = true
+sintaxis.workspace = true
+
+[lints]
+workspace = true

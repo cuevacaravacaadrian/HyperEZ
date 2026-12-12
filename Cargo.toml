@@ -5,6 +5,7 @@ members = [
     "compilador/idiomas",
     "compilador/lexico",
     "compilador/sintaxis",
+    "compilador/semantica",
 ]
 
 [workspace.package]

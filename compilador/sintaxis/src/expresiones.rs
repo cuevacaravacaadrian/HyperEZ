@@ -79,12 +79,11 @@ impl Analizador<'_> {
             }
             self.avanzar();
             let der = self.expresion_nivel(nivel)?;
-            if op.es_comparacion() {
-                if let ClaseExpr::Binario(previo, ..) = &izq.clase
-                    && previo.es_comparacion()
-                {
-                    self.error_en("E0207", izq.tramo, &[]);
-                }
+            if op.es_comparacion()
+                && let ClaseExpr::Binario(previo, ..) = &izq.clase
+                && previo.es_comparacion()
+            {
+                self.error_en("E0207", izq.tramo, &[]);
             }
             let tramo = izq.tramo.unir(der.tramo);
             izq = Expr { clase: ClaseExpr::Binario(op, Box::new(izq), Box::new(der)), tramo };
