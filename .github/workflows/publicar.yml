@@ -41,7 +41,7 @@ jobs:
           cp target/release/hez README.md LICENSE-MIT LICENSE-APACHE paquete/
           tar -czf "${{ matrix.paquete }}.tar.gz" -C paquete .
           shasum -a 256 "${{ matrix.paquete }}.tar.gz" > "${{ matrix.paquete }}.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.paquete }}
           path: ${{ matrix.paquete }}.*
@@ -71,7 +71,7 @@ jobs:
         run: |
           npx --yes ovsx create-namespace hyperez -p "$OVSX_PAT" || true
           npx --yes ovsx publish ../../hyperez.vsix -p "$OVSX_PAT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: hyperez-vsix
           path: hyperez.vsix
