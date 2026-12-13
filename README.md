@@ -289,6 +289,12 @@ Se instala sola con `instalar.ps1` o `instalar.sh`. También se puede instalar a
 code --install-extension hyperez.vsix
 ```
 
+### Otros editores
+
+[Vim y Neovim](editores/vim), [Sublime Text](editores/sublime) y [Notepad++](editores/notepad++) tienen resaltado de
+sintaxis. Cualquier editor compatible con LSP (Neovim, Helix, Emacs, Zed…) puede usar `hez lsp` para errores,
+autocompletado y navegación.
+
 ## 🚀 Primeros pasos
 
 ```sh
@@ -370,6 +376,7 @@ Qué falta exactamente y qué no se ha podido verificar: [docs/estado.md](docs/e
 | [Herramientas](docs/herramientas.md) | La orden `hez`, el formateador, el servidor de lenguaje, el depurador, el perfilador y la extensión |
 | [Rendimiento](rendimiento/README.md) | Comparación medida con C |
 | [Estado y limitaciones](docs/estado.md) | Qué funciona, qué no y en qué plataformas se ha probado |
+| [Reconocimiento oficial](docs/reconocimiento.md) | Qué falta para que GitHub reconozca HyperEZ y cómo ayudar |
 | [Ejemplos](ejemplos/) | Calculadora, juego de adivinar, inventario, contador de palabras, un juego con ventana y un paquete completo |
 
 ## 🗂️ Estructura del repositorio

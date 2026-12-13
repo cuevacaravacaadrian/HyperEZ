@@ -1,0 +1,8 @@
+HyperEZ:
+  type: programming
+  color: "#62d962"
+  extensions:
+  - ".hez"
+  tm_scope: source.hez
+  ace_mode: text
+  language_id: 659854304

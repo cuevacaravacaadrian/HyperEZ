@@ -24,6 +24,8 @@ cargo test --workspace
 cargo run -q -p hez -- fmt --check ejemplos pruebas biblioteca/std
 ```
 
+- Si cambias las palabras clave de un idioma, regenera los archivos de Vim, Sublime Text y Notepad++ con
+  `python herramientas/editores/generar.py`.
 - Si cambias la biblioteca estándar, regenera su documentación con `cargo run -q -p hez -- doc std -o docs/biblioteca`.
   Una prueba comprueba que está al día.
 - Todo comportamiento nuevo lleva una prueba. Para el lenguaje, lo más sencillo es un programa en

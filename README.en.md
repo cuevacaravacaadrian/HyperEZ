@@ -285,6 +285,12 @@ The installer scripts set it up automatically. To install it by hand, use the `h
 code --install-extension hyperez.vsix
 ```
 
+### Other editors
+
+[Vim and Neovim](editores/vim), [Sublime Text](editores/sublime) and [Notepad++](editores/notepad++) have syntax
+highlighting. Any editor with LSP support (Neovim, Helix, Emacs, Zed…) can use `hez lsp` for errors, completion
+and navigation.
+
 ## 🚀 Getting started
 
 ```sh
@@ -363,6 +369,7 @@ The exact list of what is missing or unverified is in [docs/estado.md](docs/esta
 | [Standard library](docs/biblioteca/README.md) | Every module, generated with `hez doc std` |
 | [Tools](docs/herramientas.md) | `hez`, formatter, language server, debugger, profiler and extension |
 | [Status and limits](docs/estado.md) | What works, what does not, and where it was tested |
+| [Official recognition](docs/reconocimiento.md) | What GitHub needs to recognise HyperEZ, and how to help |
 | [Examples](ejemplos/) | Calculator, guessing game, inventory, word counter, a window game and a full package |
 
 ## 🤝 Contributing

@@ -1,0 +1,57 @@
+%YAML 1.2
+---
+name: HyperEZ
+file_extensions: [hez]
+scope: source.hez
+
+contexts:
+  main:
+    - match: '^#[a-z]{2}\b'
+      scope: meta.preprocessor.hez
+    - match: '---.*$'
+      scope: comment.line.documentation.hez
+    - match: '--.*$'
+      scope: comment.line.double-dash.hez
+    - match: '"'
+      scope: punctuation.definition.string.begin.hez
+      push: texto
+    - match: "'(\\\\.|[^'\\\\])'"
+      scope: constant.character.hez
+    - match: '@[A-Za-z_]\w*'
+      scope: storage.modifier.attribute.hez
+    - match: '\b(0[xX][0-9A-Fa-f_]+|0[bB][01_]+|\d[0-9_]*(\.\d[0-9_]*)?([eE][+-]?\d+)?)\b'
+      scope: constant.numeric.hez
+    - match: '\b(siguiente|mientras|devolver|repetir|return|fallar|while|break|según|segun|salir|else|when|each|loop|next|fail|sino|cada|if|in|si|en)\b'
+      scope: keyword.control.hez
+    - match: '\b(inseguro|externo|extern|unsafe|prueba|test|usar|como|use|pub|var|as)\b'
+      scope: keyword.other.hez
+    - match: '\b(verdadero|false|falso|true|none|self|nada|yo)\b'
+      scope: constant.language.hez
+    - match: '\b(Resultado|Carácter|Caracter|Puntero|Option|Result|Entero|Lógico|Logico|Opción|Opcion|Texto|Lista|Bool|Char|Text|List|Real|Int|I16|I32|I64|U16|U32|U64|F32|F64|Ptr|I8|U8)\b'
+      scope: storage.type.hez
+    - match: '\b[A-Z]\w*\b'
+      scope: entity.name.type.hez
+    - match: '\b([a-z_]\w*)(!?)(?=\()'
+      captures:
+        1: entity.name.function.hez
+        2: keyword.operator.hez
+    - match: '->|=>|\.\.<|\.\.|[-+*/%=<>!&|?]=?'
+      scope: keyword.operator.hez
+
+  texto:
+    - meta_scope: string.quoted.double.hez
+    - match: '\\([nrt0\\"{}]|u\{[0-9A-Fa-f]+\})'
+      scope: constant.character.escape.hez
+    - match: '\{'
+      scope: punctuation.section.interpolation.begin.hez
+      push: interpolacion
+    - match: '"'
+      scope: punctuation.definition.string.end.hez
+      pop: true
+
+  interpolacion:
+    - meta_scope: meta.interpolation.hez
+    - match: '\}'
+      scope: punctuation.section.interpolation.end.hez
+      pop: true
+    - include: main

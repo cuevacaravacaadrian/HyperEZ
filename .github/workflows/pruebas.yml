@@ -24,6 +24,8 @@ jobs:
         run: cargo test --workspace --no-fail-fast
       - name: formato hez
         run: cargo run -q -p hez -- fmt --check ejemplos pruebas biblioteca/std
+      - name: editores al día
+        run: python3 herramientas/editores/generar.py --check
 
   windows:
     runs-on: windows-latest
