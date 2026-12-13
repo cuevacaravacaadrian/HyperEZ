@@ -195,7 +195,7 @@ int32_t hez_caracter_caso(int32_t c, int32_t mayusculas) { return (int32_t)hez_c
 
 HezTexto *hez_texto_repetir(HezTexto *t, int64_t n) {
     if (n <= 0 || t->largo == 0) return &hez_texto_vacio_obj;
-    HezTexto *r = hez_texto_nuevo(NULL, t->largo * n);
+    HezTexto *r = hez_texto_nuevo(NULL, hez_bytes_seguros(t->largo, n));
     for (int64_t i = 0; i < n; i++) memcpy(r->datos + i * t->largo, t->datos, (size_t)t->largo);
     return r;
 }

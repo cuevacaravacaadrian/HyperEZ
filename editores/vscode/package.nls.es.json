@@ -17,5 +17,6 @@
   "depurar.programa": "Archivo o carpeta del proyecto que se depura",
   "depurar.args": "Argumentos del programa",
   "depurar.cwd": "Carpeta de trabajo",
-  "depurar.nombre": "Depurar programa HyperEZ"
+  "depurar.nombre": "Depurar programa HyperEZ",
+  "confianza": "Sin confianza, el servidor de lenguaje revisa el código pero no descarga dependencias, y HyperEZ no compila ni ejecuta programas."
 }

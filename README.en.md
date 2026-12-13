@@ -326,19 +326,19 @@ colors = { git = "https://example.com/colors.git", tag = "v1.2" }
 
 ## 📊 Performance
 
-Six programs written the same way in HyperEZ and in C, both compiled with the same clang `-O2`. Median of 5 runs
+Six programs written the same way in HyperEZ and in C, both compiled with the same clang `-O2`. Median of 9 runs
 on Windows 11, with an 11th-gen Intel Core:
 
 | Program | HyperEZ | C | Ratio |
 |---|---:|---:|---:|
-| sort | 0.260 s | 0.277 s | **0.94×** |
-| fibonacci | 0.034 s | 0.030 s | 1.13× |
-| sieve | 0.204 s | 0.163 s | 1.25× |
-| nbody | 0.445 s | 0.255 s | 1.74× |
-| hash map | 0.516 s | 0.257 s | 2.01× |
-| strings | 0.270 s | 0.093 s | 2.92× |
+| sort | 0.269 s | 0.274 s | **0.98×** |
+| fibonacci | 0.036 s | 0.031 s | 1.17× |
+| sieve | 0.217 s | 0.172 s | 1.27× |
+| nbody | 0.532 s | 0.304 s | 1.75× |
+| strings | 0.175 s | 0.092 s | 1.91× |
+| hash map | 0.525 s | 0.248 s | 2.12× |
 
-The ratio is HyperEZ time divided by C time: 1.25× means 25 % slower, and below 1 means faster. Most of the gap
+The ratio is HyperEZ time divided by C time: 1.27× means 27 % slower, and below 1 means faster. Most of the gap
 comes from bounds checks and reference counting, which C does not do. Programs, measuring script and analysis:
 [rendimiento/](rendimiento/README.md).
 

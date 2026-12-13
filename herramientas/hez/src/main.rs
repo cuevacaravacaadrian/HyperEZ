@@ -1,5 +1,17 @@
 //! `hez`: la herramienta de línea de órdenes de HyperEZ.
 
+/// Escribe una línea en la salida estándar sin detenerse si quien la lee ya la ha cerrado.
+macro_rules! salida {
+    () => {{
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stdout());
+    }};
+    ($($argumento:tt)*) => {{
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stdout(), $($argumento)*);
+    }};
+}
+
 mod documentar;
 mod formatear;
 mod nuevo;
@@ -105,20 +117,20 @@ fn main() -> ExitCode {
     let t = textos(a.idioma.as_deref());
     match canonica(&a.orden) {
         "help" => {
-            println!("{}", t.uso);
+            salida!("{}", t.uso);
             ExitCode::SUCCESS
         }
         "version" => {
-            println!("hez {}", env!("CARGO_PKG_VERSION"));
+            salida!("hez {}", env!("CARGO_PKG_VERSION"));
             match controlador::Herramientas::localizar() {
-                Ok(h) => println!("{}: {}", t.backend, h.version().unwrap_or_else(|| h.clang.display().to_string())),
-                Err(e) => println!("{}: {e}", t.backend),
+                Ok(h) => salida!("{}: {}", t.backend, h.version().unwrap_or_else(|| h.clang.display().to_string())),
+                Err(e) => salida!("{}: {e}", t.backend),
             }
             ExitCode::SUCCESS
         }
         "languages" => {
             for i in idiomas::incluidos() {
-                println!("{:<4} {}", i.codigo, i.nombre);
+                salida!("{:<4} {}", i.codigo, i.nombre);
             }
             ExitCode::SUCCESS
         }

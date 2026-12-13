@@ -1,0 +1,4 @@
+main() {
+    xs = repeat_value(0, 4611686018427387904)
+    print(xs.len())
+}

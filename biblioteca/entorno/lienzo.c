@@ -109,10 +109,18 @@ static uint32_t hez_siguiente_utf8(const unsigned char *s, int64_t largo, int64_
     return c;
 }
 
+#define HEZ_LADO_MAXIMO 32768
+#define HEZ_PIXELES_MAXIMOS (1LL << 28)
+
+static int hez_dimensiones_validas(int64_t ancho, int64_t alto) {
+    return ancho > 0 && alto > 0 && ancho <= HEZ_LADO_MAXIMO && alto <= HEZ_LADO_MAXIMO &&
+           ancho * alto <= HEZ_PIXELES_MAXIMOS;
+}
+
 static uint32_t *hez_pixeles(HezLista **lugar, int64_t ancho, int64_t alto) {
     hez_lista_unica(lugar);
     HezLista *l = *lugar;
-    if (!l || l->largo < ancho * alto) return NULL;
+    if (!l || !hez_dimensiones_validas(ancho, alto) || l->largo < ancho * alto) return NULL;
     return (uint32_t *)l->datos;
 }
 
@@ -261,7 +269,7 @@ int64_t hez_lienzo_medir(HezTexto *t, int64_t escala) {
 void hez_lienzo_copiar(HezLista **destino, int64_t ancho, int64_t alto, HezLista *origen, int64_t ancho_o,
                        int64_t alto_o, int64_t x, int64_t y) {
     uint32_t *p = hez_pixeles(destino, ancho, alto);
-    if (!p || !origen || origen->largo < ancho_o * alto_o) return;
+    if (!p || !origen || !hez_dimensiones_validas(ancho_o, alto_o) || origen->largo < ancho_o * alto_o) return;
     const uint32_t *o = (const uint32_t *)origen->datos;
     for (int64_t f = 0; f < alto_o; f++)
         for (int64_t c = 0; c < ancho_o; c++) hez_punto(p, ancho, alto, x + c, y + f, o[f * ancho_o + c]);
@@ -272,10 +280,15 @@ static void hez_escribir_le(unsigned char *b, uint32_t v, int n) {
 }
 
 int32_t hez_lienzo_guardar_bmp(HezTexto *ruta, HezLista *pixeles, int64_t ancho, int64_t alto) {
-    if (!pixeles || pixeles->largo < ancho * alto || ancho <= 0 || alto <= 0) return 0;
-    FILE *f = hez_abrir_archivo(ruta, 1);
-    if (!f) return 0;
+    if (!pixeles || !hez_dimensiones_validas(ancho, alto) || pixeles->largo < ancho * alto) return 0;
     int64_t fila = (ancho * 3 + 3) & ~3;
+    unsigned char *linea = (unsigned char *)calloc((size_t)fila, 1);
+    if (!linea) return 0;
+    FILE *f = hez_abrir_archivo(ruta, 1);
+    if (!f) {
+        free(linea);
+        return 0;
+    }
     unsigned char cabecera[54] = {'B', 'M'};
     hez_escribir_le(cabecera + 2, (uint32_t)(54 + fila * alto), 4);
     hez_escribir_le(cabecera + 10, 54, 4);
@@ -285,8 +298,7 @@ int32_t hez_lienzo_guardar_bmp(HezTexto *ruta, HezLista *pixeles, int64_t ancho,
     hez_escribir_le(cabecera + 26, 1, 2);
     hez_escribir_le(cabecera + 28, 24, 2);
     hez_escribir_le(cabecera + 34, (uint32_t)(fila * alto), 4);
-    fwrite(cabecera, 1, 54, f);
-    unsigned char *linea = (unsigned char *)calloc((size_t)fila, 1);
+    int bien = fwrite(cabecera, 1, 54, f) == 54;
     const uint32_t *p = (const uint32_t *)pixeles->datos;
     for (int64_t y = alto - 1; y >= 0; y--) {
         for (int64_t x = 0; x < ancho; x++) {
@@ -295,10 +307,10 @@ int32_t hez_lienzo_guardar_bmp(HezTexto *ruta, HezLista *pixeles, int64_t ancho,
             linea[x * 3 + 1] = (unsigned char)(c >> 8);
             linea[x * 3 + 2] = (unsigned char)(c >> 16);
         }
-        fwrite(linea, 1, (size_t)fila, f);
+        bien = bien && fwrite(linea, 1, (size_t)fila, f) == (size_t)fila;
     }
     free(linea);
-    return fclose(f) == 0;
+    return (fclose(f) == 0) && bien;
 }
 
 static uint32_t hez_leer_le(const unsigned char *b, int n) {
@@ -314,31 +326,33 @@ int32_t hez_lienzo_leer_bmp(HezTexto *ruta, HezLista **destino, int64_t *ancho, 
     int32_t bien = 0;
     if (fread(cabecera, 1, 54, f) == 54 && cabecera[0] == 'B' && cabecera[1] == 'M') {
         uint32_t datos = hez_leer_le(cabecera + 10, 4);
-        int32_t w = (int32_t)hez_leer_le(cabecera + 18, 4);
-        int32_t h = (int32_t)hez_leer_le(cabecera + 22, 4);
+        int64_t w = (int32_t)hez_leer_le(cabecera + 18, 4);
+        int64_t h = (int32_t)hez_leer_le(cabecera + 22, 4);
         uint32_t bits = hez_leer_le(cabecera + 28, 2);
         uint32_t compresion = hez_leer_le(cabecera + 30, 4);
         int abajo_arriba = h > 0;
         if (h < 0) h = -h;
-        if (w > 0 && h > 0 && (bits == 24 || bits == 32) && (compresion == 0 || compresion == 3) &&
-            fseek(f, (long)datos, SEEK_SET) == 0) {
+        if (hez_dimensiones_validas(w, h) && datos >= 54 && (bits == 24 || bits == 32) &&
+            (compresion == 0 || compresion == 3) && fseek(f, (long)datos, SEEK_SET) == 0) {
             int64_t bpp = bits / 8;
             int64_t fila = (w * bpp + 3) & ~3;
             unsigned char *linea = (unsigned char *)malloc((size_t)fila);
             hez_lista_unica(destino);
             HezLista *l = *destino;
-            if (l && l->largo >= (int64_t)w * h) {
+            if (!linea) {
+                bien = 0;
+            } else if (l && l->largo >= w * h) {
                 uint32_t *p = (uint32_t *)l->datos;
                 bien = 1;
-                for (int32_t y = 0; y < h && bien; y++) {
+                for (int64_t y = 0; y < h && bien; y++) {
                     if (fread(linea, 1, (size_t)fila, f) != (size_t)fila) {
                         bien = 0;
                         break;
                     }
-                    int32_t destino_y = abajo_arriba ? h - 1 - y : y;
-                    for (int32_t x = 0; x < w; x++) {
+                    int64_t destino_y = abajo_arriba ? h - 1 - y : y;
+                    for (int64_t x = 0; x < w; x++) {
                         unsigned char *q = linea + x * bpp;
-                        p[(int64_t)destino_y * w + x] = ((uint32_t)q[2] << 16) | ((uint32_t)q[1] << 8) | q[0];
+                        p[destino_y * w + x] = ((uint32_t)q[2] << 16) | ((uint32_t)q[1] << 8) | q[0];
                     }
                 }
             } else {

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   hez:
@@ -33,12 +33,14 @@ jobs:
           New-Item -ItemType Directory paquete | Out-Null
           Copy-Item target/release/hez.exe, README.md, LICENSE-MIT, LICENSE-APACHE paquete/
           Compress-Archive -Path paquete/* -DestinationPath "${{ matrix.paquete }}.zip"
+          (Get-FileHash "${{ matrix.paquete }}.zip" -Algorithm SHA256).Hash.ToLower() + "  ${{ matrix.paquete }}.zip" | Out-File -Encoding ascii -NoNewline "${{ matrix.paquete }}.zip.sha256"
       - name: empaquetar (Linux y macOS)
         if: runner.os != 'Windows'
         run: |
           mkdir paquete
           cp target/release/hez README.md LICENSE-MIT LICENSE-APACHE paquete/
           tar -czf "${{ matrix.paquete }}.tar.gz" -C paquete .
+          shasum -a 256 "${{ matrix.paquete }}.tar.gz" > "${{ matrix.paquete }}.tar.gz.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.paquete }}
@@ -65,10 +67,16 @@ jobs:
     needs: [hez, extension]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
+      - name: sumas de comprobación
+        run: |
+          sha256sum hyperez.vsix > hyperez.vsix.sha256
+          for f in *.sha256; do cat "$f"; echo; done | sed '/^$/d' > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           name: HyperEZ ${{ github.ref_name }}
@@ -78,3 +86,5 @@ jobs:
             hez-linux-x86_64.tar.gz
             hez-macos-arm64.tar.gz
             hyperez.vsix
+            *.sha256
+            SHA256SUMS.txt

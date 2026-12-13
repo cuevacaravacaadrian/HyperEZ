@@ -30,6 +30,7 @@ pub Window { handle: Ptr[U8], pub canvas: Canvas }
 
 --- Abre una ventana de `width` × `height` píxeles.
 pub open(title: Text, width: Int, height: Int) -> Window ! Text {
+    if width < 1 || height < 1 || width > 16384 || height > 16384 { fail "invalid window size" }
     handle = c_open(title, width, height)
     if handle.is_null() { fail "cannot open a window (is there a graphical display?)" }
     Window(handle: handle, canvas: canvas(width, height))

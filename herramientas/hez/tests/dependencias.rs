@@ -28,10 +28,15 @@ fn version_en(repo: &Path, n: u32) -> String {
 }
 
 fn hez(cache: &Path, argumentos: &[&str]) -> (bool, String) {
+    hez_con(cache, argumentos, &[])
+}
+
+fn hez_con(cache: &Path, argumentos: &[&str], entorno: &[(&str, &str)]) -> (bool, String) {
     let salida = Command::new(env!("CARGO_BIN_EXE_hez"))
         .args(argumentos)
         .env("HEZ_CACHE", cache)
         .env("HEZ_IDIOMA", "en")
+        .envs(entorno.iter().copied())
         .output()
         .unwrap();
     let mut texto = String::from_utf8_lossy(&salida.stdout).replace("\r\n", "\n");
@@ -94,12 +99,32 @@ fn rutas_git_bloqueo_y_actualizacion() {
     assert!(hez(&cache, &["update", &app_txt]).0);
     assert_eq!(hez(&cache, &["run", &app_txt]), (true, "3 hello\n".into()));
 
+    let sin_red = Command::new(env!("CARGO_BIN_EXE_hez"))
+        .args(["run", &app_txt])
+        .env("HEZ_CACHE", &cache)
+        .env("HEZ_SIN_DESCARGAS", "1")
+        .output()
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&sin_red.stdout).replace("\r\n", "\n"), "3 hello\n");
+    manifiesto_app(&app, &repo, ", branch = \"otra\"");
+    let (bien, texto) = hez_con(&cache, &["check", &app_txt], &[("HEZ_SIN_DESCARGAS", "1")]);
+    assert!(!bien && texto.contains("HEZ_SIN_DESCARGAS"), "{texto}");
+
     manifiesto_app(&app, &repo, ", tag = \"v1\"");
     assert_eq!(hez(&cache, &["run", &app_txt]), (true, "1 hello\n".into()));
 
     manifiesto_app(&app, &repo, ", branch = \"no-existe\"");
     let (bien, texto) = hez(&cache, &["run", &app_txt]);
     assert!(!bien && texto.contains("no-existe"), "{texto}");
+
+    for peligrosa in ["colores = { git = \"--upload-pack=touch x\" }", "colores = { git = \"ext::sh -c x\" }"] {
+        escribir(&app.join("hez.toml"), &format!("[package]\nname = \"app\"\n\n[dependencies]\n{peligrosa}\n"));
+        let (bien, texto) = hez(&cache, &["check", &app_txt]);
+        assert!(!bien && texto.contains("not a valid git URL"), "{texto}");
+    }
+    manifiesto_app(&app, &repo, ", rev = \"--output=x\"");
+    let (bien, texto) = hez(&cache, &["check", &app_txt]);
+    assert!(!bien && texto.contains("not a valid git reference"), "{texto}");
 
     escribir(&app.join("hez.toml"), "[package]\nname = \"app\"\n\n[dependencies]\ncolores = { version = \"1.0\" }\n");
     let (bien, texto) = hez(&cache, &["check", &app_txt]);

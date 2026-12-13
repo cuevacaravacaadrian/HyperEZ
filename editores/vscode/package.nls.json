@@ -17,5 +17,6 @@
   "depurar.programa": "File or project folder to debug",
   "depurar.args": "Program arguments",
   "depurar.cwd": "Working directory",
-  "depurar.nombre": "Debug HyperEZ program"
+  "depurar.nombre": "Debug HyperEZ program",
+  "confianza": "Without trust, the language server checks the code but does not download dependencies, and HyperEZ does not build or run programs."
 }

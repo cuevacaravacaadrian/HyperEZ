@@ -20,6 +20,24 @@ trap 'rm -rf "$temporal"' EXIT
 
 echo "Descargando $url"
 curl -fsSL "$url" -o "$temporal/hez.tar.gz"
+
+if curl -fsSL "$url.sha256" -o "$temporal/hez.sha256" 2>/dev/null; then
+    esperada="$(cut -d' ' -f1 < "$temporal/hez.sha256" | tr 'A-F' 'a-f')"
+    if command -v sha256sum >/dev/null 2>&1; then
+        obtenida="$(sha256sum "$temporal/hez.tar.gz" | cut -d' ' -f1)"
+    else
+        obtenida="$(shasum -a 256 "$temporal/hez.tar.gz" | cut -d' ' -f1)"
+    fi
+    if [ "$esperada" != "$obtenida" ]; then
+        echo "La suma SHA-256 no coincide: el archivo descargado está dañado o ha sido modificado."
+        exit 1
+    fi
+    echo "Suma SHA-256 comprobada."
+elif [ -z "${HEZ_SIN_VERIFICAR:-}" ]; then
+    echo "No se encontró $url.sha256, así que no se puede comprobar el archivo."
+    echo "Define HEZ_SIN_VERIFICAR=1 para instalar sin comprobarlo."
+    exit 1
+fi
 tar -xzf "$temporal/hez.tar.gz" -C "$temporal"
 
 mkdir -p "$destino"

@@ -1,0 +1,37 @@
+use std.canvas
+use std.fs
+
+bmp(width: Text, height: Text) -> Text {
+    z = "\u{0}"
+    "BM" + z.repeat(8) + "6" + z.repeat(3) + "(" + z.repeat(3) + width + height + "\u{1}" + z + "\u{18}" + z + z.repeat(24)
+}
+
+probar(nombre: Text, contenido: Text) {
+    ruta = "lienzo_robusto_{nombre}.bmp"
+    if !(fs.write_text(ruta, contenido) else false) { print("no se pudo escribir") }
+    when canvas.load_bmp(ruta) {
+        ok(c) => print(nombre, "cargado", c.width, c.height),
+        err(_) => print(nombre, "rechazado"),
+    }
+    fs.remove(ruta) else { false }
+}
+
+main() {
+    var c = canvas.canvas(4, 4)
+    c.width = 4294967296
+    c.height = 4294967296
+    c.pixel!(4000000000, 4000000000, canvas.RED)
+    c.rect!(0, 0, 10, 10, canvas.RED)
+    c.width = -3
+    c.height = -3
+    c.clear!(canvas.BLUE)
+    c.width = 4
+    c.height = 4
+    print(c.get(0, 0), c.pixels.len())
+
+    probar("enorme", bmp("\u{7F}\u{7F}\u{7F}\u{7F}", "\u{1}\u{0}\u{0}\u{0}"))
+    probar("truncado", bmp("\u{64}\u{0}\u{0}\u{0}", "\u{64}\u{0}\u{0}\u{0}"))
+    probar("vacio", "")
+    probar("bueno", bmp("\u{1}\u{0}\u{0}\u{0}", "\u{1}\u{0}\u{0}\u{0}") + "\u{1}\u{2}\u{3}\u{0}")
+    print(canvas.canvas(2, 2).save_bmp("") else false)
+}

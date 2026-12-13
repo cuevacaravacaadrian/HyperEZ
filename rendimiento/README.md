@@ -21,22 +21,22 @@ El resultado se guarda en `rendimiento/objetivo/resultados.md`.
 
 ## Resultados
 
-Medido el 12 de diciembre de 2026:
+Medido el 13 de diciembre de 2026:
 
 - Procesador Intel Core de 11.ª generación (Intel64 familia 6, modelo 140), Windows 11.
 - C: clang 23.1.5 con `-O2`. HyperEZ: `hez build --release`, que usa el mismo clang.
-- Mediana de 5 ejecuciones, en tiempo real, incluido el arranque del proceso.
+- Mediana de 9 ejecuciones (`HEZ_REPETICIONES=9`), en tiempo real, incluido el arranque del proceso.
 
 | Programa | HyperEZ (s) | C (s) | Relación |
 |---|---:|---:|---:|
-| criba | 0.204 | 0.163 | 1.25× |
-| diccionario | 0.516 | 0.257 | 2.01× |
-| fibonacci | 0.034 | 0.030 | 1.13× |
-| nbody | 0.445 | 0.255 | 1.74× |
-| ordenar | 0.260 | 0.277 | 0.94× |
-| textos | 0.270 | 0.093 | 2.92× |
+| criba | 0.217 | 0.172 | 1.27× |
+| diccionario | 0.525 | 0.248 | 2.12× |
+| fibonacci | 0.036 | 0.031 | 1.17× |
+| nbody | 0.532 | 0.304 | 1.75× |
+| ordenar | 0.269 | 0.274 | 0.98× |
+| textos | 0.175 | 0.092 | 1.91× |
 
-Una relación de 1,25× significa que HyperEZ tarda un 25 % más que C. Por debajo de 1, HyperEZ es más rápido.
+Una relación de 1,27× significa que HyperEZ tarda un 27 % más que C. Por debajo de 1, HyperEZ es más rápido.
 
 ## Cómo leerlos
 
@@ -44,8 +44,9 @@ Una relación de 1,25× significa que HyperEZ tarda un 25 % más que C. Por deba
   de las dos cosas. Esa es la mayor parte de la diferencia en `criba` y `nbody`.
 - `diccionario` compara la tabla hash de la biblioteca estándar, escrita en HyperEZ y genérica, con una tabla
   hecha a medida en C para enteros.
-- `textos` reserva memoria para cada texto y cada trozo, igual que la versión en C. La diferencia viene del
-  recuento de referencias y de la construcción de textos interpolados.
+- `textos` reserva memoria para cada texto y cada trozo, igual que la versión en C. Desde que la interpolación
+  escribe los enteros directamente en el texto final, con una sola reserva, bajó de 2,92× a 1,91×. El resto de la
+  diferencia viene del recuento de referencias.
 - `ordenar` usa el ordenamiento por mezcla de `std.list`; la versión en C usa `qsort`.
 - En `fibonacci`, clang optimiza la recursión de forma parecida en los dos lados. Ambos tardan unos 30 ms, y una
   parte de ese tiempo es el arranque del proceso.

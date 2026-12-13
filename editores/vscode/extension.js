@@ -31,9 +31,11 @@ function rutaHez() {
     path.join(casa, '.hyperez', 'bin'),
     process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'HyperEZ', 'bin') : '',
   ];
-  for (const ws of vscode.workspace.workspaceFolders || []) {
-    candidatas.push(path.join(ws.uri.fsPath, 'target', 'release'));
-    candidatas.push(path.join(ws.uri.fsPath, 'target', 'debug'));
+  if (vscode.workspace.isTrusted) {
+    for (const ws of vscode.workspace.workspaceFolders || []) {
+      candidatas.push(path.join(ws.uri.fsPath, 'target', 'release'));
+      candidatas.push(path.join(ws.uri.fsPath, 'target', 'debug'));
+    }
   }
   for (const carpeta of candidatas) {
     const encontrada = carpeta && ejecutableEnCarpeta(carpeta);
@@ -49,6 +51,9 @@ function entornoServidor() {
   const env = Object.assign({}, process.env);
   if (idioma) {
     env.HEZ_IDIOMA = idioma;
+  }
+  if (!vscode.workspace.isTrusted) {
+    env.HEZ_SIN_DESCARGAS = '1';
   }
   return env;
 }
@@ -95,14 +100,28 @@ function objetivoDe(documento) {
   }
 }
 
-function citar(ruta) {
-  return process.platform === 'win32' ? `"${ruta}"` : `'${ruta.replace(/'/g, "'\\''")}'`;
+function confiable() {
+  if (vscode.workspace.isTrusted) {
+    return true;
+  }
+  vscode.window.showWarningMessage(
+    t(
+      'Esta carpeta no es de confianza. Marca la carpeta como de confianza para compilar y ejecutar su código.',
+      'This folder is not trusted. Trust the folder to build and run its code.'
+    )
+  );
+  return false;
 }
+
+let terminal;
 
 async function enTerminal(orden, extra) {
   const editor = vscode.window.activeTextEditor;
   if (!editor || editor.document.languageId !== 'hez') {
     vscode.window.showInformationMessage(t('Abre un archivo .hez.', 'Open a .hez file.'));
+    return;
+  }
+  if (!confiable()) {
     return;
   }
   const hez = rutaHez();
@@ -115,13 +134,19 @@ async function enTerminal(orden, extra) {
   }
   await editor.document.save();
   const objetivo = objetivoDe(editor.document);
-  let terminal = vscode.window.terminals.find((x) => x.name === 'HyperEZ');
-  if (!terminal) {
-    terminal = vscode.window.createTerminal({ name: 'HyperEZ', env: entornoServidor() });
+  const argumentos = extra ? [orden, objetivo, extra] : [orden, objetivo];
+  if (terminal) {
+    terminal.dispose();
   }
+  const directorio = fs.statSync(objetivo).isDirectory() ? objetivo : path.dirname(objetivo);
+  terminal = vscode.window.createTerminal({
+    name: `HyperEZ: ${orden}`,
+    shellPath: hez,
+    shellArgs: argumentos,
+    cwd: directorio,
+    env: entornoServidor(),
+  });
   terminal.show(true);
-  const prefijo = process.platform === 'win32' ? '& ' : '';
-  terminal.sendText(`${prefijo}${citar(hez)} ${orden} ${citar(objetivo)}${extra ? ' ' + extra : ''}`);
 }
 
 async function nuevoProyecto() {
@@ -242,6 +267,9 @@ class ProveedorDepuracion {
   }
 
   async resolveDebugConfiguration(carpeta, config) {
+    if (!confiable()) {
+      return undefined;
+    }
     if (!vscode.extensions.getExtension('ms-vscode.cpptools')) {
       vscode.window.showErrorMessage(
         t(
@@ -342,6 +370,11 @@ function activate(contexto) {
     vscode.commands.registerCommand('hyperez.probar', () => enTerminal('test')),
     vscode.commands.registerCommand('hyperez.comprobar', () => enTerminal('check')),
     vscode.commands.registerCommand('hyperez.nuevoProyecto', nuevoProyecto),
+    vscode.window.onDidCloseTerminal((cerrada) => {
+      if (cerrada === terminal) {
+        terminal = undefined;
+      }
+    }),
     vscode.commands.registerCommand('hyperez.reiniciarServidor', async () => {
       if (cliente) {
         await cliente.stop();

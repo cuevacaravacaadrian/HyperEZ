@@ -332,19 +332,19 @@ Las herramientas, el depurador y el perfilador se explican en [docs/herramientas
 
 ## 📊 Rendimiento
 
-Seis programas escritos igual en HyperEZ y en C, compilados con el mismo clang `-O2`. Mediana de 5 ejecuciones en
+Seis programas escritos igual en HyperEZ y en C, compilados con el mismo clang `-O2`. Mediana de 9 ejecuciones en
 Windows 11, con un Intel Core de 11.ª generación:
 
 | Programa | HyperEZ | C | Relación |
 |---|---:|---:|---:|
-| ordenar | 0.260 s | 0.277 s | **0.94×** |
-| fibonacci | 0.034 s | 0.030 s | 1.13× |
-| criba | 0.204 s | 0.163 s | 1.25× |
-| nbody | 0.445 s | 0.255 s | 1.74× |
-| diccionario | 0.516 s | 0.257 s | 2.01× |
-| textos | 0.270 s | 0.093 s | 2.92× |
+| ordenar | 0.269 s | 0.274 s | **0.98×** |
+| fibonacci | 0.036 s | 0.031 s | 1.17× |
+| criba | 0.217 s | 0.172 s | 1.27× |
+| nbody | 0.532 s | 0.304 s | 1.75× |
+| textos | 0.175 s | 0.092 s | 1.91× |
+| diccionario | 0.525 s | 0.248 s | 2.12× |
 
-La relación es el tiempo de HyperEZ dividido entre el de C: 1.25× significa un 25 % más lento, y por debajo de 1,
+La relación es el tiempo de HyperEZ dividido entre el de C: 1.27× significa un 27 % más lento, y por debajo de 1,
 más rápido. La diferencia viene sobre todo de la comprobación de límites y del recuento de referencias, que C no
 hace. Los programas, el script de medida y el análisis están en [rendimiento/](rendimiento/README.md).
 

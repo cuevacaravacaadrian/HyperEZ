@@ -172,6 +172,7 @@ static LRESULT CALLBACK hez_procedimiento(HWND hwnd, UINT m, WPARAM w, LPARAM l)
 }
 
 void *hez_ventana_abrir(HezTexto *titulo, int64_t ancho, int64_t alto) {
+    if (ancho < 1 || alto < 1 || ancho > 16384 || alto > 16384) return NULL;
     static int registrada = 0;
     HINSTANCE instancia = GetModuleHandleW(NULL);
     if (!registrada) {
@@ -289,6 +290,7 @@ static int64_t hez_tecla_x11(KeySym k) {
 }
 
 void *hez_ventana_abrir(HezTexto *titulo, int64_t ancho, int64_t alto) {
+    if (ancho < 1 || alto < 1 || ancho > 16384 || alto > 16384) return NULL;
     Display *d = XOpenDisplay(NULL);
     if (!d) return NULL;
     HezVentana *v = (HezVentana *)calloc(1, sizeof(HezVentana));

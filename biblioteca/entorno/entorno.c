@@ -43,6 +43,11 @@ void *hez_reservar(int64_t tam) {
     return p;
 }
 
+int64_t hez_bytes_seguros(int64_t n, int64_t tam) {
+    if (n < 0 || tam < 0 || (tam > 0 && n > INT64_MAX / tam)) hez_detener_c(hez_m(HEZ_M_MEMORIA), "");
+    return n * tam;
+}
+
 void *hez_reservar_cero(int64_t tam) {
     if (tam <= 0) tam = 1;
     void *p = calloc(1, (size_t)tam);
@@ -78,6 +83,7 @@ int32_t hez_es_unico(void *objeto) {
 
 HezTexto *hez_texto_nuevo(const char *datos, int64_t largo) {
     if (largo == 0) return &hez_texto_vacio_obj;
+    if (largo < 0 || largo > INT64_MAX - (int64_t)sizeof(HezTexto) - 1) hez_detener_c(hez_m(HEZ_M_MEMORIA), "");
     HezTexto *t = (HezTexto *)hez_reservar((int64_t)sizeof(HezTexto) + largo + 1);
     t->rc = 1;
     t->largo = largo;
@@ -194,10 +200,39 @@ HezTexto *hez_caracter_a_texto(int32_t c) {
     return hez_texto_nuevo(b, n);
 }
 
+static int hez_cifras(char *destino, int64_t v, int32_t con_signo) {
+    char inverso[24];
+    int k = 0, n = 0;
+    uint64_t u = (con_signo && v < 0) ? (uint64_t)0 - (uint64_t)v : (uint64_t)v;
+    do {
+        inverso[k++] = (char)('0' + u % 10);
+        u /= 10;
+    } while (u);
+    if (con_signo && v < 0) destino[n++] = '-';
+    while (k) destino[n++] = inverso[--k];
+    return n;
+}
+
 HezTexto *hez_entero_a_texto(int64_t v, int32_t con_signo) {
-    char b[32];
-    int n = con_signo ? snprintf(b, sizeof b, "%lld", (long long)v) : snprintf(b, sizeof b, "%llu", (unsigned long long)v);
-    return hez_texto_nuevo(b, n);
+    char b[24];
+    return hez_texto_nuevo(b, hez_cifras(b, v, con_signo));
+}
+
+HezTexto *hez_texto_interpolar(int32_t n, HezTexto **textos, const int64_t *enteros, const uint8_t *clases) {
+    char b[24];
+    int64_t total = 0;
+    for (int32_t i = 0; i < n; i++) total += clases[i] == 0 ? textos[i]->largo : hez_cifras(b, enteros[i], clases[i] == 1);
+    HezTexto *t = hez_texto_nuevo(NULL, total);
+    char *d = t->datos;
+    for (int32_t i = 0; i < n && total > 0; i++) {
+        if (clases[i] == 0) {
+            memcpy(d, textos[i]->datos, (size_t)textos[i]->largo);
+            d += textos[i]->largo;
+        } else {
+            d += hez_cifras(d, enteros[i], clases[i] == 1);
+        }
+    }
+    return t;
 }
 
 HezTexto *hez_decimal_a_texto(double v) {
@@ -274,7 +309,7 @@ HezLista *hez_lista_crear(int64_t capacidad, int64_t tam, HezGlue retener, HezGl
     l->tam = tam;
     l->retener = retener;
     l->liberar = liberar;
-    l->datos = (char *)hez_reservar(capacidad * tam);
+    l->datos = (char *)hez_reservar(hez_bytes_seguros(capacidad, tam));
     return l;
 }
 
@@ -334,9 +369,9 @@ static void hez_lista_reservar_espacio(HezLista **lugar, int64_t extra, int64_t 
     hez_lista_unica(lugar);
     HezLista *l = *lugar;
     if (l->largo + extra > l->capacidad) {
-        int64_t c = l->capacidad * 2;
+        int64_t c = l->capacidad > INT64_MAX / 2 ? INT64_MAX : l->capacidad * 2;
         if (c < l->largo + extra) c = l->largo + extra;
-        l->datos = (char *)hez_redimensionar(l->datos, c * l->tam);
+        l->datos = (char *)hez_redimensionar(l->datos, hez_bytes_seguros(c, l->tam));
         l->capacidad = c;
     }
 }

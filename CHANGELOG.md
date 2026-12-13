@@ -1,6 +1,6 @@
 # Cambios
 
-## 2.0.0 (sin publicar)
+## 2.0.0 (2026-12-13)
 
 HyperEZ 2.0 está escrito desde cero, con sintaxis, compilador y herramientas nuevos.
 
@@ -30,3 +30,16 @@ HyperEZ 2.0 está escrito desde cero, con sintaxis, compilador y herramientas nu
 - Servidor de lenguaje y extensión de VS Code con depuración mediante gdb.
 - Perfilador instrumentado: `hez run --profile`.
 - Instaladores para Windows, Linux y macOS, y binarios precompilados al publicar una versión.
+
+### Seguridad y robustez
+- El entorno de ejecución comprueba los productos de tamaños antes de reservar memoria, valida las dimensiones de
+  los lienzos y rechaza BMP mal formados.
+- Las dependencias git validan URL, referencias y commits antes de llamar a git. `HEZ_SIN_DESCARGAS=1` impide
+  descargas.
+- La extensión de VS Code respeta la confianza de la carpeta y ejecuta `hez` sin intérprete de órdenes.
+- Los instaladores comprueban sumas SHA-256.
+- 1900 programas mutados al azar no hacen fallar al compilador.
+
+### Rendimiento
+- La interpolación de textos reserva memoria una sola vez y escribe los enteros directamente: `textos` pasa de
+  2,92× a 1,91× el tiempo de C.

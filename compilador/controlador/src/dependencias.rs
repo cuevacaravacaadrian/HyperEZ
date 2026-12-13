@@ -149,7 +149,31 @@ fn git(argumentos: &[&str], carpeta: Option<&Path>) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&salida.stdout).trim().to_string())
 }
 
+fn es_commit(texto: &str) -> bool {
+    matches!(texto.len(), 40 | 64) && texto.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn validar(url: &str, dep: &Dependencia, fijado: Option<&str>) -> Result<(), String> {
+    if url.starts_with('-') || url.contains("::") || url.chars().any(char::is_control) {
+        return Err(format!("`{url}` is not a valid git URL"));
+    }
+    for (clave, valor) in [("rev", &dep.rev), ("tag", &dep.tag), ("branch", &dep.branch)] {
+        if let Some(v) = valor
+            && (v.is_empty() || v.starts_with('-') || v.contains("..") || v.chars().any(|c| c.is_control() || c == ' '))
+        {
+            return Err(format!("`{clave} = \"{v}\"` is not a valid git reference"));
+        }
+    }
+    if let Some(c) = fijado
+        && !es_commit(c)
+    {
+        return Err(format!("{ARCHIVO_BLOQUEO}: `{c}` is not a commit id"));
+    }
+    Ok(())
+}
+
 fn descargar(url: &str, dep: &Dependencia, fijado: Option<&str>) -> Result<(PathBuf, String), String> {
+    validar(url, dep, fijado)?;
     let base = carpeta_cache().join("git").join(&huella(&[url])[..16]);
     if let Some(commit) = fijado {
         let carpeta = base.join(commit);
@@ -158,6 +182,19 @@ fn descargar(url: &str, dep: &Dependencia, fijado: Option<&str>) -> Result<(Path
         }
     }
     let espejo = base.join("espejo");
+    if std::env::var_os("HEZ_SIN_DESCARGAS").is_some() {
+        let commit = fijado.ok_or_else(|| format!("{url}: downloads are disabled (HEZ_SIN_DESCARGAS)"))?;
+        if !espejo.join(".git").exists()
+            || git(&["cat-file", "-e", &format!("{commit}^{{commit}}")], Some(&espejo)).is_err()
+        {
+            return Err(format!("{url}: downloads are disabled (HEZ_SIN_DESCARGAS)"));
+        }
+        let carpeta = base.join(commit);
+        let _ = git(&["worktree", "prune"], Some(&espejo));
+        let destino = carpeta.to_string_lossy().to_string();
+        git(&["worktree", "add", "--quiet", "--force", "--detach", &destino, commit], Some(&espejo))?;
+        return Ok((carpeta, commit.to_string()));
+    }
     if espejo.join(".git").exists() {
         let necesita =
             fijado.is_none_or(|c| git(&["cat-file", "-e", &format!("{c}^{{commit}}")], Some(&espejo)).is_err());
@@ -171,7 +208,7 @@ fn descargar(url: &str, dep: &Dependencia, fijado: Option<&str>) -> Result<(Path
     } else {
         std::fs::create_dir_all(&base).map_err(|e| format!("{}: {e}", base.display()))?;
         let destino = espejo.to_string_lossy().to_string();
-        git(&["clone", "--quiet", "--no-checkout", url, &destino], None)?;
+        git(&["clone", "--quiet", "--no-checkout", "--", url, &destino], None)?;
     }
     let commit = match fijado {
         Some(c) => c.to_string(),

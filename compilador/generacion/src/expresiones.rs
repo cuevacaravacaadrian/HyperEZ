@@ -279,6 +279,12 @@ impl GenFuncion<'_, '_> {
                     let x = self.expr(&partes[0]);
                     return self.propio(x);
                 }
+                let hay_enteros = partes
+                    .iter()
+                    .any(|p| matches!(&p.clase, ClaseExpr::ATexto(x) if matches!(x.tipo, Tipo::Entero(_))));
+                if hay_enteros || partes.len() > 2 {
+                    return self.interpolar(partes);
+                }
                 if partes.len() == 2 {
                     let a = self.expr(&partes[0]);
                     let b = self.expr(&partes[1]);
@@ -348,6 +354,47 @@ impl GenFuncion<'_, '_> {
                 v("undef".into(), false)
             }
         }
+    }
+
+    fn interpolar(&mut self, partes: &[Expr]) -> Valor {
+        let n = partes.len();
+        let textos = self.e.reservar(&format!("[{n} x ptr]"));
+        let enteros = self.e.reservar(&format!("[{n} x i64]"));
+        let clases = self.e.reservar(&format!("[{n} x i8]"));
+        let mut propios = Vec::new();
+        for (i, p) in partes.iter().enumerate() {
+            let clase = match &p.clase {
+                ClaseExpr::ATexto(x) if matches!(x.tipo, Tipo::Entero(_)) => {
+                    let Tipo::Entero(ent) = x.tipo else { unreachable!() };
+                    let valor = self.expr(x);
+                    let bits = ent.bits();
+                    let ancho = if bits < 64 {
+                        let extension = if ent.con_signo() { "sext" } else { "zext" };
+                        self.e.valor(format!("{extension} i{bits} {} to i64", valor.op))
+                    } else {
+                        valor.op
+                    };
+                    let ranura = self.e.valor(format!("getelementptr [{n} x i64], ptr {enteros}, i64 0, i64 {i}"));
+                    self.e.linea(format!("store i64 {ancho}, ptr {ranura}"));
+                    if ent.con_signo() { 1 } else { 2 }
+                }
+                _ => {
+                    let x = self.expr(p);
+                    let ranura = self.e.valor(format!("getelementptr [{n} x ptr], ptr {textos}, i64 0, i64 {i}"));
+                    self.e.linea(format!("store ptr {}, ptr {ranura}", x.op));
+                    propios.push(x);
+                    0
+                }
+            };
+            let ranura = self.e.valor(format!("getelementptr [{n} x i8], ptr {clases}, i64 0, i64 {i}"));
+            self.e.linea(format!("store i8 {clase}, ptr {ranura}"));
+        }
+        let r =
+            self.e.valor(format!("call ptr @hez_texto_interpolar(i32 {n}, ptr {textos}, ptr {enteros}, ptr {clases})"));
+        for x in &propios {
+            self.soltar(x);
+        }
+        Valor { op: r, tipo: Tipo::Texto, propio: true }
     }
 
     fn guardar_rama(&mut self, x: Valor, slot: Option<&str>, ty: &str) {

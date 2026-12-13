@@ -72,6 +72,8 @@ void hez_soltar_texto_ptr(void *p);
 void hez_lista_agregar_texto(HezLista *l, HezTexto *t);
 void hez_detener_c(const char *mensaje, const char *ubicacion);
 FILE *hez_abrir_archivo(HezTexto *ruta, int32_t escribir);
+int64_t hez_bytes_seguros(int64_t n, int64_t tam);
+HezTexto *hez_texto_interpolar(int32_t n, HezTexto **textos, const int64_t *enteros, const uint8_t *clases);
 
 void hez_perfil_iniciar(const char **nombres, int32_t cantidad, int32_t idioma);
 void hez_perfil_entrar(int32_t id);

@@ -1,61 +1,168 @@
 {
-  "name": "hyperez",
+  "name": "hyperezprogramminglanguagevscodeextensioneditor",
   "displayName": "HyperEZ",
   "description": "%descripcion%",
   "version": "2.0.0",
   "publisher": "hyperez",
   "icon": "imagenes/icono.png",
-  "repository": { "type": "git", "url": "https://github.com/cuevacaravacaadrian/HyperEZ.git" },
-  "galleryBanner": { "color": "#0d1117", "theme": "dark" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cuevacaravacaadrian/HyperEZ.git"
+  },
+  "galleryBanner": {
+    "color": "#0d1117",
+    "theme": "dark"
+  },
   "license": "MIT OR Apache-2.0",
-  "engines": { "vscode": "^1.90.0" },
-  "categories": ["Programming Languages", "Formatters", "Snippets"],
-  "keywords": ["hyperez", "hez", "español", "spanish", "multilingual"],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "hyperez",
+    "hez",
+    "español",
+    "spanish",
+    "multilingual"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["workspaceContains:**/hez.toml", "onDebugResolve:hez", "onDebugDynamicConfigurations:hez"],
+  "activationEvents": [
+    "workspaceContains:**/hez.toml",
+    "onDebugResolve:hez",
+    "onDebugDynamicConfigurations:hez"
+  ],
   "contributes": {
     "languages": [
       {
         "id": "hez",
-        "aliases": ["HyperEZ", "hez"],
-        "extensions": [".hez"],
-        "icon": { "light": "./imagenes/archivo.png", "dark": "./imagenes/archivo.png" },
+        "aliases": [
+          "HyperEZ",
+          "hez"
+        ],
+        "extensions": [
+          ".hez"
+        ],
+        "icon": {
+          "light": "./imagenes/archivo.png",
+          "dark": "./imagenes/archivo.png"
+        },
         "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
-      { "language": "hez", "scopeName": "source.hez", "path": "./syntaxes/hez.tmLanguage.json" }
+      {
+        "language": "hez",
+        "scopeName": "source.hez",
+        "path": "./syntaxes/hez.tmLanguage.json"
+      }
     ],
     "snippets": [
-      { "language": "hez", "path": "./snippets/hez.json" }
+      {
+        "language": "hez",
+        "path": "./snippets/hez.json"
+      }
     ],
     "commands": [
-      { "command": "hyperez.ejecutar", "title": "%comando.ejecutar%", "category": "HyperEZ", "icon": "$(play)" },
-      { "command": "hyperez.construir", "title": "%comando.construir%", "category": "HyperEZ" },
-      { "command": "hyperez.construirOptimizado", "title": "%comando.construirOptimizado%", "category": "HyperEZ" },
-      { "command": "hyperez.probar", "title": "%comando.probar%", "category": "HyperEZ", "icon": "$(beaker)" },
-      { "command": "hyperez.comprobar", "title": "%comando.comprobar%", "category": "HyperEZ" },
-      { "command": "hyperez.nuevoProyecto", "title": "%comando.nuevoProyecto%", "category": "HyperEZ" },
-      { "command": "hyperez.reiniciarServidor", "title": "%comando.reiniciarServidor%", "category": "HyperEZ" },
-      { "command": "hyperez.depurar", "title": "%comando.depurar%", "category": "HyperEZ", "icon": "$(debug-alt)" }
+      {
+        "command": "hyperez.ejecutar",
+        "title": "%comando.ejecutar%",
+        "category": "HyperEZ",
+        "icon": "$(play)"
+      },
+      {
+        "command": "hyperez.construir",
+        "title": "%comando.construir%",
+        "category": "HyperEZ"
+      },
+      {
+        "command": "hyperez.construirOptimizado",
+        "title": "%comando.construirOptimizado%",
+        "category": "HyperEZ"
+      },
+      {
+        "command": "hyperez.probar",
+        "title": "%comando.probar%",
+        "category": "HyperEZ",
+        "icon": "$(beaker)"
+      },
+      {
+        "command": "hyperez.comprobar",
+        "title": "%comando.comprobar%",
+        "category": "HyperEZ"
+      },
+      {
+        "command": "hyperez.nuevoProyecto",
+        "title": "%comando.nuevoProyecto%",
+        "category": "HyperEZ"
+      },
+      {
+        "command": "hyperez.reiniciarServidor",
+        "title": "%comando.reiniciarServidor%",
+        "category": "HyperEZ"
+      },
+      {
+        "command": "hyperez.depurar",
+        "title": "%comando.depurar%",
+        "category": "HyperEZ",
+        "icon": "$(debug-alt)"
+      }
     ],
     "menus": {
       "editor/title/run": [
-        { "command": "hyperez.ejecutar", "when": "resourceLangId == hez", "group": "navigation@1" },
-        { "command": "hyperez.probar", "when": "resourceLangId == hez", "group": "navigation@2" },
-        { "command": "hyperez.depurar", "when": "resourceLangId == hez", "group": "navigation@3" }
+        {
+          "command": "hyperez.ejecutar",
+          "when": "resourceLangId == hez",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hyperez.probar",
+          "when": "resourceLangId == hez",
+          "group": "navigation@2"
+        },
+        {
+          "command": "hyperez.depurar",
+          "when": "resourceLangId == hez",
+          "group": "navigation@3"
+        }
       ],
       "commandPalette": [
-        { "command": "hyperez.ejecutar", "when": "editorLangId == hez" },
-        { "command": "hyperez.probar", "when": "editorLangId == hez" },
-        { "command": "hyperez.construir", "when": "editorLangId == hez" },
-        { "command": "hyperez.construirOptimizado", "when": "editorLangId == hez" },
-        { "command": "hyperez.comprobar", "when": "editorLangId == hez" },
-        { "command": "hyperez.depurar", "when": "editorLangId == hez" }
+        {
+          "command": "hyperez.ejecutar",
+          "when": "editorLangId == hez"
+        },
+        {
+          "command": "hyperez.probar",
+          "when": "editorLangId == hez"
+        },
+        {
+          "command": "hyperez.construir",
+          "when": "editorLangId == hez"
+        },
+        {
+          "command": "hyperez.construirOptimizado",
+          "when": "editorLangId == hez"
+        },
+        {
+          "command": "hyperez.comprobar",
+          "when": "editorLangId == hez"
+        },
+        {
+          "command": "hyperez.depurar",
+          "when": "editorLangId == hez"
+        }
       ]
     },
     "keybindings": [
-      { "command": "hyperez.ejecutar", "key": "ctrl+f5", "mac": "cmd+f5", "when": "editorLangId == hez" }
+      {
+        "command": "hyperez.ejecutar",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorLangId == hez"
+      }
     ],
     "configuration": {
       "title": "HyperEZ",
@@ -68,7 +175,11 @@
         "hyperez.idioma": {
           "type": "string",
           "default": "",
-          "enum": ["", "es", "en"],
+          "enum": [
+            "",
+            "es",
+            "en"
+          ],
           "markdownDescription": "%config.idioma%"
         },
         "hyperez.depurador": {
@@ -85,34 +196,75 @@
         "editor.formatOnSave": true
       }
     },
-    "breakpoints": [{ "language": "hez" }],
+    "breakpoints": [
+      {
+        "language": "hez"
+      }
+    ],
     "debuggers": [
       {
         "type": "hez",
         "label": "HyperEZ",
-        "languages": ["hez"],
+        "languages": [
+          "hez"
+        ],
         "configurationAttributes": {
           "launch": {
             "properties": {
-              "programa": { "type": "string", "description": "%depurar.programa%" },
-              "args": { "type": "array", "items": { "type": "string" }, "description": "%depurar.args%" },
-              "cwd": { "type": "string", "description": "%depurar.cwd%" }
+              "programa": {
+                "type": "string",
+                "description": "%depurar.programa%"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "%depurar.args%"
+              },
+              "cwd": {
+                "type": "string",
+                "description": "%depurar.cwd%"
+              }
             }
           }
         },
         "initialConfigurations": [
-          { "type": "hez", "request": "launch", "name": "%depurar.nombre%", "programa": "${file}", "args": [] }
+          {
+            "type": "hez",
+            "request": "launch",
+            "name": "%depurar.nombre%",
+            "programa": "${file}",
+            "args": []
+          }
         ]
       }
     ],
     "taskDefinitions": [
       {
         "type": "hez",
-        "required": ["orden"],
+        "required": [
+          "orden"
+        ],
         "properties": {
-          "orden": { "type": "string", "enum": ["run", "build", "test", "check"], "description": "%tarea.orden%" },
-          "ruta": { "type": "string", "description": "%tarea.ruta%" },
-          "optimizado": { "type": "boolean", "description": "%tarea.optimizado%" }
+          "orden": {
+            "type": "string",
+            "enum": [
+              "run",
+              "build",
+              "test",
+              "check"
+            ],
+            "description": "%tarea.orden%"
+          },
+          "ruta": {
+            "type": "string",
+            "description": "%tarea.ruta%"
+          },
+          "optimizado": {
+            "type": "boolean",
+            "description": "%tarea.optimizado%"
+          }
         }
       }
     ],
@@ -120,10 +272,23 @@
       {
         "name": "hez",
         "owner": "hez",
-        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
         "pattern": [
-          { "regexp": "^(error|warning|aviso)\\s+([EWN]\\d{4}):\\s+(.*)$", "severity": 1, "code": 2, "message": 3 },
-          { "regexp": "^\\s+-->\\s+(.*):(\\d+):(\\d+)$", "file": 1, "line": 2, "column": 3 }
+          {
+            "regexp": "^(error|warning|aviso)\\s+([EWN]\\d{4}):\\s+(.*)$",
+            "severity": 1,
+            "code": 2,
+            "message": 3
+          },
+          {
+            "regexp": "^\\s+-->\\s+(.*):(\\d+):(\\d+)$",
+            "file": 1,
+            "line": 2,
+            "column": 3
+          }
         ]
       }
     ]
@@ -132,10 +297,26 @@
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
-    "@vscode/vsce": "^3.2.0"
+    "@vscode/vsce": "^4.1.1"
   },
   "scripts": {
     "vscode:prepublish": "node -e \"require('fs').mkdirSync('gdb',{recursive:true});require('fs').copyFileSync('../../herramientas/depurador/hez_gdb.py','gdb/hez_gdb.py')\"",
     "empaquetar": "vsce package --out hyperez.vsix"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.13"
+    }
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%confianza%",
+      "restrictedConfigurations": [
+        "hyperez.compilador",
+        "hyperez.depurador"
+      ]
+    },
+    "virtualWorkspaces": false
   }
 }
