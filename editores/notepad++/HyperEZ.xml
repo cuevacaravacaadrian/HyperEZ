@@ -25,10 +25,10 @@
             <Keywords name="Folders in comment, open"></Keywords>
             <Keywords name="Folders in comment, middle"></Keywords>
             <Keywords name="Folders in comment, close"></Keywords>
-            <Keywords name="Keywords1">if else when each in while loop break next return fail si sino según segun cada en mientras repetir salir siguiente devolver fallar</Keywords>
-            <Keywords name="Keywords2">use pub var extern unsafe test as usar externo inseguro prueba como</Keywords>
-            <Keywords name="Keywords3">true false none self verdadero falso nada yo</Keywords>
-            <Keywords name="Keywords4">Int I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 Bool Char Text List Ptr Option Result Texto Entero Real Lógico Logico Carácter Caracter Opción Opcion Lista Puntero Resultado</Keywords>
+            <Keywords name="Keywords1">wenn sonst prüfe pruefe für fuer in solange schleife abbrechen weiter zurück zurueck scheitern if else when each while loop break next return fail si sino según segun cada en mientras repetir salir siguiente devolver fallar sinon selon chaque dans tantque boucle sortir suivant retourner échouer echouer se altrimenti secondo ogni mentre ripeti esci prossimo ritorna fallisci senão senao conforme em enquanto parar continuar retornar falhar</Keywords>
+            <Keywords name="Keywords2">nutze pub var extern unsicher test als use unsafe as usar externo inseguro prueba como utiliser externe risqué comme usa esterno insicuro prova come teste</Keywords>
+            <Keywords name="Keywords3">wahr falsch nichts selbst true false none self verdadero falso nada yo vrai faux rien moi vero niente io verdadeiro eu</Keywords>
+            <Keywords name="Keywords4">Int I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 Bool Char Text List Ptr Option Result Map Ganzzahl Kommazahl Wahrheitswert Zeichen Liste Ergebnis Wörterbuch Woerterbuch Texto Entero Real Lógico Logico Carácter Caracter Opción Opcion Lista Puntero Diccionario Resultado Texte Entier Réel Reel Booléen Booleen Caractère Caractere Résultat Resultat Dictionnaire Testo Intero Reale Booleano Carattere Opzione Risultato Dizionario Inteiro Opção Opcao Dicionário Dicionario</Keywords>
             <Keywords name="Keywords5"></Keywords>
             <Keywords name="Keywords6"></Keywords>
             <Keywords name="Keywords7"></Keywords>

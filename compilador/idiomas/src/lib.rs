@@ -268,8 +268,19 @@ impl fuente::Plantillas for Idioma {
     }
 }
 
-const INCLUIDOS: [(&str, &str); 2] =
-    [("en", include_str!("../../../idiomas/en.toml")), ("es", include_str!("../../../idiomas/es.toml"))];
+const INCLUIDOS: [(&str, &str); 6] = [
+    ("en", include_str!("../../../idiomas/en.toml")),
+    ("es", include_str!("../../../idiomas/es.toml")),
+    ("fr", include_str!("../../../idiomas/fr.toml")),
+    ("pt", include_str!("../../../idiomas/pt.toml")),
+    ("it", include_str!("../../../idiomas/it.toml")),
+    ("de", include_str!("../../../idiomas/de.toml")),
+];
+
+/// Posición de un idioma incluido, usada por el entorno de ejecución para elegir sus mensajes.
+pub fn indice(codigo: &str) -> usize {
+    INCLUIDOS.iter().position(|(c, _)| *c == codigo).unwrap_or(0)
+}
 
 fn tabla() -> &'static Vec<Idioma> {
     static TABLA: OnceLock<Vec<Idioma>> = OnceLock::new();
@@ -335,14 +346,29 @@ mod pruebas {
     #[test]
     fn todos_los_mensajes_traducidos() {
         let en = ingles();
-        let es = incluido("es").unwrap();
-        for codigo in en.codigos_mensajes() {
-            assert!(es.mensaje(codigo).is_some(), "falta el mensaje {codigo} en es");
+        for otro in incluidos() {
+            for codigo in en.codigos_mensajes() {
+                assert!(otro.mensaje(codigo).is_some(), "falta el mensaje {codigo} en {}", otro.codigo);
+            }
+            for codigo in otro.codigos_mensajes() {
+                assert!(en.mensaje(codigo).is_some(), "sobra el mensaje {codigo} en {}", otro.codigo);
+            }
+            for clave in ["error", "aviso", "nota", "un_nombre", "un_texto", "fin_archivo", "salto_linea"] {
+                assert!(otro.terminos.contains_key(clave), "falta la palabra {clave} en {}", otro.codigo);
+            }
         }
-        for codigo in es.codigos_mensajes() {
-            assert!(en.mensaje(codigo).is_some(), "falta el mensaje {codigo} en en");
-        }
-        assert_eq!(es.palabra("error"), "error");
+        assert_eq!(incluido("es").unwrap().palabra("error"), "error");
+        assert_eq!(incluidos().count(), 6);
+        assert_eq!(indice("de"), 5);
+    }
+
+    #[test]
+    fn palabras_clave_de_los_nuevos_idiomas() {
+        assert_eq!(incluido("fr").unwrap().palabra_clave("tantque"), Some(Palabra::While));
+        assert_eq!(incluido("pt").unwrap().palabra_clave("senão"), Some(Palabra::Else));
+        assert_eq!(incluido("it").unwrap().palabra_clave("altrimenti"), Some(Palabra::Else));
+        assert_eq!(incluido("de").unwrap().palabra_clave("für"), Some(Palabra::Each));
+        assert_eq!(incluido("de").unwrap().canonico("ausgeben"), Some("print"));
     }
 
     #[test]

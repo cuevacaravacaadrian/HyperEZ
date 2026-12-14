@@ -10,12 +10,32 @@ fn plantilla(idioma: &str, nombre: &str) -> (String, String) {
                 "#es\n\nprincipal() {{\n    escribir(\"¡Hola desde {nombre}!\")\n}}\n\nprueba \"suma básica\" {{\n    afirmar(1 + 1 == 2)\n}}\n"
             ),
         ),
-        _ => (
+        "en" => (
             "main.hez".into(),
             format!(
                 "main() {{\n    print(\"Hello from {nombre}!\")\n}}\n\ntest \"basic sum\" {{\n    assert(1 + 1 == 2)\n}}\n"
             ),
         ),
+        otro => {
+            let i = idiomas::incluido(otro).unwrap_or_else(idiomas::ingles);
+            let (saludo, prueba) = match otro {
+                "fr" => ("Bonjour depuis", "addition simple"),
+                "pt" => ("Olá de", "soma básica"),
+                "it" => ("Ciao da", "somma semplice"),
+                "de" => ("Hallo aus", "einfache Summe"),
+                _ => ("Hello from", "basic sum"),
+            };
+            let principal = i.alias_de("main").unwrap_or("main");
+            let escribir = i.alias_de("print").unwrap_or("print");
+            let afirmar = i.alias_de("assert").unwrap_or("assert");
+            let clave = i.escribir(idiomas::Palabra::Test);
+            (
+                "main.hez".into(),
+                format!(
+                    "#{otro}\n\n{principal}() {{\n    {escribir}(\"{saludo} {nombre}!\")\n}}\n\n{clave} \"{prueba}\" {{\n    {afirmar}(1 + 1 == 2)\n}}\n"
+                ),
+            )
+        }
     }
 }
 

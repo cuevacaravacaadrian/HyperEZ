@@ -1,0 +1,49 @@
+use std.math
+
+Account { owner: Text, balance: Int }
+
+Account.deposit!(amount: Int) -> Int ! Text {
+    if amount <= 0 { fail "invalid" }
+    self.balance += amount
+    self.balance
+}
+
+classify(n: Int) -> Text = when n {
+    0 => "zero",
+    1..9 => "small",
+    _ if n < 0 => "negative",
+    else => "large",
+}
+
+find(xs: [Int], v: Int) -> Int? {
+    each i, x in xs {
+        if x == v { return i }
+    }
+    none
+}
+
+main() {
+    var c = Account(owner: "Ana", balance: 100)
+    print(c.deposit!(50))
+    print(c.deposit!(-1))
+    each n in [0, 5, -3, 40] { print("{n}: {classify(n)}") }
+    var xs: List[Int] = []
+    each i in 1..<6 {
+        if i == 2 { next }
+        xs.push!(i * i)
+    }
+    print(xs, xs.len(), find(xs, 16), find(xs, 7))
+    var k = 0
+    while k < 3 { k += 1 }
+    loop {
+        k -= 1
+        if k == 0 { break }
+    }
+    print(math.sqrt(16.0), 7 as F64, true && !false)
+    print(xs.map((x) => x + 1).filter((x) => x > 5))
+}
+
+test "deposit" {
+    var c = Account(owner: "x", balance: 0)
+    assert(c.deposit!(5) == ok(5))
+}

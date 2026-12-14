@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 fuente.workspace = true
+idiomas.workspace = true
 semantica.workspace = true
 sintaxis.workspace = true
 

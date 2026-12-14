@@ -8,7 +8,7 @@
   "comando.nuevoProyecto": "New project",
   "comando.reiniciarServidor": "Restart language server",
   "config.compilador": "Path to the `hez` executable. Empty: search the PATH and the HyperEZ installation folder.",
-  "config.idioma": "Language for compiler messages (`es`, `en`). Empty: the language of each project.",
+  "config.idioma": "Language for compiler messages (`es`, `en`, `fr`, `pt`, `it`, `de`). Empty: the language of each project.",
   "tarea.orden": "hez command to run",
   "tarea.ruta": "File or project folder",
   "tarea.optimizado": "Build with optimizations",

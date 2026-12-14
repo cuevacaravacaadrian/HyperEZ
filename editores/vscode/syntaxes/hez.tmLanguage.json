@@ -2,60 +2,127 @@
   "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
   "name": "HyperEZ",
   "scopeName": "source.hez",
-  "fileTypes": ["hez"],
+  "fileTypes": [
+    "hez"
+  ],
   "patterns": [
-    { "include": "#directiva" },
-    { "include": "#comentarios" },
-    { "include": "#atributo" },
-    { "include": "#textos" },
-    { "include": "#caracter" },
-    { "include": "#numeros" },
-    { "include": "#declaraciones" },
-    { "include": "#palabras" },
-    { "include": "#tipos" },
-    { "include": "#llamadas" },
-    { "include": "#miembro-implicito" },
-    { "include": "#operadores" },
-    { "include": "#puntuacion" }
+    {
+      "include": "#directiva"
+    },
+    {
+      "include": "#comentarios"
+    },
+    {
+      "include": "#atributo"
+    },
+    {
+      "include": "#textos-largos"
+    },
+    {
+      "include": "#textos"
+    },
+    {
+      "include": "#caracter"
+    },
+    {
+      "include": "#numeros"
+    },
+    {
+      "include": "#declaraciones"
+    },
+    {
+      "include": "#palabras"
+    },
+    {
+      "include": "#tipos"
+    },
+    {
+      "include": "#llamadas"
+    },
+    {
+      "include": "#miembro-implicito"
+    },
+    {
+      "include": "#operadores"
+    },
+    {
+      "include": "#puntuacion"
+    }
   ],
   "repository": {
     "directiva": {
       "match": "\\A\\s*(#)([A-Za-z][A-Za-z0-9-]*)\\s*$",
       "captures": {
-        "1": { "name": "punctuation.definition.directive.hez" },
-        "2": { "name": "keyword.other.directive.language.hez" }
+        "1": {
+          "name": "punctuation.definition.directive.hez"
+        },
+        "2": {
+          "name": "keyword.other.directive.language.hez"
+        }
       },
       "name": "meta.preprocessor.language.hez"
     },
     "comentarios": {
       "patterns": [
-        { "match": "---(?!-).*$", "name": "comment.block.documentation.hez" },
-        { "match": "--.*$", "name": "comment.line.double-dash.hez" }
+        {
+          "match": "---(?!-).*$",
+          "name": "comment.block.documentation.hez"
+        },
+        {
+          "match": "--.*$",
+          "name": "comment.line.double-dash.hez"
+        }
       ]
     },
     "atributo": {
       "match": "(@)([\\p{L}_][\\p{L}\\p{N}_]*)",
       "captures": {
-        "1": { "name": "punctuation.definition.annotation.hez" },
-        "2": { "name": "storage.type.annotation.hez" }
+        "1": {
+          "name": "punctuation.definition.annotation.hez"
+        },
+        "2": {
+          "name": "storage.type.annotation.hez"
+        }
       }
     },
     "textos": {
       "begin": "\"",
-      "beginCaptures": { "0": { "name": "punctuation.definition.string.begin.hez" } },
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.hez"
+        }
+      },
       "end": "\"",
-      "endCaptures": { "0": { "name": "punctuation.definition.string.end.hez" } },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.hez"
+        }
+      },
       "name": "string.quoted.double.hez",
       "patterns": [
-        { "include": "#escapes" },
+        {
+          "include": "#escapes"
+        },
         {
           "begin": "\\{",
-          "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.hez" } },
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.hez"
+            }
+          },
           "end": "\\}",
-          "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.hez" } },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.hez"
+            }
+          },
           "contentName": "meta.embedded.line.hez",
           "name": "meta.interpolation.hez",
-          "patterns": [{ "include": "$self" }]
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
         }
       ]
     },
@@ -69,10 +136,22 @@
     },
     "numeros": {
       "patterns": [
-        { "match": "\\b0x[0-9A-Fa-f_]+\\b", "name": "constant.numeric.hex.hez" },
-        { "match": "\\b0b[01_]+\\b", "name": "constant.numeric.binary.hez" },
-        { "match": "\\b0o[0-7_]+\\b", "name": "constant.numeric.octal.hez" },
-        { "match": "\\b\\d[\\d_]*(?:\\.(?!\\.)\\d[\\d_]*)?(?:[eE][+-]?\\d+)?\\b", "name": "constant.numeric.decimal.hez" }
+        {
+          "match": "\\b0x[0-9A-Fa-f_]+\\b",
+          "name": "constant.numeric.hex.hez"
+        },
+        {
+          "match": "\\b0b[01_]+\\b",
+          "name": "constant.numeric.binary.hez"
+        },
+        {
+          "match": "\\b0o[0-7_]+\\b",
+          "name": "constant.numeric.octal.hez"
+        },
+        {
+          "match": "\\b\\d[\\d_]*(?:\\.(?!\\.)\\d[\\d_]*)?(?:[eE][+-]?\\d+)?\\b",
+          "name": "constant.numeric.decimal.hez"
+        }
       ]
     },
     "declaraciones": {
@@ -80,32 +159,54 @@
         {
           "match": "^\\s*(?:(pub)\\s+)?([\\p{Lu}][\\p{L}\\p{N}_]*)(?:\\[[^\\]]*\\])?\\s*(\\.)\\s*([\\p{L}_][\\p{L}\\p{N}_]*)(!?)(?=\\s*[\\[(])",
           "captures": {
-            "1": { "name": "storage.modifier.hez" },
-            "2": { "name": "entity.name.type.hez" },
-            "3": { "name": "punctuation.accessor.hez" },
-            "4": { "name": "entity.name.function.method.hez" },
-            "5": { "name": "keyword.operator.mutation.hez" }
+            "1": {
+              "name": "storage.modifier.hez"
+            },
+            "2": {
+              "name": "entity.name.type.hez"
+            },
+            "3": {
+              "name": "punctuation.accessor.hez"
+            },
+            "4": {
+              "name": "entity.name.function.method.hez"
+            },
+            "5": {
+              "name": "keyword.operator.mutation.hez"
+            }
           }
         },
         {
           "match": "^\\s*(?:(pub)\\s+)?([\\p{Ll}_][\\p{L}\\p{N}_]*)(?=\\s*(?:\\[[^\\]]*\\])?\\s*\\([^)]*\\)\\s*(?:->|=|\\{))",
           "captures": {
-            "1": { "name": "storage.modifier.hez" },
-            "2": { "name": "entity.name.function.hez" }
+            "1": {
+              "name": "storage.modifier.hez"
+            },
+            "2": {
+              "name": "entity.name.function.hez"
+            }
           }
         },
         {
           "match": "^\\s*(?:(pub)\\s+)?([\\p{Lu}][\\p{L}\\p{N}_]*)(?=\\s*(?:\\[[^\\]]*\\])?\\s*\\{)",
           "captures": {
-            "1": { "name": "storage.modifier.hez" },
-            "2": { "name": "entity.name.type.hez" }
+            "1": {
+              "name": "storage.modifier.hez"
+            },
+            "2": {
+              "name": "entity.name.type.hez"
+            }
           }
         },
         {
           "match": "^\\s*(\\|)\\s*([\\p{L}_][\\p{L}\\p{N}_]*)",
           "captures": {
-            "1": { "name": "punctuation.separator.variant.hez" },
-            "2": { "name": "entity.name.type.variant.hez" }
+            "1": {
+              "name": "punctuation.separator.variant.hez"
+            },
+            "2": {
+              "name": "entity.name.type.variant.hez"
+            }
           }
         }
       ]
@@ -113,31 +214,31 @@
     "palabras": {
       "patterns": [
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:if|else|when|each|in|while|loop|break|next|return|fail|si|sino|según|segun|cada|en|mientras|repetir|salir|siguiente|devolver|fallar)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:wenn|sonst|prüfe|pruefe|für|fuer|in|solange|schleife|abbrechen|weiter|zurück|zurueck|scheitern|if|else|when|each|while|loop|break|next|return|fail|si|sino|según|segun|cada|en|mientras|repetir|salir|siguiente|devolver|fallar|sinon|selon|chaque|dans|tantque|boucle|sortir|suivant|retourner|échouer|echouer|se|altrimenti|secondo|ogni|mentre|ripeti|esci|prossimo|ritorna|fallisci|senão|senao|conforme|em|enquanto|parar|continuar|retornar|falhar)(?![\\p{L}\\p{N}_])",
           "name": "keyword.control.hez"
         },
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:use|extern|test|usar|externo|prueba)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:nutze|extern|test|use|usar|externo|prueba|utiliser|externe|usa|esterno|prova|teste)(?![\\p{L}\\p{N}_])",
           "name": "keyword.other.hez"
         },
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:pub|var|unsafe|inseguro)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:pub|var|unsicher|unsafe|inseguro|risqué|insicuro)(?![\\p{L}\\p{N}_])",
           "name": "storage.modifier.hez"
         },
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:as|como)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:als|as|como|comme|come)(?![\\p{L}\\p{N}_])",
           "name": "keyword.operator.cast.hez"
         },
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:true|false|verdadero|falso)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:wahr|falsch|true|false|verdadero|falso|vrai|faux|vero|verdadeiro)(?![\\p{L}\\p{N}_])",
           "name": "constant.language.boolean.hez"
         },
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:none|nada)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:nichts|none|nada|rien|niente)(?![\\p{L}\\p{N}_])",
           "name": "constant.language.none.hez"
         },
         {
-          "match": "(?<![\\p{L}\\p{N}_.])(?:self|yo)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_.])(?:selbst|self|yo|moi|io|eu)(?![\\p{L}\\p{N}_])",
           "name": "variable.language.self.hez"
         }
       ]
@@ -145,44 +246,132 @@
     "tipos": {
       "patterns": [
         {
-          "match": "(?<![\\p{L}\\p{N}_])(?:Int|I8|I16|I32|I64|U8|U16|U32|U64|F32|F64|Bool|Char|Text|List|Option|Ptr|Map|Entero|Real|Lógico|Logico|Carácter|Caracter|Texto|Lista|Opción|Opcion|Puntero|Diccionario)(?![\\p{L}\\p{N}_])",
+          "match": "(?<![\\p{L}\\p{N}_])(?:Int|I8|I16|I32|I64|U8|U16|U32|U64|F32|F64|Bool|Char|Text|List|Ptr|Option|Result|Map|Ganzzahl|Kommazahl|Wahrheitswert|Zeichen|Liste|Ergebnis|Wörterbuch|Woerterbuch|Texto|Entero|Real|Lógico|Logico|Carácter|Caracter|Opción|Opcion|Lista|Puntero|Diccionario|Resultado|Texte|Entier|Réel|Reel|Booléen|Booleen|Caractère|Caractere|Résultat|Resultat|Dictionnaire|Testo|Intero|Reale|Booleano|Carattere|Opzione|Risultato|Dizionario|Inteiro|Opção|Opcao|Dicionário|Dicionario)(?![\\p{L}\\p{N}_])",
           "name": "support.type.primitive.hez"
         },
-        { "match": "(?<![\\p{L}\\p{N}_])[\\p{Lu}][\\p{L}\\p{N}_]*", "name": "entity.name.type.hez" }
+        {
+          "match": "(?<![\\p{L}\\p{N}_])[\\p{Lu}][\\p{L}\\p{N}_]*",
+          "name": "entity.name.type.hez"
+        }
       ]
     },
     "llamadas": {
       "match": "([\\p{Ll}_][\\p{L}\\p{N}_]*)(!?)(?=\\s*(?:\\[[^\\]]*\\])?\\()",
       "captures": {
-        "1": { "name": "entity.name.function.call.hez" },
-        "2": { "name": "keyword.operator.mutation.hez" }
+        "1": {
+          "name": "entity.name.function.call.hez"
+        },
+        "2": {
+          "name": "keyword.operator.mutation.hez"
+        }
       }
     },
     "miembro-implicito": {
       "match": "(?<![\\p{L}\\p{N}_)\\]])(\\.)([\\p{L}_][\\p{L}\\p{N}_]*)",
       "captures": {
-        "1": { "name": "punctuation.accessor.implicit.hez" },
-        "2": { "name": "variable.other.enummember.hez" }
+        "1": {
+          "name": "punctuation.accessor.implicit.hez"
+        },
+        "2": {
+          "name": "variable.other.enummember.hez"
+        }
       }
     },
     "operadores": {
       "patterns": [
-        { "match": "->|=>", "name": "keyword.operator.arrow.hez" },
-        { "match": "\\.\\.<?", "name": "keyword.operator.range.hez" },
-        { "match": "==|!=|<=|>=|<(?!<)|>(?!>)", "name": "keyword.operator.comparison.hez" },
-        { "match": "&&|\\|\\||!", "name": "keyword.operator.logical.hez" },
-        { "match": "<<=|>>=|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|=", "name": "keyword.operator.assignment.hez" },
-        { "match": "<<|>>|&|\\||\\^|~", "name": "keyword.operator.bitwise.hez" },
-        { "match": "[+\\-*/%]", "name": "keyword.operator.arithmetic.hez" },
-        { "match": "\\?", "name": "keyword.operator.propagation.hez" }
+        {
+          "match": "->|=>",
+          "name": "keyword.operator.arrow.hez"
+        },
+        {
+          "match": "\\.\\.<?",
+          "name": "keyword.operator.range.hez"
+        },
+        {
+          "match": "==|!=|<=|>=|<(?!<)|>(?!>)",
+          "name": "keyword.operator.comparison.hez"
+        },
+        {
+          "match": "&&|\\|\\||!",
+          "name": "keyword.operator.logical.hez"
+        },
+        {
+          "match": "<<=|>>=|\\+=|-=|\\*=|/=|%=|&=|\\|=|\\^=|=",
+          "name": "keyword.operator.assignment.hez"
+        },
+        {
+          "match": "<<|>>|&|\\||\\^|~",
+          "name": "keyword.operator.bitwise.hez"
+        },
+        {
+          "match": "[+\\-*/%]",
+          "name": "keyword.operator.arithmetic.hez"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.propagation.hez"
+        }
       ]
     },
     "puntuacion": {
       "patterns": [
-        { "match": "\\.", "name": "punctuation.accessor.hez" },
-        { "match": ",", "name": "punctuation.separator.comma.hez" },
-        { "match": ":", "name": "punctuation.separator.type.hez" },
-        { "match": ";", "name": "punctuation.terminator.hez" }
+        {
+          "match": "\\.",
+          "name": "punctuation.accessor.hez"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.hez"
+        },
+        {
+          "match": ":",
+          "name": "punctuation.separator.type.hez"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.hez"
+        }
+      ]
+    },
+    "textos-largos": {
+      "begin": "\"\"\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.hez"
+        }
+      },
+      "end": "\"\"\"",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.hez"
+        }
+      },
+      "name": "string.quoted.triple.hez",
+      "patterns": [
+        {
+          "include": "#escapes"
+        },
+        {
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.hez"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.hez"
+            }
+          },
+          "contentName": "meta.embedded.line.hez",
+          "name": "meta.interpolation.hez",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        }
       ]
     }
   }

@@ -1,0 +1,51 @@
+#de
+
+nutze std.mathe
+
+Account { owner: Text, balance: Ganzzahl }
+
+Account.deposit!(amount: Ganzzahl) -> Ganzzahl ! Text {
+    wenn amount <= 0 { scheitern "invalid" }
+    selbst.balance += amount
+    selbst.balance
+}
+
+classify(n: Ganzzahl) -> Text = prüfe n {
+    0 => "zero",
+    1..9 => "small",
+    _ wenn n < 0 => "negative",
+    sonst => "large",
+}
+
+find(xs: [Ganzzahl], v: Ganzzahl) -> Ganzzahl? {
+    für i, x in xs {
+        wenn x == v { zurück i }
+    }
+    nichts
+}
+
+haupt() {
+    var c = Account(owner: "Ana", balance: 100)
+    ausgeben(c.deposit!(50))
+    ausgeben(c.deposit!(-1))
+    für n in [0, 5, -3, 40] { ausgeben("{n}: {classify(n)}") }
+    var xs: Liste[Ganzzahl] = []
+    für i in 1..<6 {
+        wenn i == 2 { weiter }
+        xs.anhängen!(i * i)
+    }
+    ausgeben(xs, xs.länge(), find(xs, 16), find(xs, 7))
+    var k = 0
+    solange k < 3 { k += 1 }
+    schleife {
+        k -= 1
+        wenn k == 0 { abbrechen }
+    }
+    ausgeben(mathe.wurzel(16.0), 7 als Kommazahl, wahr && !falsch)
+    ausgeben(xs.abbilden((x) => x + 1).filtern((x) => x > 5))
+}
+
+test "deposit" {
+    var c = Account(owner: "x", balance: 0)
+    sicherstellen(c.deposit!(5) == erfolg(5))
+}

@@ -1,0 +1,9 @@
+ok(150)
+err("invalid")
+0: zero
+5: small
+-3: negative
+40: large
+[1, 9, 16, 25] 4 2 none
+4.0 7.0 true
+[10, 17, 26]

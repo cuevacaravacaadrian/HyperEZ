@@ -1,0 +1,51 @@
+#pt
+
+usar std.matemática
+
+Account { owner: Texto, balance: Inteiro }
+
+Account.deposit!(amount: Inteiro) -> Inteiro ! Texto {
+    se amount <= 0 { falhar "invalid" }
+    eu.balance += amount
+    eu.balance
+}
+
+classify(n: Inteiro) -> Texto = conforme n {
+    0 => "zero",
+    1..9 => "small",
+    _ se n < 0 => "negative",
+    senão => "large",
+}
+
+find(xs: [Inteiro], v: Inteiro) -> Inteiro? {
+    cada i, x em xs {
+        se x == v { retornar i }
+    }
+    nada
+}
+
+principal() {
+    var c = Account(owner: "Ana", balance: 100)
+    escrever(c.deposit!(50))
+    escrever(c.deposit!(-1))
+    cada n em [0, 5, -3, 40] { escrever("{n}: {classify(n)}") }
+    var xs: Lista[Inteiro] = []
+    cada i em 1..<6 {
+        se i == 2 { continuar }
+        xs.adicionar!(i * i)
+    }
+    escrever(xs, xs.tamanho(), find(xs, 16), find(xs, 7))
+    var k = 0
+    enquanto k < 3 { k += 1 }
+    repetir {
+        k -= 1
+        se k == 0 { parar }
+    }
+    escrever(matemática.raiz(16.0), 7 como Real, verdadeiro && !falso)
+    escrever(xs.mapear((x) => x + 1).filtrar((x) => x > 5))
+}
+
+teste "deposit" {
+    var c = Account(owner: "x", balance: 0)
+    afirmar(c.deposit!(5) == sucesso(5))
+}

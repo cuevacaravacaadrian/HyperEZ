@@ -1,0 +1,51 @@
+#it
+
+usa std.matematica
+
+Account { owner: Testo, balance: Intero }
+
+Account.deposit!(amount: Intero) -> Intero ! Testo {
+    se amount <= 0 { fallisci "invalid" }
+    io.balance += amount
+    io.balance
+}
+
+classify(n: Intero) -> Testo = secondo n {
+    0 => "zero",
+    1..9 => "small",
+    _ se n < 0 => "negative",
+    altrimenti => "large",
+}
+
+find(xs: [Intero], v: Intero) -> Intero? {
+    ogni i, x in xs {
+        se x == v { ritorna i }
+    }
+    niente
+}
+
+principale() {
+    var c = Account(owner: "Ana", balance: 100)
+    stampa(c.deposit!(50))
+    stampa(c.deposit!(-1))
+    ogni n in [0, 5, -3, 40] { stampa("{n}: {classify(n)}") }
+    var xs: Lista[Intero] = []
+    ogni i in 1..<6 {
+        se i == 2 { prossimo }
+        xs.aggiungi!(i * i)
+    }
+    stampa(xs, xs.lunghezza(), find(xs, 16), find(xs, 7))
+    var k = 0
+    mentre k < 3 { k += 1 }
+    ripeti {
+        k -= 1
+        se k == 0 { esci }
+    }
+    stampa(matematica.radice(16.0), 7 come Reale, vero && !falso)
+    stampa(xs.mappa((x) => x + 1).filtra((x) => x > 5))
+}
+
+prova "deposit" {
+    var c = Account(owner: "x", balance: 0)
+    verifica(c.deposit!(5) == successo(5))
+}

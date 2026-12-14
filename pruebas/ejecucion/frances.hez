@@ -1,0 +1,51 @@
+#fr
+
+utiliser std.maths
+
+Account { owner: Texte, balance: Entier }
+
+Account.deposit!(amount: Entier) -> Entier ! Texte {
+    si amount <= 0 { échouer "invalid" }
+    moi.balance += amount
+    moi.balance
+}
+
+classify(n: Entier) -> Texte = selon n {
+    0 => "zero",
+    1..9 => "small",
+    _ si n < 0 => "negative",
+    sinon => "large",
+}
+
+find(xs: [Entier], v: Entier) -> Entier? {
+    chaque i, x dans xs {
+        si x == v { retourner i }
+    }
+    rien
+}
+
+principal() {
+    var c = Account(owner: "Ana", balance: 100)
+    afficher(c.deposit!(50))
+    afficher(c.deposit!(-1))
+    chaque n dans [0, 5, -3, 40] { afficher("{n}: {classify(n)}") }
+    var xs: Liste[Entier] = []
+    chaque i dans 1..<6 {
+        si i == 2 { suivant }
+        xs.ajouter!(i * i)
+    }
+    afficher(xs, xs.longueur(), find(xs, 16), find(xs, 7))
+    var k = 0
+    tantque k < 3 { k += 1 }
+    boucle {
+        k -= 1
+        si k == 0 { sortir }
+    }
+    afficher(maths.racine(16.0), 7 comme Réel, vrai && !faux)
+    afficher(xs.transformer((x) => x + 1).filtrer((x) => x > 5))
+}
+
+test "deposit" {
+    var c = Account(owner: "x", balance: 0)
+    vérifier(c.deposit!(5) == bon(5))
+}

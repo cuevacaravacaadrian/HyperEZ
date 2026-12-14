@@ -1,5 +1,32 @@
 # Cambios
 
+## 2.1.0 (2026-12-14)
+
+### Idiomas
+- Cuatro idiomas nuevos: francés (`#fr`), portugués (`#pt`), italiano (`#it`) y alemán (`#de`), con sus palabras
+  clave, unos 120 nombres de la biblioteca cada uno y todos los mensajes del compilador y de ejecución traducidos.
+- `hez new --lang fr|pt|it|de` crea el proyecto en ese idioma.
+
+### Lenguaje
+- Textos de varias líneas con `"""…"""`, con interpolación y la sangría del cierre recortada.
+- Los cierres pueden declarar su tipo de retorno: `(t: Text) -> Int ! Text => …`, y así usar `fail` y `?`.
+- Las constantes pueden ser registros, tuplas, listas y variantes.
+- Los valores por defecto de los campos se evalúan en el módulo del tipo y pueden usar sus parámetros genéricos.
+- Un `if … else if …` usado como instrucción ya no exige que las ramas tengan el mismo tipo.
+
+### Correcciones
+- `hez run archivo.hez -- args` ya no pasa `--` al programa.
+- `hez fmt` conserva la sangría de un cuerpo `= expresión` partido en dos líneas.
+- El plegado de constantes reconoce `!=`, `<=` y `>=` entre reales.
+
+### Rendimiento
+- `sort!` compara directamente en las listas `Comparable`, ordena tramos cortos por inserción y salta mezclas de
+  tramos ya ordenados: el benchmark `ordenar` pasa de 0,98× a 0,89× el tiempo de C.
+
+### Limitador
+- [`limitador/`](limitador): una aplicación gráfica completa en HyperEZ (3D por software, interfaz, partículas,
+  física, fractales, el juego de la vida y un laboratorio de rendimiento) que sirve de prueba de carga del lenguaje.
+
 ## 2.0.0 (2026-12-13)
 
 HyperEZ 2.0 está escrito desde cero, con sintaxis, compilador y herramientas nuevos.

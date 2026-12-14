@@ -8,7 +8,7 @@
   "comando.nuevoProyecto": "Nuevo proyecto",
   "comando.reiniciarServidor": "Reiniciar el servidor de lenguaje",
   "config.compilador": "Ruta del ejecutable `hez`. Vacío: se busca en el PATH y en la carpeta de instalación de HyperEZ.",
-  "config.idioma": "Idioma de los mensajes del compilador (`es`, `en`). Vacío: el idioma de cada proyecto.",
+  "config.idioma": "Idioma de los mensajes del compilador (`es`, `en`, `fr`, `pt`, `it`, `de`). Vacío: el idioma de cada proyecto.",
   "tarea.orden": "Orden de hez que se ejecuta",
   "tarea.ruta": "Archivo o carpeta del proyecto",
   "tarea.optimizado": "Compilar con optimizaciones",

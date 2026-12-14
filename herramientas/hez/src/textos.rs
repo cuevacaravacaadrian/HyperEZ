@@ -42,7 +42,7 @@ Opciones:
   --optimizado, -O      compila con optimizaciones (sin comprobación de desbordamiento)
   --objetivo <triple>   compila para otra arquitectura o sistema
   --salida, -o <ruta>   ruta del ejecutable
-  --idioma <código>     idioma de los mensajes y de `hez nuevo` (es, en)
+  --idioma <código>     idioma de los mensajes y de `hez nuevo` (es, en, fr, pt, it, de)
   --ir                  conserva el IR de LLVM generado
   --tiempos             muestra el tiempo de cada fase
   --perfil              mide las llamadas y el tiempo de cada función al ejecutar
@@ -88,7 +88,7 @@ Options:
   --release, -O         optimize (no overflow checks)
   --target <triple>     cross-compile for another architecture or system
   --output, -o <path>   executable path
-  --lang <code>         language for messages and `hez new` (en, es)
+  --lang <code>         language for messages and `hez new` (en, es, fr, pt, it, de)
   --emit-ir             keep the generated LLVM IR
   --times               print the time of each phase
   --profile             count calls and time of each function when the program runs

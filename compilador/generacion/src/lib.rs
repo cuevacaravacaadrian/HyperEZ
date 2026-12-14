@@ -427,7 +427,7 @@ impl<'p> Generador<'p> {
 
     fn funcion_principal(&mut self) -> String {
         let mut e = Emisor::default();
-        let idioma = if self.opciones.idioma == "es" { 1 } else { 0 };
+        let idioma = idiomas::indice(&self.opciones.idioma);
         e.linea(format!("call void @hez_iniciar(i32 %argc, ptr %argv, i32 {idioma})"));
         if self.opciones.perfil {
             let n = e.valor("load i32, ptr @hez.perfil.cantidad");

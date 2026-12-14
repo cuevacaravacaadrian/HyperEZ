@@ -2,10 +2,10 @@ if exists('b:current_syntax')
   finish
 endif
 
-syn keyword hezControl if else when each in while loop break next return fail si sino según segun cada en mientras repetir salir siguiente devolver fallar
-syn keyword hezDeclaracion use pub var extern unsafe test as usar externo inseguro prueba como
-syn keyword hezConstante true false none self verdadero falso nada yo
-syn keyword hezTipo Int I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 Bool Char Text List Ptr Option Result Texto Entero Real Lógico Logico Carácter Caracter Opción Opcion Lista Puntero Resultado
+syn keyword hezControl wenn sonst prüfe pruefe für fuer in solange schleife abbrechen weiter zurück zurueck scheitern if else when each while loop break next return fail si sino según segun cada en mientras repetir salir siguiente devolver fallar sinon selon chaque dans tantque boucle sortir suivant retourner échouer echouer se altrimenti secondo ogni mentre ripeti esci prossimo ritorna fallisci senão senao conforme em enquanto parar continuar retornar falhar
+syn keyword hezDeclaracion nutze pub var extern unsicher test als use unsafe as usar externo inseguro prueba como utiliser externe risqué comme usa esterno insicuro prova come teste
+syn keyword hezConstante wahr falsch nichts selbst true false none self verdadero falso nada yo vrai faux rien moi vero niente io verdadeiro eu
+syn keyword hezTipo Int I8 I16 I32 I64 U8 U16 U32 U64 F32 F64 Bool Char Text List Ptr Option Result Map Ganzzahl Kommazahl Wahrheitswert Zeichen Liste Ergebnis Wörterbuch Woerterbuch Texto Entero Real Lógico Logico Carácter Caracter Opción Opcion Lista Puntero Diccionario Resultado Texte Entier Réel Reel Booléen Booleen Caractère Caractere Résultat Resultat Dictionnaire Testo Intero Reale Booleano Carattere Opzione Risultato Dizionario Inteiro Opção Opcao Dicionário Dicionario
 syn match hezDirectiva '^#[a-z][a-z]\>'
 syn match hezAtributo '@[A-Za-z_][A-Za-z0-9_]*'
 syn match hezNumero '\<\d[0-9_]*\(\.\d[0-9_]*\)\?\([eE][+-]\?\d\+\)\?\>'
@@ -15,6 +15,7 @@ syn match hezCaracter "'\\\?.'"
 syn region hezInterpolacion matchgroup=hezDelimitador start='{' end='}' contained contains=TOP
 syn match hezEscape '\\[nrt0\\"{}]\|\\u{[0-9A-Fa-f]\+}' contained
 syn region hezTexto start='"' skip='\\\\\|\\"' end='"' contains=hezEscape,hezInterpolacion
+syn region hezTexto start='"""' end='"""' contains=hezEscape,hezInterpolacion
 syn match hezDocumentacion '---\([^-].*\)\?$'
 syn match hezComentario '--\([^-].*\)\?$'
 syn match hezFuncion '\<\h\w*\ze!\?('

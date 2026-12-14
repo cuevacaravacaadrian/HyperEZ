@@ -25,7 +25,8 @@ Funciona y está cubierto por pruebas:
 - Módulos, paquetes, dependencias por ruta y por git, y `hez.lock`.
 - Bloques `test`. `extern` para llamar a C, punteros en `unsafe`.
 - Comprobación de límites y de división entre cero. Desbordamiento comprobado en depuración.
-- Mensajes de error con la ubicación y el código fuente subrayado, en inglés y en español.
+- Mensajes de error con la ubicación y el código fuente subrayado, en inglés, español, francés, portugués,
+  italiano y alemán.
 
 Limitaciones conocidas:
 

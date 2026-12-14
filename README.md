@@ -21,8 +21,8 @@
 ---
 
 **HyperEZ** es un lenguaje de programación compilado, con tipos estáticos que se deducen solos y una sintaxis
-breve y legible. Se puede escribir **en español o en inglés**, y los dos idiomas se mezclan sin problema en un
-mismo proyecto. El compilador genera **ejecutables nativos** a través de LLVM, sin máquina virtual ni recolector de
+breve y legible. Se puede escribir **en español, inglés, francés, portugués, italiano o alemán**, y los idiomas se
+mezclan sin problema en un mismo proyecto. El compilador genera **ejecutables nativos** a través de LLVM, sin máquina virtual ni recolector de
 basura.
 
 ```hez
@@ -75,8 +75,9 @@ Hi, I'm Ana and I'm 31
 <td width="50%" valign="top">
 
 **🗣️ Multilingüe de verdad**<br>
-Palabras clave, biblioteca estándar y mensajes de error en español e inglés. Basta con `#es` al principio de un
-archivo. Un módulo escrito en español se usa desde otro en inglés.
+Palabras clave, biblioteca estándar y mensajes de error en seis idiomas: español, inglés, francés, portugués,
+italiano y alemán. Basta con `#es`, `#fr`, `#pt`, `#it` o `#de` al principio de un archivo. Un módulo escrito en
+un idioma se usa desde otro.
 
 </td>
 <td width="50%" valign="top">
@@ -343,12 +344,12 @@ Windows 11, con un Intel Core de 11.ª generación:
 
 | Programa | HyperEZ | C | Relación |
 |---|---:|---:|---:|
-| ordenar | 0.269 s | 0.274 s | **0.98×** |
-| fibonacci | 0.036 s | 0.031 s | 1.17× |
-| criba | 0.217 s | 0.172 s | 1.27× |
-| nbody | 0.532 s | 0.304 s | 1.75× |
-| textos | 0.175 s | 0.092 s | 1.91× |
-| diccionario | 0.525 s | 0.248 s | 2.12× |
+| ordenar | 0.248 s | 0.277 s | **0.90×** |
+| fibonacci | 0.033 s | 0.031 s | 1.08× |
+| criba | 0.197 s | 0.144 s | 1.37× |
+| nbody | 0.443 s | 0.253 s | 1.75× |
+| textos | 0.176 s | 0.095 s | 1.86× |
+| diccionario | 0.480 s | 0.231 s | 2.08× |
 
 La relación es el tiempo de HyperEZ dividido entre el de C: 1.27× significa un 27 % más lento, y por debajo de 1,
 más rápido. La diferencia viene sobre todo de la comprobación de límites y del recuento de referencias, que C no
@@ -371,7 +372,7 @@ Qué falta exactamente y qué no se ha podido verificar: [docs/estado.md](docs/e
 |---|---|
 | [Primeros pasos](docs/empezar.md) | Instalación, primer programa, paquetes y VS Code |
 | [El lenguaje](docs/lenguaje.md) | Referencia completa con ejemplos que se ejecutan en las pruebas |
-| [Idiomas](docs/idiomas.md) | Cómo se programa en español y en inglés, y cómo añadir otro idioma |
+| [Idiomas](docs/idiomas.md) | Cómo se programa en cada uno de los seis idiomas, y cómo añadir otro |
 | [Biblioteca estándar](docs/biblioteca/README.md) | Todos los módulos, generada con `hez doc std` |
 | [Herramientas](docs/herramientas.md) | La orden `hez`, el formateador, el servidor de lenguaje, el depurador, el perfilador y la extensión |
 | [Rendimiento](rendimiento/README.md) | Comparación medida con C |

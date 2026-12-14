@@ -1,3 +1,4 @@
+import json
 import pathlib
 import sys
 import tomllib
@@ -7,7 +8,16 @@ CONTROL = ["if", "else", "when", "each", "in", "while", "loop", "break", "next",
 DECLARACION = ["use", "pub", "var", "extern", "unsafe", "test", "as"]
 CONSTANTES = ["true", "false", "none", "self"]
 TIPOS = ["Int", "I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64", "F32", "F64", "Bool", "Char", "Text",
-         "List", "Ptr", "Option", "Result"]
+         "List", "Ptr", "Option", "Result", "Map"]
+GRUPOS_VSCODE = [
+    (["if", "else", "when", "each", "in", "while", "loop", "break", "next", "return", "fail"], "keyword.control.hez"),
+    (["use", "extern", "test"], "keyword.other.hez"),
+    (["pub", "var", "unsafe"], "storage.modifier.hez"),
+    (["as"], "keyword.operator.cast.hez"),
+    (["true", "false"], "constant.language.boolean.hez"),
+    (["none"], "constant.language.none.hez"),
+    (["self"], "variable.language.self.hez"),
+]
 
 
 def idiomas():
@@ -54,6 +64,7 @@ def vim():
         "syn region hezInterpolacion matchgroup=hezDelimitador start='{' end='}' contained contains=TOP",
         "syn match hezEscape '\\\\[nrt0\\\\\"{}]\\|\\\\u{[0-9A-Fa-f]\\+}' contained",
         "syn region hezTexto start='\"' skip='\\\\\\\\\\|\\\\\"' end='\"' contains=hezEscape,hezInterpolacion",
+        "syn region hezTexto start='\"\"\"' end='\"\"\"' contains=hezEscape,hezInterpolacion",
         "syn match hezDocumentacion '---\\([^-].*\\)\\?$'",
         "syn match hezComentario '--\\([^-].*\\)\\?$'",
         "syn match hezFuncion '\\<\\h\\w*\\ze!\\?('",
@@ -96,6 +107,9 @@ contexts:
       scope: comment.line.documentation.hez
     - match: '--.*$'
       scope: comment.line.double-dash.hez
+    - match: '\"\"\"'
+      scope: punctuation.definition.string.begin.hez
+      push: texto_largo
     - match: '"'
       scope: punctuation.definition.string.begin.hez
       push: texto
@@ -130,6 +144,17 @@ contexts:
       scope: punctuation.section.interpolation.begin.hez
       push: interpolacion
     - match: '"'
+      scope: punctuation.definition.string.end.hez
+      pop: true
+
+  texto_largo:
+    - meta_scope: string.quoted.triple.hez
+    - match: '\\\\([nrt0\\\\"{{}}]|u\\{{[0-9A-Fa-f]+\\}})'
+      scope: constant.character.escape.hez
+    - match: '\\{{'
+      scope: punctuation.section.interpolation.begin.hez
+      push: interpolacion
+    - match: '\"\"\"'
       scope: punctuation.definition.string.end.hez
       pop: true
 
@@ -214,12 +239,33 @@ def notepad():
 """
 
 
+def vscode():
+    ruta = RAIZ / "editores/vscode/syntaxes/hez.tmLanguage.json"
+    g = json.loads(ruta.read_text(encoding="utf-8"))
+    borde_i, borde_d = "(?<![\\p{L}\\p{N}_.])", "(?![\\p{L}\\p{N}_])"
+    g["repository"]["palabras"] = {"patterns": [
+        {"match": f"{borde_i}(?:{'|'.join(palabras(grupo))}){borde_d}", "name": nombre} for grupo, nombre in GRUPOS_VSCODE
+    ]}
+    g["repository"]["tipos"] = {"patterns": [
+        {"match": f"(?<![\\p{{L}}\\p{{N}}_])(?:{'|'.join(tipos())}){borde_d}", "name": "support.type.primitive.hez"},
+        {"match": "(?<![\\p{L}\\p{N}_])[\\p{Lu}][\\p{L}\\p{N}_]*", "name": "entity.name.type.hez"},
+    ]}
+    largo = json.loads(json.dumps(g["repository"]["textos"]))
+    largo["begin"] = largo["end"] = '"""'
+    largo["name"] = "string.quoted.triple.hez"
+    g["repository"]["textos-largos"] = largo
+    if {"include": "#textos-largos"} not in g["patterns"]:
+        g["patterns"].insert(g["patterns"].index({"include": "#textos"}), {"include": "#textos-largos"})
+    return json.dumps(g, ensure_ascii=False, indent=2) + "\n"
+
+
 ARCHIVOS = {
     "editores/vim/syntax/hez.vim": vim,
     "editores/vim/ftdetect/hez.vim": lambda: "au BufRead,BufNewFile *.hez setfiletype hez\n",
     "editores/vim/ftplugin/hez.vim": lambda: "setlocal commentstring=--\\ %s\nsetlocal expandtab shiftwidth=4 softtabstop=4\n",
     "editores/sublime/HyperEZ.sublime-syntax": sublime,
     "editores/notepad++/HyperEZ.xml": notepad,
+    "editores/vscode/syntaxes/hez.tmLanguage.json": vscode,
 }
 
 

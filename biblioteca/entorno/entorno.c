@@ -27,11 +27,15 @@ enum {
     HEZ_M_TOTAL
 };
 
-static const char *const hez_mensajes[2][HEZ_M_TOTAL] = {
+static const char *const hez_mensajes[6][HEZ_M_TOTAL] = {
     {"out of memory", "byte index %lld out of range (length %lld)", "index %lld out of range (length %lld)",
      "arithmetic overflow", "division by zero", "assertion failed", "FAILED", "%d of %d tests passed"},
     {"sin memoria", "índice de byte %lld fuera de rango (largo %lld)", "índice %lld fuera de rango (largo %lld)",
      "desbordamiento aritmético", "división por cero", "afirmación fallida", "FALLO", "%d de %d pruebas superadas"},
+    {"mémoire insuffisante", "indice d'octet %lld hors limites (longueur %lld)", "indice %lld hors limites (longueur %lld)", "dépassement arithmétique", "division par zéro", "assertion échouée", "ÉCHEC", "%d tests réussis sur %d"},
+    {"sem memória", "índice de byte %lld fora do intervalo (tamanho %lld)", "índice %lld fora do intervalo (tamanho %lld)", "estouro aritmético", "divisão por zero", "afirmação falhou", "FALHOU", "%d de %d testes aprovados"},
+    {"memoria esaurita", "indice di byte %lld fuori intervallo (lunghezza %lld)", "indice %lld fuori intervallo (lunghezza %lld)", "overflow aritmetico", "divisione per zero", "asserzione fallita", "FALLITO", "%d di %d prove superate"},
+    {"kein Speicher mehr", "Byte-Index %lld außerhalb des Bereichs (Länge %lld)", "Index %lld außerhalb des Bereichs (Länge %lld)", "arithmetischer Überlauf", "Division durch null", "Zusicherung fehlgeschlagen", "FEHLGESCHLAGEN", "%d von %d Tests bestanden"},
 };
 
 static const char *hez_m(int id) { return hez_mensajes[hez_idioma][id]; }
@@ -591,7 +595,7 @@ void hez_afirmacion(HezTexto *mensaje, const char *ubicacion) {
 }
 
 void hez_iniciar(int argc, char **argv, int32_t idioma) {
-    hez_idioma = idioma == 1 ? 1 : 0;
+    hez_idioma = idioma >= 0 && idioma < 6 ? idioma : 0;
     hez_argc = argc;
     hez_argv = argv;
 #ifdef _WIN32

@@ -1,6 +1,7 @@
 # Programar en varios idiomas
 
-HyperEZ trae dos idiomas: inglés (`en`) y español (`es`). Cada idioma es un archivo TOML de
+HyperEZ trae seis idiomas: inglés (`en`), español (`es`), francés (`fr`), portugués (`pt`), italiano (`it`) y
+alemán (`de`). Cada idioma es un archivo TOML de
 [`idiomas/`](../idiomas) con tres partes:
 
 - `[keywords]`: las palabras clave (`if` → `si`).
@@ -44,10 +45,42 @@ otro
 otro
 ```
 
+El mismo tipo de programa en francés:
+
+```hez
+#fr
+
+Compte { titulaire: Texte, solde: Entier }
+
+Compte.déposer!(montant: Entier) -> Entier ! Texte {
+    si montant <= 0 { échouer "montant invalide" }
+    moi.solde += montant
+    moi.solde
+}
+
+principal() {
+    var c = Compte(titulaire: "Léa", solde: 10)
+    afficher(c.déposer!(5), c.déposer!(0))
+    chaque n dans [1, 2, 3] {
+        selon n {
+            2 => afficher("deux"),
+            _ => {},
+        }
+    }
+    afficher([3, 1, 2].trié(), "abc".longueur())
+}
+```
+
+```salida
+ok(15) err("montant invalide")
+deux
+[1, 2, 3] 3
+```
+
 ## Cómo se combinan
 
-- Un archivo en español reconoce los nombres en español y también los ingleses. Un archivo en inglés solo
-  reconoce los ingleses.
+- Un archivo en cualquier idioma reconoce los nombres de ese idioma y también los ingleses. Un archivo en inglés
+  solo reconoce los ingleses.
 - Los nombres que define el programa se usan tal como se escribieron, desde cualquier idioma. Un módulo en español
   que exporta `Tarea` se usa como `Tarea` desde un módulo en inglés.
 - Cada palabra clave tiene una forma por idioma, y algunas admiten variantes sin tilde: `según` o `segun`.
@@ -58,47 +91,62 @@ otro
 
 ## Palabras clave
 
-| Inglés | Español |
-|---|---|
-| `use` | `usar` |
-| `pub` | `pub` |
-| `var` | `var` |
-| `if` / `else` | `si` / `sino` |
-| `when` | `según` |
-| `each` … `in` | `cada` … `en` |
-| `while` | `mientras` |
-| `loop` | `repetir` |
-| `break` / `next` | `salir` / `siguiente` |
-| `return` | `devolver` |
-| `fail` | `fallar` |
-| `true` / `false` | `verdadero` / `falso` |
-| `none` | `nada` |
-| `self` | `yo` |
-| `extern` | `externo` |
-| `unsafe` | `inseguro` |
-| `as` | `como` |
-| `test` | `prueba` |
+| Inglés | Español | Francés | Portugués | Italiano | Alemán |
+|---|---|---|---|---|---|
+| `use` | `usar` | `utiliser` | `usar` | `usa` | `nutze` |
+| `pub` | `pub` | `pub` | `pub` | `pub` | `pub` |
+| `var` | `var` | `var` | `var` | `var` | `var` |
+| `if` / `else` | `si` / `sino` | `si` / `sinon` | `se` / `senão` | `se` / `altrimenti` | `wenn` / `sonst` |
+| `when` | `según` | `selon` | `conforme` | `secondo` | `prüfe` |
+| `each` … `in` | `cada` … `en` | `chaque` … `dans` | `cada` … `em` | `ogni` … `in` | `für` … `in` |
+| `while` | `mientras` | `tantque` | `enquanto` | `mentre` | `solange` |
+| `loop` | `repetir` | `boucle` | `repetir` | `ripeti` | `schleife` |
+| `break` / `next` | `salir` / `siguiente` | `sortir` / `suivant` | `parar` / `continuar` | `esci` / `prossimo` | `abbrechen` / `weiter` |
+| `return` | `devolver` | `retourner` | `retornar` | `ritorna` | `zurück` |
+| `fail` | `fallar` | `échouer` | `falhar` | `fallisci` | `scheitern` |
+| `true` / `false` | `verdadero` / `falso` | `vrai` / `faux` | `verdadeiro` / `falso` | `vero` / `falso` | `wahr` / `falsch` |
+| `none` | `nada` | `rien` | `nada` | `niente` | `nichts` |
+| `self` | `yo` | `moi` | `eu` | `io` | `selbst` |
+| `extern` | `externo` | `externe` | `externo` | `esterno` | `extern` |
+| `unsafe` | `inseguro` | `risqué` | `inseguro` | `insicuro` | `unsicher` |
+| `as` | `como` | `comme` | `como` | `come` | `als` |
+| `test` | `prueba` | `test` | `teste` | `prova` | `test` |
+
+Algunas palabras admiten también una forma sin tildes ni diéresis: `segun`, `echouer`, `senao`, `pruefe`, `fuer`,
+`zurueck`.
 
 ## Nombres de la biblioteca
 
-Algunos ejemplos de la tabla `[names]` de [`idiomas/es.toml`](../idiomas/es.toml):
+El español traduce casi toda la biblioteca estándar; el francés, el portugués, el italiano y el alemán traducen los
+nombres más usados (unos 120 cada uno). En cualquier idioma se pueden usar además los nombres ingleses.
 
-| Inglés | Español |
-|---|---|
-| `main`, `print`, `read_line` | `principal`, `escribir`, `leer_linea` |
-| `Int`, `F64`, `Bool`, `Text`, `Char` | `Entero`, `Real`, `Lógico`, `Texto`, `Carácter` |
-| `some`, `ok`, `err` | `algo`, `bien`, `mal` |
-| `len`, `push`, `pop`, `contains` | `largo`, `agregar`, `quitar`, `contiene` |
-| `map`, `filter`, `sorted_by`, `sum` | `mapear`, `filtrar`, `ordenada_por`, `suma` |
-| `Map`, `set`, `get_or` | `Diccionario`, `poner`, `obtener_o` |
-| `std.math`, `std.fs`, `std.os`, `std.time`, `std.random` | `std.matemáticas`, `std.archivos`, `std.sistema`, `std.tiempo`, `std.azar` |
+| Inglés | Español | Francés | Portugués | Italiano | Alemán |
+|---|---|---|---|---|---|
+| `main` | `principal` | `principal` | `principal` | `principale` | `haupt` |
+| `print` | `escribir` | `afficher` | `escrever` | `stampa` | `ausgeben` |
+| `Int` | `Entero` | `Entier` | `Inteiro` | `Intero` | `Ganzzahl` |
+| `Text` | `Texto` | `Texte` | `Texto` | `Testo` | `Text` |
+| `List` | `Lista` | `Liste` | `Lista` | `Lista` | `Liste` |
+| `some` | `algo` | `certain` | `algum` | `qualche` | `etwas` |
+| `ok` | `bien` | `bon` | `sucesso` | `successo` | `erfolg` |
+| `err` | `mal` | `erreur` | `erro` | `errore` | `fehler` |
+| `len` | `largo` | `longueur` | `tamanho` | `lunghezza` | `länge` |
+| `push` | `agregar` | `ajouter` | `adicionar` | `aggiungi` | `anhängen` |
+| `map` | `mapear` | `transformer` | `mapear` | `mappa` | `abbilden` |
+| `filter` | `filtrar` | `filtrer` | `filtrar` | `filtra` | `filtern` |
+| `sort` | `ordenar` | `trier` | `ordenar` | `ordina` | `sortieren` |
+| `math` | `matematicas` | `maths` | `matemática` | `matematica` | `mathe` |
+| `canvas` | `lienzo` | `toile` | `tela` | `tela` | `leinwand` |
+| `window` | `ventana` | `fenêtre` | `janela` | `finestra` | `fenster` |
 
-El servidor de lenguaje también ofrece estos nombres al autocompletar en un archivo en español.
+El servidor de lenguaje también ofrece estos nombres al autocompletar, según el idioma del archivo.
 
 ## Añadir un idioma
 
 1. Copia `idiomas/en.toml` con el código del idioma nuevo y traduce `[keywords]`, `[words]` y `[messages]`.
 2. Añade los nombres que quieras en `[names]`, siempre en la forma `nombre_traducido = "nombre_inglés"`.
-3. Registra el archivo en `compilador/idiomas/src/lib.rs`, junto a `en` y `es`.
-4. `cargo test -p idiomas` comprueba que estén todos los mensajes y que la gramática de VS Code conozca las palabras
+3. Registra el archivo en `compilador/idiomas/src/lib.rs`, junto a los demás, y sus mensajes de ejecución en
+   `biblioteca/entorno/entorno.c`.
+4. Ejecuta `python herramientas/editores/generar.py` para que los editores resalten sus palabras clave.
+5. `cargo test -p idiomas` comprueba que estén todos los mensajes y que la gramática de VS Code conozca las palabras
    clave.

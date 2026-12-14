@@ -12,6 +12,9 @@ contexts:
       scope: comment.line.documentation.hez
     - match: '--.*$'
       scope: comment.line.double-dash.hez
+    - match: '"""'
+      scope: punctuation.definition.string.begin.hez
+      push: texto_largo
     - match: '"'
       scope: punctuation.definition.string.begin.hez
       push: texto
@@ -21,13 +24,13 @@ contexts:
       scope: storage.modifier.attribute.hez
     - match: '\b(0[xX][0-9A-Fa-f_]+|0[bB][01_]+|\d[0-9_]*(\.\d[0-9_]*)?([eE][+-]?\d+)?)\b'
       scope: constant.numeric.hez
-    - match: '\b(siguiente|mientras|devolver|repetir|return|fallar|while|break|según|segun|salir|else|when|each|loop|next|fail|sino|cada|if|in|si|en)\b'
+    - match: '\b(altrimenti|abbrechen|scheitern|siguiente|retourner|continuar|schleife|mientras|devolver|prossimo|fallisci|conforme|enquanto|retornar|solange|zurueck|repetir|tantque|suivant|échouer|echouer|secondo|ritorna|pruefe|weiter|zurück|return|fallar|chaque|boucle|sortir|mentre|ripeti|falhar|sonst|prüfe|while|break|según|segun|salir|sinon|selon|senão|senao|parar|wenn|fuer|else|when|each|loop|next|fail|sino|cada|dans|ogni|esci|für|in|if|si|en|se|em)\b'
       scope: keyword.control.hez
-    - match: '\b(inseguro|externo|extern|unsafe|prueba|test|usar|como|use|pub|var|as)\b'
+    - match: '\b(unsicher|inseguro|utiliser|insicuro|externo|externe|esterno|extern|unsafe|prueba|risqué|nutze|comme|prova|teste|test|usar|como|come|pub|var|als|use|usa|as)\b'
       scope: keyword.other.hez
-    - match: '\b(verdadero|false|falso|true|none|self|nada|yo)\b'
+    - match: '\b(verdadeiro|verdadero|falsch|nichts|selbst|niente|false|falso|wahr|true|none|self|nada|vrai|faux|rien|vero|moi|yo|io|eu)\b'
       scope: constant.language.hez
-    - match: '\b(Resultado|Carácter|Caracter|Puntero|Option|Result|Entero|Lógico|Logico|Opción|Opcion|Texto|Lista|Bool|Char|Text|List|Real|Int|I16|I32|I64|U16|U32|U64|F32|F64|Ptr|I8|U8)\b'
+    - match: '\b(Wahrheitswert|Dictionnaire|Woerterbuch|Diccionario|Wörterbuch|Dizionario|Dicionário|Dicionario|Kommazahl|Resultado|Caractère|Caractere|Carattere|Risultato|Ganzzahl|Ergebnis|Carácter|Caracter|Résultat|Resultat|Booleano|Zeichen|Puntero|Booléen|Booleen|Opzione|Inteiro|Option|Result|Entero|Lógico|Logico|Opción|Opcion|Entier|Intero|Liste|Texto|Lista|Texte|Testo|Reale|Opção|Opcao|Bool|Char|Text|List|Real|Réel|Reel|Int|I16|I32|I64|U16|U32|U64|F32|F64|Ptr|Map|I8|U8)\b'
       scope: storage.type.hez
     - match: '\b[A-Z]\w*\b'
       scope: entity.name.type.hez
@@ -46,6 +49,17 @@ contexts:
       scope: punctuation.section.interpolation.begin.hez
       push: interpolacion
     - match: '"'
+      scope: punctuation.definition.string.end.hez
+      pop: true
+
+  texto_largo:
+    - meta_scope: string.quoted.triple.hez
+    - match: '\\([nrt0\\"{}]|u\{[0-9A-Fa-f]+\})'
+      scope: constant.character.escape.hez
+    - match: '\{'
+      scope: punctuation.section.interpolation.begin.hez
+      push: interpolacion
+    - match: '"""'
       scope: punctuation.definition.string.end.hez
       pop: true
 

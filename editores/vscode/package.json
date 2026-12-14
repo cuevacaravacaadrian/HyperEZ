@@ -2,7 +2,7 @@
   "name": "hyperezprogramminglanguagevscodeextensioneditor",
   "displayName": "HyperEZ",
   "description": "%descripcion%",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "publisher": "hyperez",
   "icon": "imagenes/icono.png",
   "repository": {
@@ -27,7 +27,11 @@
     "hez",
     "español",
     "spanish",
-    "multilingual"
+    "multilingual",
+    "français",
+    "português",
+    "italiano",
+    "deutsch"
   ],
   "main": "./extension.js",
   "activationEvents": [
@@ -178,7 +182,11 @@
           "enum": [
             "",
             "es",
-            "en"
+            "en",
+            "fr",
+            "pt",
+            "it",
+            "de"
           ],
           "markdownDescription": "%config.idioma%"
         },

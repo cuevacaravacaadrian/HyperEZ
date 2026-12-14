@@ -29,12 +29,12 @@ Medido el 13 de diciembre de 2026:
 
 | Programa | HyperEZ (s) | C (s) | Relación |
 |---|---:|---:|---:|
-| criba | 0.217 | 0.172 | 1.27× |
-| diccionario | 0.525 | 0.248 | 2.12× |
-| fibonacci | 0.036 | 0.031 | 1.17× |
-| nbody | 0.532 | 0.304 | 1.75× |
-| ordenar | 0.269 | 0.274 | 0.98× |
-| textos | 0.175 | 0.092 | 1.91× |
+| criba | 0.197 | 0.144 | 1.37× |
+| diccionario | 0.480 | 0.231 | 2.08× |
+| fibonacci | 0.033 | 0.031 | 1.08× |
+| nbody | 0.443 | 0.253 | 1.75× |
+| ordenar | 0.248 | 0.277 | 0.90× |
+| textos | 0.176 | 0.095 | 1.86× |
 
 Una relación de 1,27× significa que HyperEZ tarda un 27 % más que C. Por debajo de 1, HyperEZ es más rápido.
 
@@ -45,8 +45,9 @@ Una relación de 1,27× significa que HyperEZ tarda un 27 % más que C. Por deba
 - `diccionario` compara la tabla hash de la biblioteca estándar, escrita en HyperEZ y genérica, con una tabla
   hecha a medida en C para enteros.
 - `textos` reserva memoria para cada texto y cada trozo, igual que la versión en C. Desde que la interpolación
-  escribe los enteros directamente en el texto final, con una sola reserva, bajó de 2,92× a 1,91×. El resto de la
+  escribe los enteros directamente en el texto final, con una sola reserva, bajó de 2,92× a 1,86×. El resto de la
   diferencia viene del recuento de referencias.
-- `ordenar` usa el ordenamiento por mezcla de `std.list`; la versión en C usa `qsort`.
+- `ordenar` usa el ordenamiento de `std.list`: inserción en tramos de 32 y mezcla ascendente, comparando con `<`
+  sin llamar a un cierre. La versión en C usa `qsort`, que sí llama a una función en cada comparación.
 - En `fibonacci`, clang optimiza la recursión de forma parecida en los dos lados. Ambos tardan unos 30 ms, y una
   parte de ese tiempo es el arranque del proceso.

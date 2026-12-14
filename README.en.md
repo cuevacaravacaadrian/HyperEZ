@@ -21,7 +21,8 @@
 ---
 
 **HyperEZ** is a compiled programming language with inferred static types and a short, readable syntax. You can
-write it **in English or in Spanish**, and both languages mix freely in one project. The compiler produces
+write it **in English, Spanish, French, Portuguese, Italian or German**, and the languages mix freely in one
+project. The compiler produces
 **native executables** through LLVM, with no virtual machine and no garbage collector.
 
 ```hez
@@ -76,8 +77,9 @@ Hola, soy Ana y tengo 31 años
 <td width="50%" valign="top">
 
 **🗣️ Truly multilingual**<br>
-Keywords, standard library and error messages in English and Spanish. One `#es` line switches a file to Spanish.
-A module written in one language can be used from the other.
+Keywords, standard library and error messages in six languages: English, Spanish, French, Portuguese, Italian
+and German. One `#es`, `#fr`, `#pt`, `#it` or `#de` line switches a file's language. A module written in one
+language can be used from any other.
 
 </td>
 <td width="50%" valign="top">
@@ -337,12 +339,12 @@ on Windows 11, with an 11th-gen Intel Core:
 
 | Program | HyperEZ | C | Ratio |
 |---|---:|---:|---:|
-| sort | 0.269 s | 0.274 s | **0.98×** |
-| fibonacci | 0.036 s | 0.031 s | 1.17× |
-| sieve | 0.217 s | 0.172 s | 1.27× |
-| nbody | 0.532 s | 0.304 s | 1.75× |
-| strings | 0.175 s | 0.092 s | 1.91× |
-| hash map | 0.525 s | 0.248 s | 2.12× |
+| sort | 0.248 s | 0.277 s | **0.90×** |
+| fibonacci | 0.033 s | 0.031 s | 1.08× |
+| sieve | 0.197 s | 0.144 s | 1.37× |
+| nbody | 0.443 s | 0.253 s | 1.75× |
+| strings | 0.176 s | 0.095 s | 1.86× |
+| hash map | 0.480 s | 0.231 s | 2.08× |
 
 The ratio is HyperEZ time divided by C time: 1.27× means 27 % slower, and below 1 means faster. Most of the gap
 comes from bounds checks and reference counting, which C does not do. Programs, measuring script and analysis:
@@ -365,7 +367,7 @@ The exact list of what is missing or unverified is in [docs/estado.md](docs/esta
 |---|---|
 | [Getting started](docs/empezar.md) | Installation, first program, packages and VS Code |
 | [The language](docs/lenguaje.md) | Full reference; every example is run by the test suite |
-| [Languages](docs/idiomas.md) | Writing code in English and Spanish, and adding a new language |
+| [Languages](docs/idiomas.md) | Writing code in each of the six languages, and adding a new one |
 | [Standard library](docs/biblioteca/README.md) | Every module, generated with `hez doc std` |
 | [Tools](docs/herramientas.md) | `hez`, formatter, language server, debugger, profiler and extension |
 | [Status and limits](docs/estado.md) | What works, what does not, and where it was tested |
