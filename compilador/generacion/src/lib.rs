@@ -30,6 +30,7 @@ pub struct Opciones {
     pub raiz: Option<std::path::PathBuf>,
     pub depuracion: bool,
     pub perfil: bool,
+    pub aislado: bool,
 }
 
 /// Resultado de la generación: el módulo LLVM y las bibliotecas nativas que necesita.
@@ -118,6 +119,7 @@ declare void @hez_desbordamiento(ptr)
 declare void @hez_division_por_cero(ptr)
 declare void @hez_afirmacion(ptr, ptr)
 declare void @hez_iniciar(i32, ptr, i32)
+declare void @hez_aislar()
 declare void @hez_perfil_iniciar(ptr, i32, i32)
 declare void @hez_perfil_entrar(i32)
 declare void @hez_perfil_salir(i32)
@@ -429,6 +431,9 @@ impl<'p> Generador<'p> {
         let mut e = Emisor::default();
         let idioma = idiomas::indice(&self.opciones.idioma);
         e.linea(format!("call void @hez_iniciar(i32 %argc, ptr %argv, i32 {idioma})"));
+        if self.opciones.aislado {
+            e.linea("call void @hez_aislar()");
+        }
         if self.opciones.perfil {
             let n = e.valor("load i32, ptr @hez.perfil.cantidad");
             e.linea(format!("call void @hez_perfil_iniciar(ptr @hez.perfil.nombres, i32 {n}, i32 {idioma})"));

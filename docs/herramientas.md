@@ -31,6 +31,7 @@ Si no se indica una ruta, se busca un `hez.toml` en la carpeta actual o en las s
 | `--emit-ir` | Conserva el LLVM IR generado junto al ejecutable |
 | `--times` | Muestra el tiempo de cada fase de la compilación |
 | `--profile` | Mide las llamadas y el tiempo de cada función mientras se ejecuta el programa |
+| `--sandbox`, `--aislado` | Compila en modo aislado para ejecutar código ajeno (ver abajo) |
 
 ### Variables de entorno
 
@@ -40,6 +41,23 @@ Si no se indica una ruta, se busca un `hez.toml` en la carpeta actual o en las s
 | `HEZ_CACHE` | Carpeta de la caché de compilación y de las dependencias `git` |
 | `HEZ_IDIOMA` | Idioma de los mensajes |
 | `NO_COLOR` | Desactiva los colores en los mensajes |
+| `HEZ_LIMITE_MEMORIA` | Memoria máxima en MB de un programa aislado (256 por defecto) |
+| `HEZ_LIMITE_CPU` | Segundos de CPU de un programa aislado (10 por defecto) |
+
+### Modo aislado
+
+`hez build --aislado` prepara un programa para ejecutar código que no es de confianza, como hace el bot de Discord
+del proyecto:
+
+- El compilador rechaza `std.fs`, `std.os` y `std.window` (E0312) y los bloques `extern` y `unsafe` (E0313) fuera
+  de la biblioteca estándar.
+- Al arrancar, el programa limita su memoria y su tiempo de CPU (un Job Object en Windows, `setrlimit` en Linux)
+  y no puede crear otros procesos.
+- Solo puede escribir, como mucho, 8 archivos con nombres simples en la carpeta actual, por ejemplo la imagen de
+  `canvas.save_bmp`.
+
+No es una máquina virtual: para un servicio público conviene ejecutarlo además con un usuario sin privilegios o
+dentro de un contenedor.
 
 ### Códigos de salida
 

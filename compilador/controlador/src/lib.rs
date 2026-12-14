@@ -54,6 +54,16 @@ pub fn idioma_mensajes(pedido: Option<&str>, proyecto: &str) -> &'static Idioma 
 
 /// Analiza un proyecto completo con la biblioteca estándar incluida.
 pub fn analizar(proyecto: &Proyecto, textos_abiertos: &[(PathBuf, String)], idioma: Option<&str>) -> Analisis {
+    analizar_con(proyecto, textos_abiertos, idioma, false)
+}
+
+/// Como `analizar`; con `aislado`, el programa no puede tocar archivos, procesos ni código nativo.
+pub fn analizar_con(
+    proyecto: &Proyecto,
+    textos_abiertos: &[(PathBuf, String)],
+    idioma: Option<&str>,
+    aislado: bool,
+) -> Analisis {
     let mut fuentes = Fuentes::nueva();
     let mut arboles = Vec::new();
     let mut modulos = Vec::new();
@@ -83,7 +93,7 @@ pub fn analizar(proyecto: &Proyecto, textos_abiertos: &[(PathBuf, String)], idio
         .zip(&modulos)
         .map(|(a, (ruta, id))| ModuloEntrada { ruta: ruta.clone(), modulo: &a.modulo, idioma: a.idioma, archivo: *id })
         .collect();
-    let (programa, semanticos) = semantica::analizar(&entradas);
+    let (programa, semanticos) = semantica::analizar_con(&entradas, aislado);
     if !diagnosticos.iter().any(|d| d.gravedad == Gravedad::Error) {
         diagnosticos.extend(semanticos);
     } else {
@@ -106,6 +116,7 @@ pub struct OpcionesConstruccion {
     pub salida: Option<PathBuf>,
     pub conservar_ir: bool,
     pub perfil: bool,
+    pub aislado: bool,
 }
 
 pub struct Construccion {
@@ -139,7 +150,7 @@ pub fn construir(
 ) -> Result<(Construccion, Analisis), ErrorConstruccion> {
     let mut tiempos = Vec::new();
     let inicio = Instant::now();
-    let analisis = analizar(proyecto, &[], opciones.idioma.as_deref());
+    let analisis = analizar_con(proyecto, &[], opciones.idioma.as_deref(), opciones.aislado);
     tiempos.push(("analisis", inicio.elapsed().as_secs_f64()));
     if analisis.hay_errores() {
         return Err(ErrorConstruccion::Diagnosticos(analisis.informe(color)));
@@ -164,6 +175,7 @@ pub fn construir(
             raiz: Some(proyecto.raiz.clone()),
             depuracion: !opciones.optimizar,
             perfil: opciones.perfil,
+            aislado: opciones.aislado,
         },
     );
     tiempos.push(("generacion", t.elapsed().as_secs_f64()));

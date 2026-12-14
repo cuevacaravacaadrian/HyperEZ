@@ -190,6 +190,9 @@ impl Comprobador<'_, '_> {
                 hecho(ClaseExpr::Bloque(b), t)
             }
             A::Inseguro(b) => {
+                if self.ctx.restringido(self.modulo) {
+                    self.error("E0313", tramo, &["unsafe"]);
+                }
                 self.inseguro += 1;
                 let b = self.comprobar_bloque(b, esperado);
                 self.inseguro -= 1;

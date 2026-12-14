@@ -46,6 +46,7 @@ Opciones:
   --ir                  conserva el IR de LLVM generado
   --tiempos             muestra el tiempo de cada fase
   --perfil              mide las llamadas y el tiempo de cada función al ejecutar
+  --aislado             sin archivos, procesos ni código nativo, con límites de memoria y CPU
 
 Las órdenes también se aceptan en inglés: new, check, build, run, test, fmt, update, lsp.",
     opcion_desconocida: "opción desconocida",
@@ -92,6 +93,7 @@ Options:
   --emit-ir             keep the generated LLVM IR
   --times               print the time of each phase
   --profile             count calls and time of each function when the program runs
+  --sandbox             no files, processes or native code, with memory and CPU limits
 
 Commands are also accepted in Spanish: nuevo, comprobar, construir, ejecutar, probar, formatear, actualizar, servidor.",
     opcion_desconocida: "unknown option",

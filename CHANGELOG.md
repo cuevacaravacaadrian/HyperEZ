@@ -18,6 +18,12 @@
 - Los valores por defecto de los campos se evalúan en el módulo del tipo y pueden usar sus parámetros genéricos.
 - Un `if … else if …` usado como instrucción ya no exige que las ramas tengan el mismo tipo.
 
+### Herramientas
+- `hez build --aislado` (`--sandbox`): rechaza `std.fs`, `std.os`, `std.window`, `extern` y `unsafe`, y el
+  programa limita su memoria, su CPU, sus procesos y los archivos que escribe. Ver [herramientas](docs/herramientas.md).
+- [`proyectos/externos-relacion/bot-discord`](proyectos/externos-relacion/bot-discord): el bot del servidor de
+  Discord oficial, con un playground que compila HyperEZ en modo aislado.
+
 ### Correcciones
 - `hez run archivo.hez -- args` ya no pasa `--` al programa.
 - `hez fmt` conserva la sangría de un cuerpo `= expresión` partido en dos líneas.

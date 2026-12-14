@@ -614,6 +614,45 @@ void hez_iniciar(int argc, char **argv, int32_t idioma) {
     setvbuf(stdout, bufer, _IOFBF, sizeof bufer);
 }
 
+int hez_aislado = 0;
+
+static int64_t hez_limite(const char *nombre, int64_t defecto) {
+    const char *v = getenv(nombre);
+    if (!v || !*v) return defecto;
+    int64_t n = strtoll(v, NULL, 10);
+    return n > 0 ? n : defecto;
+}
+
+void hez_aislar(void) {
+    hez_aislado = 1;
+    int64_t memoria = hez_limite("HEZ_LIMITE_MEMORIA", 256) * 1024 * 1024;
+    int64_t cpu = hez_limite("HEZ_LIMITE_CPU", 10);
+#ifdef _WIN32
+    HANDLE trabajo = CreateJobObjectW(NULL, NULL);
+    if (trabajo) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION info;
+        memset(&info, 0, sizeof info);
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_PROCESS_TIME |
+                                                JOB_OBJECT_LIMIT_ACTIVE_PROCESS | JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
+        info.BasicLimitInformation.ActiveProcessLimit = 1;
+        info.BasicLimitInformation.PerProcessUserTimeLimit.QuadPart = cpu * 10000000LL;
+        info.ProcessMemoryLimit = (SIZE_T)memoria;
+        if (SetInformationJobObject(trabajo, JobObjectExtendedLimitInformation, &info, sizeof info))
+            AssignProcessToJobObject(trabajo, GetCurrentProcess());
+    }
+#else
+    struct rlimit r;
+    r.rlim_cur = r.rlim_max = (rlim_t)memoria;
+    setrlimit(RLIMIT_AS, &r);
+    r.rlim_cur = r.rlim_max = (rlim_t)cpu;
+    setrlimit(RLIMIT_CPU, &r);
+    r.rlim_cur = r.rlim_max = (rlim_t)(16 * 1024 * 1024);
+    setrlimit(RLIMIT_FSIZE, &r);
+    r.rlim_cur = r.rlim_max = 0;
+    setrlimit(RLIMIT_CORE, &r);
+#endif
+}
+
 void hez_terminar(void) { fflush(stdout); }
 
 void hez_resumen_pruebas(int32_t superadas, int32_t total) {

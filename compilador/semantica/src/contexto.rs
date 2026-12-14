@@ -63,6 +63,7 @@ pub(crate) struct Contexto<'a> {
     pub pendientes: Vec<Pendiente<'a>>,
     pub genericos_tipo: HashMap<IdTipo, Vec<String>>,
     pub parametros_tipo: HashMap<IdTipo, (usize, &'a [sintaxis::ParamGenerico])>,
+    pub aislado: bool,
 }
 
 impl<'a> Contexto<'a> {
@@ -116,6 +117,11 @@ impl<'a> Contexto<'a> {
 
     pub fn nombre_canonico<'b>(&'b self, modulo: usize, nombre: &'b str) -> &'b str {
         self.modulos[modulo].idioma.canonico(nombre).unwrap_or(nombre)
+    }
+
+    /// Indica si el módulo es código del usuario y el análisis es aislado.
+    pub fn restringido(&self, modulo: usize) -> bool {
+        self.aislado && !self.modulos[modulo].ruta.starts_with("std")
     }
 
     pub fn modulo_por_ruta(&self, ruta: &str) -> Option<usize> {

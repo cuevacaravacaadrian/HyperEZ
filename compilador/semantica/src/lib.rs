@@ -22,9 +22,18 @@ use tipos::Tipo;
 /// Módulos de la biblioteca estándar cuyos elementos públicos están disponibles sin `use`.
 pub const PRELUDIO: &[&str] = &["std.core", "std.text", "std.list", "std.map"];
 
+/// Módulos que el código del usuario no puede usar en modo aislado: tocan archivos, procesos o ventanas.
+pub const AISLADOS: &[&str] = &["std.fs", "std.os", "std.window"];
+
 /// Analiza un programa completo. El primer módulo es la raíz, donde se busca `main`.
 pub fn analizar(entradas: &[ModuloEntrada<'_>]) -> (Programa, Vec<Diagnostico>) {
+    analizar_con(entradas, false)
+}
+
+/// Como `analizar`; con `aislado`, el código del usuario no puede usar `extern`, `unsafe` ni los módulos de `AISLADOS`.
+pub fn analizar_con(entradas: &[ModuloEntrada<'_>], aislado: bool) -> (Programa, Vec<Diagnostico>) {
     let mut ctx = Contexto::nuevo(entradas);
+    ctx.aislado = aislado;
     let recoleccion = ctx.recolectar();
     ctx.resolver_usos();
     let nucleos: Vec<usize> = PRELUDIO.iter().filter_map(|r| ctx.modulo_por_ruta(r)).collect();

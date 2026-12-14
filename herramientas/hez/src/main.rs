@@ -34,6 +34,7 @@ struct Argumentos {
     tiempos: bool,
     comprobar_formato: bool,
     perfil: bool,
+    aislado: bool,
     resto: Vec<String>,
 }
 
@@ -50,6 +51,7 @@ fn leer_argumentos() -> Result<Argumentos, String> {
         tiempos: false,
         comprobar_formato: false,
         perfil: false,
+        aislado: false,
         resto: Vec::new(),
     };
     while let Some(x) = entrada.next() {
@@ -68,6 +70,7 @@ fn leer_argumentos() -> Result<Argumentos, String> {
             "--emit-ir" | "--ir" => a.conservar_ir = true,
             "--times" | "--tiempos" => a.tiempos = true,
             "--profile" | "--perfil" => a.perfil = true,
+            "--sandbox" | "--aislado" => a.aislado = true,
             "--check" | "--comprobar" => a.comprobar_formato = true,
             "--stdio" => {}
             "--target" | "--objetivo" => a.objetivo = Some(entrada.next().ok_or(format!("{x} <triple>"))?),
@@ -177,7 +180,7 @@ fn comprobar(a: &Argumentos) -> ExitCode {
         }
     };
     let t = textos::del_paquete(a.idioma.as_deref(), &proyecto.idioma);
-    let analisis = controlador::analizar(&proyecto, &[], a.idioma.as_deref());
+    let analisis = controlador::analizar_con(&proyecto, &[], a.idioma.as_deref(), a.aislado);
     eprint!("{}", analisis.informe(color()));
     if analisis.hay_errores() {
         ExitCode::FAILURE
@@ -204,6 +207,7 @@ fn construir(a: &Argumentos, pruebas: bool) -> Result<controlador::Construccion,
         salida: a.salida.clone(),
         conservar_ir: a.conservar_ir,
         perfil: a.perfil,
+        aislado: a.aislado,
     };
     match controlador::construir(&proyecto, &opciones, color()) {
         Ok((c, analisis)) => {

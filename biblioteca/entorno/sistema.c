@@ -67,9 +67,25 @@ static FILE *hez_abrir(HezTexto *ruta, const char *modo) { return fopen(ruta->da
 static int hez_estado(HezTexto *ruta, struct stat *st) { return stat(ruta->datos, st); }
 #endif
 
+static int hez_archivos_aislados = 0;
+
+static int hez_nombre_aislado(HezTexto *ruta) {
+    if (ruta->largo > 64 || ruta->datos[0] == '.') return 0;
+    for (int64_t i = 0; i < ruta->largo; i++) {
+        char c = ruta->datos[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '-' || c == '.'))
+            return 0;
+    }
+    return 1;
+}
+
 FILE *hez_abrir_archivo(HezTexto *ruta, int32_t escribir) {
     if (ruta->largo == 0) {
         errno = ENOENT;
+        return NULL;
+    }
+    if (hez_aislado && (!hez_nombre_aislado(ruta) || (escribir && ++hez_archivos_aislados > 8))) {
+        errno = EACCES;
         return NULL;
     }
 #ifdef _WIN32

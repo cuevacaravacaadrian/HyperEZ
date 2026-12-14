@@ -1,0 +1,19 @@
+{
+  "name": "hyperez-bot",
+  "version": "1.0.0",
+  "description": "Bot oficial del servidor de Discord de HyperEZ",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test pruebas/"
+  },
+  "license": "MIT OR Apache-2.0",
+  "dependencies": {
+    "discord.js": "^14.28.1"
+  }
+}

@@ -111,6 +111,7 @@ impl<'a> Contexto<'a> {
             pendientes: Vec::new(),
             genericos_tipo: HashMap::new(),
             parametros_tipo: HashMap::new(),
+            aislado: false,
         }
     }
 
@@ -194,6 +195,9 @@ impl<'a> Contexto<'a> {
                         r.constantes.push(ConstantePendiente { global: id, modulo: m, ast: c });
                     }
                     ClaseElemento::Externo(ext) => {
+                        if self.restringido(m) {
+                            self.error("E0313", el.tramo, &["extern"]);
+                        }
                         for (f, tramo, atributos) in &ext.funciones {
                             let id = IdFuncion(self.programa.funciones.len() as u32);
                             let fun = funcion_vacia(f.nombre.texto.clone(), ruta.clone(), *tramo, el.publico);
@@ -252,6 +256,10 @@ impl<'a> Contexto<'a> {
                     self.error("E0303", tramo, &[&ruta]);
                     continue;
                 };
+                if self.restringido(m) && crate::AISLADOS.contains(&self.modulos[destino].ruta.as_str()) {
+                    let destino_ruta = self.modulos[destino].ruta.clone();
+                    self.error("E0312", tramo, &[&destino_ruta]);
+                }
                 if let Some(nombre) = elemento {
                     self.importar_elemento(m, destino, &nombre, uso.alias.as_ref(), el.publico);
                     continue;
