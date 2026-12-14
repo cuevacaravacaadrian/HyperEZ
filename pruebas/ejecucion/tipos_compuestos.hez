@@ -1,0 +1,31 @@
+Point { x: Int, y: Int }
+
+Shape {
+    | dot
+    | circle(r: F64)
+}
+
+ORIGIN = Point(x: 0, y: 0)
+CORNERS = [Point(x: 1, y: 1), Point(x: -1, y: 2)]
+PAIR = (1, "one")
+UNIT = Shape.circle(r: 1.5)
+SMALL = 0.5 <= 1.0 && 2.0 != 3.0
+
+Stack[T] { items: [T] = [] }
+
+Stack.push!(x: T) { self.items.push!(x) }
+
+Queue[T] { front: Stack[T] = Stack[T](), back: Stack[T] = Stack(), size: Int = 0 }
+
+main() {
+    print(ORIGIN, CORNERS.len(), PAIR.1, UNIT, SMALL)
+    var q = Queue[Text](size: 1)
+    q.front.push!("a")
+    print(q.front.items, q.back.items, q.size)
+    parse = (t: Text) -> Int ! Text => t.to_int() else fail "bad {t}"
+    print(parse("4"), parse("x"))
+    each i in 0..2 {
+        if i == 0 { write("zero ") } else if i == 1 { 5 } else { "two" }
+    }
+    print("")
+}

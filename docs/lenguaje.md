@@ -76,6 +76,25 @@ main() {
 braces: { and }
 ```
 
+Un texto entre comillas triples puede ocupar varias líneas. Se quita el salto que sigue a las comillas de
+apertura, la última línea si solo tiene espacios y, de cada línea, tanta sangría como tenga el cierre `"""`:
+
+```hez
+main() {
+    name = "Ada"
+    card = """
+        Name: {name}
+          "quoted" text
+        """
+    print(card)
+}
+```
+
+```salida
+Name: Ada
+  "quoted" text
+```
+
 `len()` y `slice(desde, hasta)` trabajan con bytes UTF-8. Para trabajar con caracteres, usa `chars()` y
 `char_count()`.
 
@@ -147,6 +166,19 @@ main() {
 2
 ```
 
+El tipo de retorno de un cierre se puede escribir tras los parámetros. Así un cierre puede usar `fail` o `?`:
+
+```hez
+main() {
+    parse = (t: Text) -> Int ! Text => t.to_int() else fail "not a number: {t}"
+    print(parse("7"), parse("x"))
+}
+```
+
+```salida
+ok(7) err("not a number: x")
+```
+
 Un cierre copia las variables que usa en el momento de crearse. Si captura una variable `var`, esa copia es estado
 propio del cierre y persiste entre llamadas.
 
@@ -213,6 +245,10 @@ main() {
 ```salida
 Point(x: 11, y: 0) 11
 ```
+
+Las constantes pueden ser registros, tuplas, listas y variantes, siempre que todo su contenido se conozca al
+compilar: `ORIGIN = Point(x: 0, y: 0)`. Los valores por defecto de los campos se evalúan en el módulo donde se
+declara el tipo y pueden usar sus parámetros genéricos: `Queue[T] { items: Stack[T] = Stack[T]() }`.
 
 Los métodos se declaran como `Tipo.nombre()` y reciben `self`. Un método que modifica `self` lleva `!` en su nombre,
 tanto al declararlo como al llamarlo. Así, en cada llamada se ve qué cambia.

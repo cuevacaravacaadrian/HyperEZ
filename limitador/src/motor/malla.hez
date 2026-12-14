@@ -1,0 +1,128 @@
+#es
+
+usar std.matemáticas como m
+usar motor.vec.{Vec3, vec3}
+
+--- Un triángulo de la malla: tres índices de vértice y su color.
+pub Cara { pub a: Entero, pub b: Entero, pub c: Entero, pub color: Entero }
+
+--- Malla de triángulos con las caras orientadas hacia fuera en sentido antihorario.
+pub Malla { pub nombre: Texto, pub vertices: [Vec3] = [], pub caras: [Cara] = [] }
+
+pub Malla.triangulos() -> Entero = yo.caras.largo()
+
+pub Malla.cuadrilatero!(a: Entero, b: Entero, c: Entero, d: Entero, color: Entero) {
+    yo.caras.agregar!(Cara(a: a, b: b, c: c, color: color))
+    yo.caras.agregar!(Cara(a: a, b: c, c: d, color: color))
+}
+
+--- Radio de la esfera que contiene todos los vértices.
+pub Malla.radio() -> Real = yo.vertices.plegar(0.0, (r, v) => máximo(r, v.length()))
+
+pub cubo(lado: Real, colores: [Entero]) -> Malla {
+    h = lado / 2.0
+    var malla = Malla(nombre: "cubo")
+    cada z en [-h, h] {
+        cada y en [-h, h] {
+            cada x en [-h, h] { malla.vertices.agregar!(vec3(x, y, z)) }
+        }
+    }
+    color = (i: Entero) => colores[i % colores.largo()]
+    malla.cuadrilatero!(0, 2, 3, 1, color(0))
+    malla.cuadrilatero!(4, 5, 7, 6, color(1))
+    malla.cuadrilatero!(0, 1, 5, 4, color(2))
+    malla.cuadrilatero!(2, 6, 7, 3, color(3))
+    malla.cuadrilatero!(0, 4, 6, 2, color(4))
+    malla.cuadrilatero!(1, 3, 7, 5, color(5))
+    malla
+}
+
+pub esfera(radio: Real, anillos: Entero, segmentos: Entero, color: (Real, Real) -> Entero) -> Malla {
+    var malla = Malla(nombre: "esfera")
+    cada i en 0..anillos {
+        fi = m.PI * i como Real / anillos como Real
+        cada j en 0..<segmentos {
+            te = m.TAU * j como Real / segmentos como Real
+            malla.vertices.agregar!(vec3(radio * m.seno(fi) * m.coseno(te), radio * m.coseno(fi), radio * m.seno(fi) * m.seno(te)))
+        }
+    }
+    cada i en 0..<anillos {
+        cada j en 0..<segmentos {
+            a = i * segmentos + j
+            b = i * segmentos + (j + 1) % segmentos
+            malla.cuadrilatero!(a, b, b + segmentos, a + segmentos, color(i como Real / anillos como Real, j como Real / segmentos como Real))
+        }
+    }
+    malla
+}
+
+pub toro(mayor: Real, menor: Real, n: Entero, k: Entero, claro: Entero, oscuro: Entero) -> Malla {
+    var malla = Malla(nombre: "toro")
+    cada i en 0..<n {
+        u = m.TAU * i como Real / n como Real
+        cada j en 0..<k {
+            v = m.TAU * j como Real / k como Real
+            r = mayor + menor * m.coseno(v)
+            malla.vertices.agregar!(vec3(r * m.coseno(u), menor * m.seno(v), r * m.seno(u)))
+        }
+    }
+    cada i en 0..<n {
+        cada j en 0..<k {
+            a = i * k + j
+            b = ((i + 1) % n) * k + j
+            c = ((i + 1) % n) * k + (j + 1) % k
+            d = i * k + (j + 1) % k
+            malla.cuadrilatero!(a, d, c, b, si (i + j) % 2 == 0 { claro } sino { oscuro })
+        }
+    }
+    malla
+}
+
+--- Rejilla de `n` × `n` vértices en el plano XZ, con la altura que da `altura` en cada punto.
+pub rejilla(n: Entero, tam: Real, altura: (Real, Real) -> Real, color: (Real) -> Entero) -> Malla {
+    var malla = Malla(nombre: "terreno")
+    paso = tam / (n - 1) como Real
+    cada fila en 0..<n {
+        cada col en 0..<n {
+            x = col como Real * paso - tam / 2.0
+            z = fila como Real * paso - tam / 2.0
+            malla.vertices.agregar!(vec3(x, altura(x, z), z))
+        }
+    }
+    cada fila en 0..<(n - 1) {
+        cada col en 0..<(n - 1) {
+            a = fila * n + col
+            b = a + 1
+            c = a + n + 1
+            d = a + n
+            media = (malla.vertices[a].y + malla.vertices[b].y + malla.vertices[c].y + malla.vertices[d].y) / 4.0
+            malla.cuadrilatero!(a, d, c, b, color(media))
+        }
+    }
+    malla
+}
+
+prueba "un cubo tiene 12 triángulos y 8 vértices" {
+    c = cubo(2.0, [1, 2, 3])
+    afirmar(c.triangulos() == 12 && c.vertices.largo() == 8)
+    afirmar((c.radio() - m.raíz(3.0)).absoluto() < 0.0001)
+}
+
+prueba "las caras del cubo miran hacia fuera" {
+    c = cubo(2.0, [1])
+    cada cara en c.caras {
+        a = c.vertices[cara.a]
+        b = c.vertices[cara.b]
+        d = c.vertices[cara.c]
+        normal = b.sub(a).cross(d.sub(a))
+        centro = a.add(b).add(d).scale(1.0 / 3.0)
+        afirmar(normal.dot(centro) > 0.0, "cara hacia dentro: {cara}")
+    }
+}
+
+prueba "esfera y toro cerrados" {
+    e = esfera(1.0, 8, 12, (_, _) => 0)
+    afirmar(e.triangulos() == 8 * 12 * 2)
+    t = toro(2.0, 0.5, 10, 6, 0, 1)
+    afirmar(t.triangulos() == 120 && t.vertices.largo() == 60)
+}

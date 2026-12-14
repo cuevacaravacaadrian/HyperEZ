@@ -1,0 +1,83 @@
+#es
+
+usar std.lienzo
+
+--- Componentes rojo, verde y azul de un color `0xRRGGBB`.
+pub rojo(c: Entero) -> Entero = (c >> 16) & 255
+pub verde(c: Entero) -> Entero = (c >> 8) & 255
+pub azul(c: Entero) -> Entero = c & 255
+
+--- Multiplica el brillo de un color por `k` (0 apaga, 1 lo deja igual).
+pub sombrear(c: Entero, k: Real) -> Entero {
+    f = limitar((k * 256.0) como Entero, 0, 512)
+    r = mínimo((rojo(c) * f) >> 8, 255)
+    g = mínimo((verde(c) * f) >> 8, 255)
+    b = mínimo((azul(c) * f) >> 8, 255)
+    (r << 16) | (g << 8) | b
+}
+
+--- Mezcla dos colores: `t` = 0 da `a` y `t` = 1 da `b`.
+pub mezclar(a: Entero, b: Entero, t: Real) -> Entero {
+    k = limitar((t * 256.0) como Entero, 0, 256)
+    r = (rojo(a) * (256 - k) + rojo(b) * k) >> 8
+    g = (verde(a) * (256 - k) + verde(b) * k) >> 8
+    z = (azul(a) * (256 - k) + azul(b) * k) >> 8
+    (r << 16) | (g << 8) | z
+}
+
+--- Suma dos colores canal a canal, saturando en 255.
+pub sumar(a: Entero, b: Entero) -> Entero {
+    r = mínimo(rojo(a) + rojo(b), 255)
+    g = mínimo(verde(a) + verde(b), 255)
+    z = mínimo(azul(a) + azul(b), 255)
+    (r << 16) | (g << 8) | z
+}
+
+--- Color a partir de tono (0 a 360), saturación y valor (0 a 1).
+pub hsv(tono: Real, saturacion: Real, valor: Real) -> Entero {
+    var h = tono
+    mientras h < 0.0 { h += 360.0 }
+    mientras h >= 360.0 { h -= 360.0 }
+    c = valor * saturacion
+    sector = h / 60.0
+    resto = sector - (sector como Entero / 2 * 2) como Real
+    x = c * (1.0 - (resto - 1.0).absoluto())
+    m = valor - c
+    t = según sector como Entero {
+        0 => (c, x, 0.0),
+        1 => (x, c, 0.0),
+        2 => (0.0, c, x),
+        3 => (0.0, x, c),
+        4 => (x, 0.0, c),
+        sino => (c, 0.0, x),
+    }
+    lienzo.rgb(((t.0 + m) * 255.0) como Entero, ((t.1 + m) * 255.0) como Entero, ((t.2 + m) * 255.0) como Entero)
+}
+
+--- Paleta de colores interpolada entre puntos fijos.
+pub Paleta { pub paradas: [Entero] }
+
+pub Paleta.en(t: Real) -> Entero {
+    n = yo.paradas.largo()
+    si n == 0 { devolver 0 }
+    si n == 1 || t <= 0.0 { devolver yo.paradas[0] }
+    si t >= 1.0 { devolver yo.paradas[n - 1] }
+    pos = t * (n - 1) como Real
+    i = pos como Entero
+    mezclar(yo.paradas[i], yo.paradas[i + 1], pos - i como Real)
+}
+
+--- Tabla precalculada de `n` colores de una paleta.
+pub Paleta.tabla(n: Entero) -> [Entero] = lista_rango(0, n).mapear((i) => yo.en(i como Real / (n - 1) como Real))
+
+prueba "sombrear conserva el negro y satura" {
+    afirmar(sombrear(0, 2.0) == 0)
+    afirmar(sombrear(0xffffff, 2.0) == 0xffffff)
+    afirmar(sombrear(0x804020, 0.5) == 0x402010)
+}
+
+prueba "hsv da los primarios" {
+    afirmar(hsv(0.0, 1.0, 1.0) == 0xff0000)
+    afirmar(hsv(120.0, 1.0, 1.0) == 0x00ff00)
+    afirmar(hsv(240.0, 1.0, 1.0) == 0x0000ff)
+}

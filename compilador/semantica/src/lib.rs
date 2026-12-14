@@ -198,6 +198,9 @@ pub fn plegar(e: &Expr, programa: &Programa) -> Option<Expr> {
                         OpBinario::Igual => ClaseExpr::Logico(x == y),
                         OpBinario::Menor => ClaseExpr::Logico(x < y),
                         OpBinario::Mayor => ClaseExpr::Logico(x > y),
+                        OpBinario::Distinto => ClaseExpr::Logico(x != y),
+                        OpBinario::MenorIgual => ClaseExpr::Logico(x <= y),
+                        OpBinario::MayorIgual => ClaseExpr::Logico(x >= y),
                         _ => return None,
                     })
                 }
@@ -213,6 +216,22 @@ pub fn plegar(e: &Expr, programa: &Programa) -> Option<Expr> {
                 }
                 _ => None,
             }
+        }
+        ClaseExpr::Construir(campos) => {
+            let campos = campos.iter().map(|c| plegar(c, programa)).collect::<Option<Vec<_>>>()?;
+            hecho(ClaseExpr::Construir(campos))
+        }
+        ClaseExpr::Tupla(campos) => {
+            let campos = campos.iter().map(|c| plegar(c, programa)).collect::<Option<Vec<_>>>()?;
+            hecho(ClaseExpr::Tupla(campos))
+        }
+        ClaseExpr::Lista(elementos) => {
+            let elementos = elementos.iter().map(|c| plegar(c, programa)).collect::<Option<Vec<_>>>()?;
+            hecho(ClaseExpr::Lista(elementos))
+        }
+        ClaseExpr::Variante { variante, campos } => {
+            let campos = campos.iter().map(|c| plegar(c, programa)).collect::<Option<Vec<_>>>()?;
+            hecho(ClaseExpr::Variante { variante: *variante, campos })
         }
         _ => None,
     }

@@ -1,0 +1,79 @@
+#es
+
+pub AYUDA = """
+    Limitador: lleva HyperEZ al límite.
+
+    Uso: hez run limitador [-- opciones]
+
+      --demo <segundos>     recorre todas las escenas y sale
+      --sin-ventana         dibuja sin ventana y mide cada escena
+      --fotogramas <n>      fotogramas por escena sin ventana (por defecto 120)
+      --capturas <carpeta>  guarda fotogramas en BMP (con --sin-ventana)
+      --cada <n>            guarda uno de cada n fotogramas (por defecto 1)
+      --estres              pone todas las escenas al máximo
+      --ayuda               muestra esta ayuda
+    """
+
+--- Opciones de la línea de órdenes.
+pub Opciones {
+    pub demo: Real = 0.0,
+    pub sin_ventana: Lógico = falso,
+    pub fotogramas: Entero = 120,
+    pub carpeta: Texto = "",
+    pub intervalo: Entero = 1,
+    pub ayuda: Lógico = falso,
+    pub estres: Lógico = falso,
+}
+
+entero_positivo(texto: Texto, nombre: Texto) -> Entero ! Texto {
+    n = texto.a_entero() sino fallar "{nombre} necesita un número: «{texto}»"
+    si n < 1 { fallar "{nombre} debe ser mayor que cero" }
+    n
+}
+
+--- Interpreta los argumentos del programa.
+pub leer(args: [Texto]) -> Opciones ! Texto {
+    var op = Opciones()
+    var i = 0
+    valor = (i: Entero) -> Texto ! Texto => args.obtener(i + 1) sino fallar "falta el valor de {args[i]}"
+    mientras i < args.largo() {
+        según args[i] {
+            "--demo" => {
+                op.demo = valor(i)?.a_real() sino fallar "--demo necesita segundos"
+                i += 1
+            },
+            "--sin-ventana" => op.sin_ventana = verdadero,
+            "--fotogramas" => {
+                op.fotogramas = entero_positivo(valor(i)?, "--fotogramas")?
+                i += 1
+            },
+            "--capturas" => {
+                op.carpeta = valor(i)?
+                i += 1
+            },
+            "--cada" => {
+                op.intervalo = entero_positivo(valor(i)?, "--cada")?
+                i += 1
+            },
+            "--estres" => op.estres = verdadero,
+            "--ayuda" => op.ayuda = verdadero,
+            "-h" => op.ayuda = verdadero,
+            otro => fallar "opción desconocida: {otro}",
+        }
+        i += 1
+    }
+    op
+}
+
+prueba "opciones por defecto y completas" {
+    afirmar(leer([]).desenvolver().fotogramas == 120)
+    op = leer(["--sin-ventana", "--fotogramas", "5", "--capturas", "c", "--cada", "2", "--demo", "1.5"]).desenvolver()
+    afirmar(op.sin_ventana && op.fotogramas == 5 && op.carpeta == "c" && op.intervalo == 2 && op.demo == 1.5)
+}
+
+prueba "opciones erróneas" {
+    afirmar(leer(["--fotogramas"]).es_mal())
+    afirmar(leer(["--fotogramas", "cero"]).es_mal())
+    afirmar(leer(["--fotogramas", "0"]).es_mal())
+    afirmar(leer(["--nada"]).error() == algo("opción desconocida: --nada"))
+}

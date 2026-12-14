@@ -54,7 +54,9 @@ fn leer_argumentos() -> Result<Argumentos, String> {
     };
     while let Some(x) = entrada.next() {
         if canonica(&a.orden) == "run" && a.posicionales.iter().any(|p| p.ends_with(".hez")) {
-            a.resto.push(x);
+            if x != "--" {
+                a.resto.push(x);
+            }
             a.resto.extend(entrada.by_ref());
             break;
         }

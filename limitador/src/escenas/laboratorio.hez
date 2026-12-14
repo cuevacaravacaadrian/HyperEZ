@@ -1,0 +1,137 @@
+#es
+
+usar std.lienzo.{Lienzo}
+usar std.tiempo
+usar std.azar
+usar std.archivos
+usar std.matemáticas como m
+usar motor.color
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+usar sistemas.datos
+
+--- Una prueba de rendimiento: nombre, trabajo y resultado medido.
+pub Prueba {
+    pub nombre: Texto,
+    pub trabajo: () -> Texto,
+    pub ms: Real = -1.0,
+    pub resultado: Texto = "",
+}
+
+--- Ejecuta pruebas de todo el lenguaje, una por fotograma, y dibuja sus tiempos.
+pub Laboratorio {
+    area: Area,
+    pub pruebas: [Prueba] = [],
+    pub indice: Entero = 0,
+    pub vueltas: Entero = 0,
+    tamano: Real = 1.0,
+    informe: Texto = "",
+}
+
+pub nuevo(area: Area) -> Laboratorio {
+    var lab = Laboratorio(area: area)
+    lab.preparar!()
+    lab
+}
+
+pub Laboratorio.nombre() -> Texto = "Laboratorio"
+
+pub Laboratorio.terminado() -> Lógico = yo.indice >= yo.pruebas.largo()
+
+pub Laboratorio.total_ms() -> Real = yo.pruebas.filtrar((p) => p.ms >= 0.0).plegar(0.0, (s, p) => s + p.ms)
+
+pub Laboratorio.estadisticas() -> [Texto] = [
+    "pruebas: {yo.indice} de {yo.pruebas.largo()}",
+    "total: {yo.total_ms().con_decimales(1)} ms",
+    "vueltas: {yo.vueltas}",
+]
+
+Laboratorio.preparar!() {
+    k = yo.tamano
+    n = (k * 200000.0) como Entero
+    yo.pruebas = [
+        Prueba(nombre: "ordenar {miles(n)} enteros", trabajo: () => datos.ordenar(n)),
+        Prueba(nombre: "diccionario {miles(n / 2)} claves", trabajo: () => datos.diccionario(n / 2)),
+        Prueba(nombre: "texto: {miles(n / 4)} trozos", trabajo: () => datos.texto(n / 4)),
+        Prueba(nombre: "cierres map/filter/fold", trabajo: () => datos.cierres(n * 2)),
+        Prueba(nombre: "recursión fib({datos.FIB_BASE + (k * 2.0) como Entero})", trabajo: () => datos.fibonacci(datos.FIB_BASE + (k * 2.0) como Entero)),
+        Prueba(nombre: "criba de {miles(n * 5)}", trabajo: () => datos.criba(n * 5)),
+        Prueba(nombre: "genéricos: pila y cola", trabajo: () => datos.genericos(n)),
+        Prueba(nombre: "resultados y errores", trabajo: () => datos.errores(n / 10)),
+        Prueba(nombre: "elecciones y patrones", trabajo: () => datos.patrones(n)),
+        Prueba(nombre: "reales: n-cuerpos", trabajo: () => datos.cuerpos((k * 20000.0) como Entero)),
+        Prueba(nombre: "matrices {(k * 120.0) como Entero}²", trabajo: () => datos.matrices((k * 120.0) como Entero)),
+        Prueba(nombre: "archivos: escribir y leer", trabajo: () => datos.ficheros((k * 300.0) como Entero)),
+    ]
+    yo.indice = 0
+}
+
+--- Ejecuta la siguiente prueba pendiente.
+pub Laboratorio.paso!() {
+    si yo.terminado() { devolver }
+    reloj = tiempo.cronómetro()
+    p = yo.pruebas[yo.indice]
+    resultado = p.trabajo()
+    yo.pruebas[yo.indice].ms = reloj.transcurrido_ms()
+    yo.pruebas[yo.indice].resultado = resultado
+    yo.indice += 1
+    si yo.terminado() {
+        yo.vueltas += 1
+        yo.informe = yo.texto_informe()
+    }
+}
+
+pub Laboratorio.texto_informe() -> Texto {
+    var lineas = ["# Informe del laboratorio de HyperEZ", ""]
+    cada p en yo.pruebas {
+        lineas.agregar!("{p.nombre.rellenar_final(34, ' ')} {p.ms.con_decimales(2).rellenar_inicio(10, ' ')} ms   {p.resultado}")
+    }
+    lineas.agregar!("")
+    lineas.agregar!("total: {yo.total_ms().con_decimales(2)} ms")
+    unir(lineas, "\n")
+}
+
+pub Laboratorio.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    yo.paso!()
+    a = yo.area
+    l.rectángulo!(a.x, a.y, a.w, a.h, w.FONDO)
+    l.poner_texto!(a.x + 16, a.y + 14, "Laboratorio de rendimiento", w.ACENTO, 2)
+    l.poner_texto!(a.x + 16, a.y + 38, "Cada prueba ejercita una parte del lenguaje y de su biblioteca.", w.APAGADO, 1)
+    peor = máximo(yo.pruebas.plegar(0.0, (s, p) => máximo(s, p.ms)), 1.0)
+    cada i, p en yo.pruebas {
+        y = a.y + 62 + i * 38
+        l.poner_texto!(a.x + 16, y, p.nombre, w.TEXTO, 1)
+        si p.ms >= 0.0 {
+            t = p.ms / peor
+            ancho = máximo((t * (a.w - 230) como Real) como Entero, 2)
+            c = color.mezclar(w.ACENTO, w.PELIGRO, t)
+            l.rectángulo!(a.x + 16, y + 13, ancho, 10, c)
+            l.poner_texto!(a.x + 24 + ancho, y + 14, "{p.ms.con_decimales(1)} ms", w.TEXTO, 1)
+            l.poner_texto!(a.x + 16, y + 26, p.resultado, w.APAGADO, 1)
+        } sino si i == yo.indice {
+            l.poner_texto!(a.x + 16, y + 14, "midiendo...", w.AVISO, 1)
+        }
+    }
+}
+
+pub Laboratorio.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    yo.tamano = w.deslizador(var l, var e, x, fila, ancho, "tamaño", yo.tamano, 0.1, 4.0, 1)
+    fila += 32
+    si w.botón(var l, var e, x, fila, ancho, 20, "repetir", falso) { yo.preparar!() }
+    fila += 28
+    si w.botón(var l, var e, x, fila, ancho, 20, "guardar informe", falso) && !yo.informe.está_vacío() {
+        según archivos.escribir_texto("informe_limitador.md", yo.informe) {
+            .bien(_) => yo.informe = "{yo.informe}\n\nguardado en informe_limitador.md",
+            .mal(err) => escribir("no se pudo guardar: {err}"),
+        }
+    }
+    fila + 28
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Laboratorio.al_maximo!() {
+    yo.tamano = 4.0
+    yo.preparar!()
+}

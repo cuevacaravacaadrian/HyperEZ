@@ -1,0 +1,170 @@
+#es
+
+usar std.lienzo
+usar std.lienzo.{Lienzo}
+usar std.matemáticas como m
+usar motor.color
+usar motor.color.{Paleta}
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+
+PALETAS = [
+    [0x000764, 0x206bcb, 0xedffff, 0xffaa00, 0x000200],
+    [0x000000, 0x5c0a0a, 0xff6a00, 0xffe08a, 0xffffff],
+    [0x02010a, 0x2b0f54, 0xab1f65, 0xff4f69, 0xfff7f8],
+    [0x001b0b, 0x1b5e20, 0x62d962, 0xe8ffe0, 0x0d1117],
+]
+
+--- Conjunto de Mandelbrot que se calcula por franjas para no congelar la interfaz.
+pub Fractal {
+    area: Area,
+    imagen: Lienzo,
+    centro_x: Real = -0.6,
+    centro_y: Real = 0.0,
+    escala: Real = 3.2,
+    iteraciones: Real = 200.0,
+    paleta: Entero = 0,
+    colores: [Entero] = [],
+    fila: Entero = 0,
+    pub iteraciones_hechas: Entero = 0,
+    filas_por_fotograma: Real = 60.0,
+    pub completo: Lógico = falso,
+    hechas_fotograma: Entero = 0,
+}
+
+pub nuevo(area: Area) -> Fractal = Fractal(area: area, imagen: lienzo.lienzo(area.w, area.h))
+
+pub Fractal.nombre() -> Texto = "Fractal"
+
+pub Fractal.estadisticas() -> [Texto] = [
+    "zoom: {(3.2 / yo.escala).con_decimales(1)}x",
+    "fila: {yo.fila} de {yo.area.h}",
+    "iteraciones: {miles(yo.iteraciones_hechas)}",
+    "este fotograma: {miles(yo.hechas_fotograma)}",
+]
+
+Fractal.reiniciar!() {
+    yo.fila = 0
+    yo.iteraciones_hechas = 0
+    yo.completo = falso
+    yo.colores = Paleta(paradas: PALETAS[yo.paleta]).tabla(256)
+}
+
+--- Iteraciones que tarda el punto (`cr`, `ci`) en escapar, suavizadas, o -1 si no escapa.
+pub escape(cr: Real, ci: Real, limite: Entero) -> Real {
+    var zr = 0.0
+    var zi = 0.0
+    var i = 0
+    q = (cr - 0.25) * (cr - 0.25) + ci * ci
+    si q * (q + (cr - 0.25)) <= 0.25 * ci * ci { devolver -1.0 }
+    mientras i < limite {
+        zr2 = zr * zr
+        zi2 = zi * zi
+        si zr2 + zi2 > 256.0 {
+            devolver i como Real + 1.0 - m.log2(m.log2(zr2 + zi2) / 2.0)
+        }
+        zi = 2.0 * zr * zi + ci
+        zr = zr2 - zi2 + cr
+        i += 1
+    }
+    -1.0
+}
+
+Fractal.calcular_fila!(y: Entero) {
+    a = yo.area
+    limite = yo.iteraciones como Entero
+    paso = yo.escala / a.w como Real
+    ci = yo.centro_y + (y - a.h / 2) como Real * paso
+    base = y * a.w
+    cada x en 0..<a.w {
+        cr = yo.centro_x + (x - a.w / 2) como Real * paso
+        n = escape(cr, ci, limite)
+        c = si n < 0.0 {
+            yo.iteraciones_hechas += limite
+            0
+        } sino {
+            yo.iteraciones_hechas += n como Entero
+            yo.colores[((n * 4.0) como Entero) % 256]
+        }
+        yo.imagen.píxeles[base + x] = c como U32
+    }
+}
+
+pub Fractal.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    a = yo.area
+    si yo.colores.está_vacío() { yo.reiniciar!() }
+    si !e.ocupado && a.contiene(e.x, e.y) {
+        mx = yo.centro_x + (e.x - a.x - a.w / 2) como Real * yo.escala / a.w como Real
+        my = yo.centro_y + (e.y - a.y - a.h / 2) como Real * yo.escala / a.w como Real
+        si e.clic {
+            yo.centro_x = mx
+            yo.centro_y = my
+            yo.escala *= 0.4
+            yo.reiniciar!()
+        }
+        si e.pulsada("z") || e.derecho {
+            yo.escala = mínimo(yo.escala * 2.5, 4.0)
+            yo.reiniciar!()
+        }
+        si e.rueda != 0 {
+            yo.escala *= si e.rueda > 0 { 0.8 } sino { 1.25 }
+            yo.reiniciar!()
+        }
+    }
+    antes = yo.iteraciones_hechas
+    var hechas = 0
+    mientras yo.fila < a.h && hechas < yo.filas_por_fotograma como Entero {
+        yo.calcular_fila!(yo.fila)
+        yo.fila += 1
+        hechas += 1
+    }
+    yo.completo = yo.fila >= a.h
+    yo.hechas_fotograma = yo.iteraciones_hechas - antes
+    l.dibujar!(yo.imagen, a.x, a.y)
+    si !yo.completo {
+        w.barra(var l, a.x + 10, a.y + a.h - 14, a.w - 20, 4, yo.fila como Real / a.h como Real, w.ACENTO)
+    }
+}
+
+pub Fractal.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    antes = yo.iteraciones
+    yo.iteraciones = w.deslizador(var l, var e, x, fila, ancho, "iteraciones", yo.iteraciones, 50.0, 3000.0, 0)
+    si !e.abajo && yo.iteraciones != antes { yo.reiniciar!() }
+    si e.soltado && e.dentro(x - 4, fila, ancho + 8, 24) { yo.reiniciar!() }
+    fila += 32
+    yo.filas_por_fotograma = w.deslizador(var l, var e, x, fila, ancho, "filas/fotograma", yo.filas_por_fotograma, 1.0, 600.0, 0)
+    fila += 32
+    cada i en 0..<PALETAS.largo() {
+        si w.botón(var l, var e, x + i * (ancho / 4), fila, ancho / 4 - 4, 18, "{i + 1}", yo.paleta == i) {
+            yo.paleta = i
+            yo.reiniciar!()
+        }
+    }
+    fila += 26
+    si w.botón(var l, var e, x, fila, ancho, 18, "volver al inicio", falso) {
+        yo.centro_x = -0.6
+        yo.centro_y = 0.0
+        yo.escala = 3.2
+        yo.reiniciar!()
+    }
+    fila += 26
+    w.etiqueta(var l, x, fila, "clic: acercar", w.APAGADO)
+    w.etiqueta(var l, x, fila + 12, "Z o botón derecho: alejar", w.APAGADO)
+    fila + 28
+}
+
+prueba "puntos dentro y fuera del conjunto" {
+    afirmar(escape(0.0, 0.0, 100) < 0.0)
+    afirmar(escape(-1.0, 0.0, 100) < 0.0)
+    afirmar(escape(2.0, 2.0, 100) >= 0.0)
+    afirmar(escape(0.5, 0.5, 100) > 0.0)
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Fractal.al_maximo!() {
+    yo.iteraciones = 3000.0
+    yo.filas_por_fotograma = 600.0
+    yo.reiniciar!()
+}

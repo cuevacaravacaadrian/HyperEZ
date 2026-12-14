@@ -1,0 +1,295 @@
+#es
+
+usar std.ventana
+usar std.lienzo
+usar std.lienzo.{Lienzo}
+usar std.tiempo
+usar std.sistema
+usar std.archivos
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, resumen}
+usar escenas.galeria
+usar escenas.galeria.{Galeria}
+usar escenas.terreno
+usar escenas.terreno.{Terreno}
+usar escenas.particulas
+usar escenas.particulas.{Particulas}
+usar escenas.fisica
+usar escenas.fisica.{Fisica}
+usar escenas.fractal
+usar escenas.fractal.{Fractal}
+usar escenas.vida
+usar escenas.vida.{Vida}
+usar escenas.laboratorio
+usar escenas.laboratorio.{Laboratorio}
+usar sistemas.opciones
+usar sistemas.opciones.{Opciones}
+
+ANCHO = 1024
+ALTO = 640
+BARRA = 34
+LATERAL = 232
+ESTADO = 22
+
+NOMBRES = ["Galería 3D", "Terreno", "Partículas", "Física", "Fractal", "Vida", "Laboratorio"]
+
+--- Toda la aplicación: las escenas, la escena activa y las medidas de rendimiento.
+App {
+    actual: Entero = 0,
+    galeria: Galeria,
+    terreno: Terreno,
+    particulas: Particulas,
+    fisica: Fisica,
+    fractal: Fractal,
+    vida: Vida,
+    laboratorio: Laboratorio,
+    entrada: Entrada = Entrada(),
+    grafica: w.Grafica = w.Grafica(capacidad: 100),
+    fotogramas: Entero = 0,
+    ayuda: Lógico = falso,
+    ms_escena: Real = 0.0,
+    capturas: Entero = 0,
+    cerrar: Lógico = falso,
+}
+
+area_escena() -> Area = Area(x: 0, y: BARRA, w: ANCHO - LATERAL, h: ALTO - BARRA - ESTADO)
+
+App.al_maximo!() {
+    yo.galeria.al_maximo!()
+    yo.terreno.al_maximo!()
+    yo.particulas.al_maximo!()
+    yo.fisica.al_maximo!()
+    yo.fractal.al_maximo!()
+    yo.vida.al_maximo!()
+    yo.laboratorio.al_maximo!()
+}
+
+nueva_app(op: Opciones) -> App {
+    a = area_escena()
+    var app = App(
+        galeria: galeria.nueva(a),
+        terreno: terreno.nuevo(a),
+        particulas: particulas.nuevas(a),
+        fisica: fisica.nueva(a),
+        fractal: fractal.nuevo(a),
+        vida: vida.nueva(a),
+        laboratorio: laboratorio.nuevo(a),
+    )
+    si op.estres { app.al_maximo!() }
+    app
+}
+
+App.resumen_actual() -> Texto = según yo.actual {
+    0 => resumen(yo.galeria),
+    1 => resumen(yo.terreno),
+    2 => resumen(yo.particulas),
+    3 => resumen(yo.fisica),
+    4 => resumen(yo.fractal),
+    5 => resumen(yo.vida),
+    sino => resumen(yo.laboratorio),
+}
+
+App.estadisticas_actuales() -> [Texto] = según yo.actual {
+    0 => yo.galeria.estadisticas(),
+    1 => yo.terreno.estadisticas(),
+    2 => yo.particulas.estadisticas(),
+    3 => yo.fisica.estadisticas(),
+    4 => yo.fractal.estadisticas(),
+    5 => yo.vida.estadisticas(),
+    sino => yo.laboratorio.estadisticas(),
+}
+
+App.teclas!() {
+    e = yo.entrada
+    cada i en 0..<NOMBRES.largo() {
+        si e.pulsada("{i + 1}") { yo.actual = i }
+    }
+    si e.pulsada("tab") { yo.actual = (yo.actual + 1) % NOMBRES.largo() }
+    si e.pulsada("f1") || e.pulsada("h") { yo.ayuda = !yo.ayuda }
+    si e.pulsada("escape") { yo.cerrar = verdadero }
+}
+
+App.pestañas!(var l: Lienzo) {
+    l.rectángulo!(0, 0, ANCHO, BARRA, w.PANEL)
+    l.rectángulo!(0, BARRA - 1, ANCHO, 1, w.BORDE)
+    l.poner_texto!(10, 9, "HyperEZ", w.ACENTO, 2)
+    var x = 104
+    cada i, nombre en NOMBRES {
+        ancho = lienzo.ancho_texto(nombre, 1) + 20
+        si w.botón(var l, var yo.entrada, x, 6, ancho, 22, nombre, i == yo.actual) { yo.actual = i }
+        x += ancho + 4
+    }
+    l.poner_texto!(ANCHO - 108, 12, "F1: ayuda", w.APAGADO, 1)
+}
+
+App.lateral!(var l: Lienzo) {
+    x = ANCHO - LATERAL
+    alto = ALTO - BARRA - ESTADO
+    w.panel(var l, x, BARRA, LATERAL, alto, NOMBRES[yo.actual])
+    cx = x + 14
+    ancho = LATERAL - 28
+    var fila = BARRA + 30
+    fila = según yo.actual {
+        0 => yo.galeria.controles!(var l, var yo.entrada, cx, fila, ancho),
+        1 => yo.terreno.controles!(var l, var yo.entrada, cx, fila, ancho),
+        2 => yo.particulas.controles!(var l, var yo.entrada, cx, fila, ancho),
+        3 => yo.fisica.controles!(var l, var yo.entrada, cx, fila, ancho),
+        4 => yo.fractal.controles!(var l, var yo.entrada, cx, fila, ancho),
+        5 => yo.vida.controles!(var l, var yo.entrada, cx, fila, ancho),
+        sino => yo.laboratorio.controles!(var l, var yo.entrada, cx, fila, ancho),
+    }
+    fila += 8
+    l.rectángulo!(cx, fila, ancho, 1, w.BORDE)
+    fila += 8
+    l.poner_texto!(cx, fila, "Estadísticas", w.ACENTO, 1)
+    fila += 14
+    cada linea en yo.estadisticas_actuales() {
+        l.poner_texto!(cx, fila, linea, w.TEXTO, 1)
+        fila += 12
+    }
+    fila += 8
+    media = yo.grafica.media()
+    fps = si media > 0.0 { 1000.0 / media } sino { 0.0 }
+    l.poner_texto!(cx, fila, "Fotograma: {media.con_decimales(1)} ms", w.TEXTO, 1)
+    l.poner_texto!(cx, fila + 12, "Escena: {yo.ms_escena.con_decimales(1)} ms   {fps.con_decimales(0)} FPS", w.APAGADO, 1)
+    pie = ALTO - ESTADO - 70
+    yo.grafica.dibujar(var l, cx, máximo(fila + 28, pie), ancho, 60, 50.0)
+}
+
+App.estado(var l: Lienzo) {
+    y = ALTO - ESTADO
+    l.rectángulo!(0, y, ANCHO, ESTADO, w.PANEL)
+    l.rectángulo!(0, y, ANCHO, 1, w.BORDE)
+    l.poner_texto!(8, y + 7, yo.resumen_actual(), w.APAGADO, 1)
+    texto = "fotograma {yo.fotogramas}"
+    l.poner_texto!(ANCHO - lienzo.ancho_texto(texto, 1) - 8, y + 7, texto, w.APAGADO, 1)
+}
+
+App.ayuda_encima(var l: Lienzo) {
+    a = area_escena()
+    x = a.x + 60
+    y = a.y + 50
+    w.panel(var l, x, y, a.w - 120, 250, "Ayuda")
+    lineas = [
+        "1-7 o Tab: cambiar de escena",
+        "Ratón: cada escena responde a clics, arrastres y rueda",
+        "P: guardar una captura en BMP",
+        "F1 o H: mostrar u ocultar esta ayuda",
+        "Esc: salir",
+        "",
+        "Todo lo que ves está escrito en HyperEZ: el 3D por software,",
+        "la interfaz, la física, las partículas y el fractal.",
+        "La ventana y el dibujo de píxeles usan la biblioteca estándar.",
+    ]
+    cada i, t en lineas { l.poner_texto!(x + 16, y + 32 + i * 18, t, w.TEXTO, 1) }
+}
+
+--- Dibuja un fotograma completo de `dt` segundos.
+App.fotograma!(var l: Lienzo, dt: Real) {
+    yo.teclas!()
+    reloj = tiempo.cronómetro()
+    según yo.actual {
+        0 => yo.galeria.actualizar!(var l, var yo.entrada, dt),
+        1 => yo.terreno.actualizar!(var l, var yo.entrada, dt),
+        2 => yo.particulas.actualizar!(var l, var yo.entrada, dt),
+        3 => yo.fisica.actualizar!(var l, var yo.entrada, dt),
+        4 => yo.fractal.actualizar!(var l, var yo.entrada, dt),
+        5 => yo.vida.actualizar!(var l, var yo.entrada, dt),
+        sino => yo.laboratorio.actualizar!(var l, var yo.entrada, dt),
+    }
+    yo.ms_escena = reloj.transcurrido_ms()
+    yo.pestañas!(var l)
+    yo.lateral!(var l)
+    yo.estado(var l)
+    si yo.ayuda { yo.ayuda_encima(var l) }
+    si yo.entrada.pulsada("p") { yo.capturar(l, "captura_{yo.capturas}.bmp") }
+    yo.fotogramas += 1
+}
+
+App.capturar(l: Lienzo, ruta: Texto) {
+    según l.guardar_bmp(ruta) {
+        .bien(_) => escribir("captura guardada: {ruta}"),
+        .mal(e) => escribir("no se pudo guardar {ruta}: {e}"),
+    }
+}
+
+--- Ejecuta la aplicación sin ventana, con pasos de tiempo fijos, y mide cada escena.
+sin_ventana(op: Opciones) {
+    var app = nueva_app(op)
+    var l = lienzo.lienzo(ANCHO, ALTO)
+    si !op.carpeta.está_vacío() { archivos.crear_carpeta(op.carpeta) sino falso }
+    escribir("escena            fotogramas   ms/fotograma   ms escena")
+    var total = 0.0
+    cada i en 0..<NOMBRES.largo() {
+        app.actual = i
+        var suma = 0.0
+        var suma_escena = 0.0
+        cada f en 0..<op.fotogramas {
+            app.entrada.nuevo_fotograma!()
+            reloj = tiempo.cronómetro()
+            app.fotograma!(var l, 1.0 / 60.0)
+            ms = reloj.transcurrido_ms()
+            app.grafica.agregar!(ms)
+            suma += ms
+            suma_escena += app.ms_escena
+            si !op.carpeta.está_vacío() && f % op.intervalo == 0 {
+                numero = "{app.capturas}".rellenar_inicio(5, '0')
+                app.capturar(l, archivos.unir_ruta(op.carpeta, "{i + 1}_{numero}.bmp"))
+                app.capturas += 1
+            }
+        }
+        media = suma / op.fotogramas como Real
+        total += suma
+        escribir("{NOMBRES[i].rellenar_final(18, ' ')} {"{op.fotogramas}".rellenar_inicio(10, ' ')}   {media.con_decimales(2).rellenar_inicio(12, ' ')}   {(suma_escena / op.fotogramas como Real).con_decimales(2).rellenar_inicio(9, ' ')}")
+    }
+    escribir("total: {total.con_decimales(1)} ms")
+    escribir(app.laboratorio.texto_informe())
+}
+
+con_ventana(op: Opciones) {
+    var v = ventana.abrir("HyperEZ · Limitador", ANCHO, ALTO) sino {
+        escribir("No se pudo abrir la ventana. Prueba con --sin-ventana.")
+        terminar(1)
+    }
+    var app = nueva_app(op)
+    var reloj = tiempo.cronómetro()
+    total = tiempo.cronómetro()
+    var cambio = tiempo.cronómetro()
+    mientras v.está_abierta() && !app.cerrar {
+        app.entrada.nuevo_fotograma!()
+        cada e en v.eventos() {
+            según e {
+                .cerrar => app.cerrar = verdadero,
+                _ => app.entrada.procesar!(e),
+            }
+        }
+        dt = mínimo(reloj.transcurrido_ms() / 1000.0, 0.1)
+        reloj.reiniciar!()
+        si op.demo > 0.0 && cambio.transcurrido_ms() > op.demo * 1000.0 {
+            cambio.reiniciar!()
+            si app.actual == NOMBRES.largo() - 1 { app.cerrar = verdadero } sino { app.actual += 1 }
+        }
+        medida = tiempo.cronómetro()
+        app.fotograma!(var v.lienzo, dt)
+        app.grafica.agregar!(medida.transcurrido_ms())
+        v.mostrar()
+        sobra = 16 - medida.transcurrido_ms() como Entero
+        si sobra > 0 { sistema.dormir_ms(sobra) }
+    }
+    v.cerrar()
+    segundos = total.transcurrido_ms() / 1000.0
+    escribir("{app.fotogramas} fotogramas en {segundos.con_decimales(1)} s ({(app.fotogramas como Real / segundos).con_decimales(1)} FPS)")
+}
+
+principal() {
+    op = opciones.leer(argumentos()) sino {
+        escribir(opciones.AYUDA)
+        terminar(2)
+    }
+    si op.ayuda {
+        escribir(opciones.AYUDA)
+        devolver
+    }
+    si op.sin_ventana { sin_ventana(op) } sino { con_ventana(op) }
+}

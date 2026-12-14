@@ -1,0 +1,5 @@
+[package]
+name = "limitador"
+version = "1.0.0"
+language = "es"
+description = "Aplicación gráfica que lleva HyperEZ al límite: 3D por software, interfaz, partículas, física, fractales y pruebas de rendimiento"

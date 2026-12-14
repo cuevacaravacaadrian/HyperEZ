@@ -1,0 +1,114 @@
+#en
+
+use std.math
+
+--- A point or direction in 3D space.
+pub Vec3 { pub x: F64, pub y: F64, pub z: F64 }
+
+pub vec3(x: F64, y: F64, z: F64) -> Vec3 = Vec3(x: x, y: y, z: z)
+
+pub ZERO = Vec3(x: 0.0, y: 0.0, z: 0.0)
+
+pub Vec3.add(o: Vec3) -> Vec3 = Vec3(x: self.x + o.x, y: self.y + o.y, z: self.z + o.z)
+pub Vec3.sub(o: Vec3) -> Vec3 = Vec3(x: self.x - o.x, y: self.y - o.y, z: self.z - o.z)
+pub Vec3.scale(k: F64) -> Vec3 = Vec3(x: self.x * k, y: self.y * k, z: self.z * k)
+pub Vec3.dot(o: Vec3) -> F64 = self.x * o.x + self.y * o.y + self.z * o.z
+
+pub Vec3.cross(o: Vec3) -> Vec3 = Vec3(
+    x: self.y * o.z - self.z * o.y,
+    y: self.z * o.x - self.x * o.z,
+    z: self.x * o.y - self.y * o.x,
+)
+
+pub Vec3.length() -> F64 = math.sqrt(self.dot(self))
+
+pub Vec3.normalized() -> Vec3 {
+    l = self.length()
+    if l < 0.000000001 { return self }
+    self.scale(1.0 / l)
+}
+
+pub Vec3.lerp(o: Vec3, t: F64) -> Vec3 = self.add(o.sub(self).scale(t))
+
+pub Vec3.to_text() -> Text = "({self.x.to_fixed(2)}, {self.y.to_fixed(2)}, {self.z.to_fixed(2)})"
+
+--- An affine 4×4 transform stored by rows.
+pub Mat4 {
+    pub a: F64, pub b: F64, pub c: F64, pub d: F64,
+    pub e: F64, pub f: F64, pub g: F64, pub h: F64,
+    pub i: F64, pub j: F64, pub k: F64, pub l: F64,
+}
+
+pub identity() -> Mat4 = Mat4(
+    a: 1.0, b: 0.0, c: 0.0, d: 0.0,
+    e: 0.0, f: 1.0, g: 0.0, h: 0.0,
+    i: 0.0, j: 0.0, k: 1.0, l: 0.0,
+)
+
+pub translation(x: F64, y: F64, z: F64) -> Mat4 = Mat4(
+    a: 1.0, b: 0.0, c: 0.0, d: x,
+    e: 0.0, f: 1.0, g: 0.0, h: y,
+    i: 0.0, j: 0.0, k: 1.0, l: z,
+)
+
+pub scaling(s: F64) -> Mat4 = Mat4(
+    a: s, b: 0.0, c: 0.0, d: 0.0,
+    e: 0.0, f: s, g: 0.0, h: 0.0,
+    i: 0.0, j: 0.0, k: s, l: 0.0,
+)
+
+pub rotation_x(t: F64) -> Mat4 {
+    s = math.sin(t)
+    c = math.cos(t)
+    Mat4(a: 1.0, b: 0.0, c: 0.0, d: 0.0, e: 0.0, f: c, g: -s, h: 0.0, i: 0.0, j: s, k: c, l: 0.0)
+}
+
+pub rotation_y(t: F64) -> Mat4 {
+    s = math.sin(t)
+    c = math.cos(t)
+    Mat4(a: c, b: 0.0, c: s, d: 0.0, e: 0.0, f: 1.0, g: 0.0, h: 0.0, i: -s, j: 0.0, k: c, l: 0.0)
+}
+
+pub rotation_z(t: F64) -> Mat4 {
+    s = math.sin(t)
+    c = math.cos(t)
+    Mat4(a: c, b: -s, c: 0.0, d: 0.0, e: s, f: c, g: 0.0, h: 0.0, i: 0.0, j: 0.0, k: 1.0, l: 0.0)
+}
+
+pub Mat4.mul(o: Mat4) -> Mat4 = Mat4(
+    a: self.a * o.a + self.b * o.e + self.c * o.i,
+    b: self.a * o.b + self.b * o.f + self.c * o.j,
+    c: self.a * o.c + self.b * o.g + self.c * o.k,
+    d: self.a * o.d + self.b * o.h + self.c * o.l + self.d,
+    e: self.e * o.a + self.f * o.e + self.g * o.i,
+    f: self.e * o.b + self.f * o.f + self.g * o.j,
+    g: self.e * o.c + self.f * o.g + self.g * o.k,
+    h: self.e * o.d + self.f * o.h + self.g * o.l + self.h,
+    i: self.i * o.a + self.j * o.e + self.k * o.i,
+    j: self.i * o.b + self.j * o.f + self.k * o.j,
+    k: self.i * o.c + self.j * o.g + self.k * o.k,
+    l: self.i * o.d + self.j * o.h + self.k * o.l + self.l,
+)
+
+pub Mat4.apply(v: Vec3) -> Vec3 = Vec3(
+    x: self.a * v.x + self.b * v.y + self.c * v.z + self.d,
+    y: self.e * v.x + self.f * v.y + self.g * v.z + self.h,
+    z: self.i * v.x + self.j * v.y + self.k * v.z + self.l,
+)
+
+pub Mat4.rotate(v: Vec3) -> Vec3 = Vec3(
+    x: self.a * v.x + self.b * v.y + self.c * v.z,
+    y: self.e * v.x + self.f * v.y + self.g * v.z,
+    z: self.i * v.x + self.j * v.y + self.k * v.z,
+)
+
+test "cross product follows the right-hand rule" {
+    z = vec3(1.0, 0.0, 0.0).cross(vec3(0.0, 1.0, 0.0))
+    assert(z.z == 1.0 && z.x == 0.0 && z.y == 0.0)
+}
+
+test "rotations compose" {
+    m = rotation_z(math.PI / 2.0).mul(rotation_z(math.PI / 2.0))
+    p = m.apply(vec3(1.0, 0.0, 0.0))
+    assert((p.x + 1.0).abs() < 0.000001 && p.y.abs() < 0.000001)
+}

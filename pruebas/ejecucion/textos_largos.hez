@@ -1,0 +1,14 @@
+main() {
+    name = "Ada"
+    poem = """
+        Hello {name},
+        "quotes" and {1 + 2}
+          kept indentation
+        """
+    print(poem)
+    print("""inline""")
+    print("""
+        a\tb
+        {"""nested {name}"""}
+        """.lines().len())
+}

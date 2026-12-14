@@ -1,0 +1,132 @@
+#es
+
+usar std.lienzo.{Lienzo}
+usar std.matemáticas como m
+usar motor.vec
+usar motor.vec.{vec3}
+usar motor.malla
+usar motor.malla.{Malla}
+usar motor.raster
+usar motor.raster.{Raster, Camara, Estilo}
+usar motor.color
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+
+--- Varias figuras 3D girando con luz, profundidad y alambre opcional.
+pub Galeria {
+    area: Area,
+    raster: Raster,
+    mallas: [Malla] = [],
+    tiempo: Real = 0.0,
+    velocidad: Real = 1.0,
+    detalle: Real = 24.0,
+    cantidad: Real = 5.0,
+    alambre: Lógico = falso,
+    girar: Lógico = verdadero,
+    distancia: Real = 7.5,
+    giro_raton: Real = 0.0,
+    inclinacion: Real = 0.35,
+    construido: Entero = 0,
+    arrastrando: Lógico = falso,
+    ultimo_x: Entero = 0,
+    ultimo_y: Entero = 0,
+}
+
+pub nueva(area: Area) -> Galeria = Galeria(area: area, raster: raster.raster(area.x, area.y, area.w, area.h))
+
+pub Galeria.nombre() -> Texto = "Galería 3D"
+
+pub Galeria.estadisticas() -> [Texto] = [
+    "triángulos: {miles(yo.raster.triangulos)}",
+    "descartados: {miles(yo.raster.descartados)}",
+    "píxeles: {miles(yo.raster.pixeles)}",
+    "mallas: {yo.mallas.largo()}",
+]
+
+Galeria.construir!() {
+    n = yo.detalle como Entero
+    arcoiris = (a: Real, b: Real) => color.hsv(b * 360.0, 0.65, 0.95)
+    planeta = (a: Real, b: Real) => si a < 0.15 || a > 0.85 { 0xf0f4ff } sino { color.mezclar(0x1e6fd9, 0x2fbf71, (m.seno(b * 40.0) + 1.0) / 2.0) }
+    yo.mallas = [
+        malla.cubo(1.8, [0xe74c3c, 0x3498db, 0x2ecc71, 0xf1c40f, 0x9b59b6, 0xe67e22]),
+        malla.esfera(1.2, n / 2, n, arcoiris),
+        malla.toro(1.0, 0.4, n, máximo(n / 2, 3), 0x62d962, 0x1b5e20),
+        malla.esfera(1.1, n / 2, n, planeta),
+        malla.toro(0.9, 0.25, n * 2, máximo(n / 3, 3), 0xffb74d, 0x6d4c41),
+        malla.cubo(1.2, [0x90a4ae, 0x546e7a]),
+        malla.esfera(0.9, máximo(n / 4, 2), máximo(n / 2, 3), (a: Real, b: Real) => 0xff6f91),
+        malla.toro(1.1, 0.15, n * 3, 4, 0xffffff, 0x9e9e9e),
+        malla.esfera(1.3, n, n * 2, (a: Real, b: Real) => color.hsv(a * 300.0, 0.8, 1.0)),
+    ]
+    yo.construido = n
+}
+
+pub Galeria.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    si yo.construido != yo.detalle como Entero { yo.construir!() }
+    si yo.girar { yo.tiempo += dt * yo.velocidad }
+    a = yo.area
+    si !e.ocupado {
+        si e.clic && a.contiene(e.x, e.y) {
+            yo.arrastrando = verdadero
+            yo.ultimo_x = e.x
+            yo.ultimo_y = e.y
+        }
+        si yo.arrastrando && e.abajo {
+            yo.giro_raton += (e.x - yo.ultimo_x) como Real * 0.01
+            yo.inclinacion = limitar(yo.inclinacion + (e.y - yo.ultimo_y) como Real * 0.01, -1.2, 1.2)
+            yo.ultimo_x = e.x
+            yo.ultimo_y = e.y
+        }
+        si !e.abajo { yo.arrastrando = falso }
+        yo.distancia = limitar(yo.distancia - e.rueda como Real * 0.8, 3.0, 30.0)
+    }
+    l.rectángulo!(a.x, a.y, a.w, a.h, 0x0b1020)
+    cada i en 0..<(a.h / 8) {
+        franja = color.mezclar(0x0b1020, 0x1a2550, i como Real / (a.h / 8) como Real)
+        l.rectángulo!(a.x, a.y + i * 8, a.w, 8, franja)
+    }
+    ang = yo.giro_raton
+    camara = Camara(
+        posicion: vec3(m.seno(ang) * yo.distancia * m.coseno(yo.inclinacion), yo.distancia * m.seno(yo.inclinacion), -m.coseno(ang) * yo.distancia * m.coseno(yo.inclinacion)),
+        objetivo: vec.ZERO,
+        focal: 1.7,
+    )
+    estilo = Estilo(alambre: yo.alambre, niebla: 0.012, color_niebla: 0x1a2550, ambiente: 0.32, luz: vec3(-0.5, 0.7, -0.8))
+    yo.raster.empezar!()
+    n = limitar(yo.cantidad como Entero, 1, yo.mallas.largo())
+    columnas = si n <= 1 { 1 } sino si n <= 4 { 2 } sino { 3 }
+    filas = (n + columnas - 1) / columnas
+    cada i en 0..<n {
+        col = i % columnas
+        fila = i / columnas
+        x = (col como Real - (columnas - 1) como Real / 2.0) * 3.2
+        y = ((filas - 1) como Real / 2.0 - fila como Real) * 3.0
+        t = yo.tiempo + i como Real * 0.7
+        modelo = vec.translation(x, y, 0.0).mul(vec.rotation_y(t)).mul(vec.rotation_x(t * 0.6)).mul(vec.rotation_z(t * 0.3))
+        yo.raster.malla!(var l, yo.mallas[i], modelo, camara, estilo)
+    }
+}
+
+pub Galeria.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    yo.cantidad = w.deslizador(var l, var e, x, fila, ancho, "figuras", yo.cantidad, 1.0, 9.0, 0)
+    fila += 32
+    yo.detalle = w.deslizador(var l, var e, x, fila, ancho, "detalle", yo.detalle, 4.0, 64.0, 0)
+    fila += 32
+    yo.velocidad = w.deslizador(var l, var e, x, fila, ancho, "velocidad", yo.velocidad, 0.0, 4.0, 1)
+    fila += 32
+    yo.alambre = w.casilla(var l, var e, x, fila, "alambre", yo.alambre)
+    fila += 18
+    yo.girar = w.casilla(var l, var e, x, fila, "girar", yo.girar)
+    fila += 22
+    w.etiqueta(var l, x, fila, "arrastra para orbitar,", w.APAGADO)
+    w.etiqueta(var l, x, fila + 12, "rueda para acercar", w.APAGADO)
+    fila + 28
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Galeria.al_maximo!() {
+    yo.cantidad = 9.0
+    yo.detalle = 64.0
+}

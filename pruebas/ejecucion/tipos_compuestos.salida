@@ -1,0 +1,4 @@
+Point(x: 0, y: 0) 2 one circle(r: 1.5) true
+["a"] [] 1
+ok(4) err("bad x")
+zero 

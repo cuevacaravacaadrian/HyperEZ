@@ -1,0 +1,185 @@
+#es
+
+usar std.lienzo
+usar std.lienzo.{Lienzo}
+usar std.matemáticas como m
+usar motor.vec.{Vec3, Mat4, vec3}
+usar motor.malla.{Malla}
+usar motor.color
+
+--- Cámara que mira hacia `objetivo` desde `posicion`.
+pub Camara { pub posicion: Vec3, pub objetivo: Vec3, pub focal: Real = 1.2 }
+
+--- Matriz que pasa del mundo al espacio de la cámara, con la cámara mirando hacia +Z.
+pub Camara.vista() -> Mat4 {
+    adelante = yo.objetivo.sub(yo.posicion).normalized()
+    derecha = adelante.cross(vec3(0.0, 1.0, 0.0)).normalized()
+    arriba = derecha.cross(adelante)
+    p = yo.posicion
+    Mat4(
+        a: derecha.x, b: derecha.y, c: derecha.z, d: -derecha.dot(p),
+        e: arriba.x, f: arriba.y, g: arriba.z, h: -arriba.dot(p),
+        i: adelante.x, j: adelante.y, k: adelante.z, l: -adelante.dot(p),
+    )
+}
+
+--- Opciones de dibujo de un objeto.
+pub Estilo {
+    pub luz: Vec3 = vec3(-0.4, 0.8, -0.5),
+    pub ambiente: Real = 0.25,
+    pub alambre: Lógico = falso,
+    pub niebla: Real = 0.0,
+    pub color_niebla: Entero = 0,
+}
+
+--- Rasterizador por software con búfer de profundidad, recortado a un rectángulo del lienzo.
+pub Raster {
+    pub x0: Entero,
+    pub y0: Entero,
+    pub ancho: Entero,
+    pub alto: Entero,
+    prof: [Real],
+    pub triangulos: Entero = 0,
+    pub descartados: Entero = 0,
+    pub pixeles: Entero = 0,
+}
+
+pub raster(x0: Entero, y0: Entero, ancho: Entero, alto: Entero) -> Raster =
+    Raster(x0: x0, y0: y0, ancho: ancho, alto: alto, prof: repetir_valor(0.0, ancho * alto))
+
+--- Prepara un fotograma nuevo: borra la profundidad y los contadores.
+pub Raster.empezar!() {
+    n = yo.prof.largo()
+    cada i en 0..<n { yo.prof[i] = 0.0 }
+    yo.triangulos = 0
+    yo.descartados = 0
+    yo.pixeles = 0
+}
+
+--- Rellena un triángulo en coordenadas de pantalla; `w` es la inversa de la profundidad.
+pub Raster.triangulo!(var l: Lienzo, ax: Real, ay: Real, aw: Real, bx: Real, by: Real, bw: Real, cx: Real, cy: Real, cw: Real, c: Entero) {
+    area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    si area >= 0.0 {
+        yo.descartados += 1
+        devolver
+    }
+    minx = máximo(m.suelo(mínimo(ax, mínimo(bx, cx))) como Entero, 0)
+    maxx = mínimo(m.techo(máximo(ax, máximo(bx, cx))) como Entero, yo.ancho - 1)
+    miny = máximo(m.suelo(mínimo(ay, mínimo(by, cy))) como Entero, 0)
+    maxy = mínimo(m.techo(máximo(ay, máximo(by, cy))) como Entero, yo.alto - 1)
+    si minx > maxx || miny > maxy {
+        yo.descartados += 1
+        devolver
+    }
+    yo.triangulos += 1
+    inv = 1.0 / area
+    pa_x = (cy - by) * inv
+    pb_x = (ay - cy) * inv
+    pc_x = (by - ay) * inv
+    pixel = c como U32
+    var pintados = 0
+    px0 = minx como Real + 0.5
+    cada y en miny..maxy {
+        py = y como Real + 0.5
+        var ea = ((cx - bx) * (py - by) - (cy - by) * (px0 - bx)) * inv
+        var eb = ((ax - cx) * (py - cy) - (ay - cy) * (px0 - cx)) * inv
+        var ec = ((bx - ax) * (py - ay) - (by - ay) * (px0 - ax)) * inv
+        fila = y * yo.ancho
+        destino = (y + yo.y0) * l.ancho + yo.x0
+        cada x en minx..maxx {
+            si ea >= 0.0 && eb >= 0.0 && ec >= 0.0 {
+                w = ea * aw + eb * bw + ec * cw
+                i = fila + x
+                si w > yo.prof[i] {
+                    yo.prof[i] = w
+                    l.píxeles[destino + x] = pixel
+                    pintados += 1
+                }
+            }
+            ea -= pa_x
+            eb -= pb_x
+            ec -= pc_x
+        }
+    }
+    yo.pixeles += pintados
+}
+
+--- Dibuja una malla transformada por `modelo` y vista desde `camara`.
+pub Raster.malla!(var l: Lienzo, malla: Malla, modelo: Mat4, camara: Camara, estilo: Estilo) {
+    vista = camara.vista()
+    total = vista.mul(modelo)
+    n = malla.vertices.largo()
+    var sx: [Real] = lista_con_capacidad(n)
+    var sy: [Real] = lista_con_capacidad(n)
+    var sw: [Real] = lista_con_capacidad(n)
+    var mundo: [Vec3] = lista_con_capacidad(n)
+    escala = camara.focal * yo.alto como Real / 2.0
+    medio_x = yo.ancho como Real / 2.0
+    medio_y = yo.alto como Real / 2.0
+    cada v en malla.vertices {
+        p = total.apply(v)
+        mundo.agregar!(modelo.apply(v))
+        si p.z > 0.05 {
+            w = 1.0 / p.z
+            sx.agregar!(medio_x + p.x * escala * w)
+            sy.agregar!(medio_y - p.y * escala * w)
+            sw.agregar!(w)
+        } sino {
+            sx.agregar!(0.0)
+            sy.agregar!(0.0)
+            sw.agregar!(-1.0)
+        }
+    }
+    luz = estilo.luz.normalized()
+    cada cara en malla.caras {
+        si sw[cara.a] < 0.0 || sw[cara.b] < 0.0 || sw[cara.c] < 0.0 {
+            yo.descartados += 1
+            siguiente
+        }
+        a = mundo[cara.a]
+        normal = mundo[cara.b].sub(a).cross(mundo[cara.c].sub(a)).normalized()
+        difusa = máximo(normal.dot(luz), 0.0)
+        var tono = color.sombrear(cara.color, estilo.ambiente + (1.0 - estilo.ambiente) * difusa)
+        si estilo.niebla > 0.0 {
+            profundidad = 3.0 / (sw[cara.a] + sw[cara.b] + sw[cara.c])
+            tono = color.mezclar(tono, estilo.color_niebla, limitar(profundidad * estilo.niebla, 0.0, 1.0))
+        }
+        si estilo.alambre {
+            yo.arista!(var l, cara.a, cara.b, sx, sy, tono)
+            yo.arista!(var l, cara.b, cara.c, sx, sy, tono)
+            yo.arista!(var l, cara.c, cara.a, sx, sy, tono)
+            yo.triangulos += 1
+        } sino {
+            yo.triangulo!(var l, sx[cara.a], sy[cara.a], sw[cara.a], sx[cara.b], sy[cara.b], sw[cara.b], sx[cara.c], sy[cara.c], sw[cara.c], tono)
+        }
+    }
+}
+
+Raster.arista!(var l: Lienzo, i: Entero, j: Entero, sx: [Real], sy: [Real], c: Entero) {
+    x0 = sx[i] como Entero
+    y0 = sy[i] como Entero
+    x1 = sx[j] como Entero
+    y1 = sy[j] como Entero
+    si mínimo(x0, x1) < 0 || mínimo(y0, y1) < 0 || máximo(x0, x1) >= yo.ancho || máximo(y0, y1) >= yo.alto { devolver }
+    l.línea!(x0 + yo.x0, y0 + yo.y0, x1 + yo.x0, y1 + yo.y0, c)
+}
+
+prueba "un triángulo de frente pinta píxeles y de espaldas no" {
+    var l = lienzo.lienzo(32, 32)
+    var r = raster(0, 0, 32, 32)
+    r.empezar!()
+    r.triangulo!(var l, 2.0, 2.0, 1.0, 2.0, 30.0, 1.0, 30.0, 2.0, 1.0, 0xff0000)
+    afirmar(r.triangulos == 1 && r.pixeles > 300)
+    afirmar(l.get(5, 5) == algo(0xff0000))
+    r.triangulo!(var l, 2.0, 2.0, 1.0, 30.0, 2.0, 1.0, 2.0, 30.0, 1.0, 0x00ff00)
+    afirmar(r.descartados == 1)
+}
+
+prueba "el búfer de profundidad respeta lo más cercano" {
+    var l = lienzo.lienzo(16, 16)
+    var r = raster(0, 0, 16, 16)
+    r.empezar!()
+    r.triangulo!(var l, 0.0, 0.0, 2.0, 0.0, 16.0, 2.0, 16.0, 0.0, 2.0, 0x0000ff)
+    r.triangulo!(var l, 0.0, 0.0, 1.0, 0.0, 16.0, 1.0, 16.0, 0.0, 1.0, 0xff0000)
+    afirmar(l.get(3, 3) == algo(0x0000ff))
+}

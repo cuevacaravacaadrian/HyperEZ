@@ -1,0 +1,241 @@
+#es
+
+usar std.lienzo
+usar std.lienzo.{Lienzo}
+usar std.matemáticas como m
+usar std.azar
+usar std.azar.{Aleatorio}
+usar motor.color
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+
+--- Una bola con posición, velocidad, radio y color.
+pub Bola { pub x: Real, pub y: Real, pub vx: Real, pub vy: Real, pub r: Real, pub c: Entero }
+
+--- Bolas que chocan entre sí, con una rejilla espacial para no comparar todas con todas.
+pub Fisica {
+    area: Area,
+    pub bolas: [Bola] = [],
+    celdas: [[Entero]] = [],
+    columnas: Entero = 0,
+    filas: Entero = 0,
+    lado: Real = 24.0,
+    generador: Aleatorio,
+    gravedad: Real = 500.0,
+    rebote: Real = 0.8,
+    objetivo: Real = 400.0,
+    subpasos: Real = 2.0,
+    ver_rejilla: Lógico = falso,
+    pub choques: Entero = 0,
+    pub pruebas: Entero = 0,
+}
+
+pub nueva(area: Area) -> Fisica = Fisica(area: area, generador: azar.con_semilla(99))
+
+pub Fisica.nombre() -> Texto = "Física"
+
+pub Fisica.estadisticas() -> [Texto] = [
+    "bolas: {miles(yo.bolas.largo())}",
+    "pares probados: {miles(yo.pruebas)}",
+    "choques: {miles(yo.choques)}",
+    "todos con todos: {miles(yo.bolas.largo() * (yo.bolas.largo() - 1) / 2)}",
+]
+
+Fisica.soltar!(x: Real, y: Real) {
+    r = 4.0 + yo.generador.real!() * 8.0
+    tono = yo.generador.real!() * 360.0
+    yo.bolas.agregar!(Bola(x: x, y: y, vx: (yo.generador.real!() - 0.5) * 300.0, vy: (yo.generador.real!() - 0.5) * 300.0, r: r, c: color.hsv(tono, 0.6, 1.0)))
+}
+
+Fisica.rehacer_rejilla!() {
+    a = yo.area
+    yo.columnas = (a.w como Real / yo.lado) como Entero + 1
+    yo.filas = (a.h como Real / yo.lado) como Entero + 1
+    total = yo.columnas * yo.filas
+    si yo.celdas.largo() != total {
+        yo.celdas = []
+        cada _ en 0..<total { yo.celdas.agregar!([]) }
+    } sino {
+        cada k en 0..<total { yo.celdas[k].vaciar!() }
+    }
+    cada i, b en yo.bolas {
+        cx = limitar(((b.x - a.x como Real) / yo.lado) como Entero, 0, yo.columnas - 1)
+        cy = limitar(((b.y - a.y como Real) / yo.lado) como Entero, 0, yo.filas - 1)
+        yo.celdas[cy * yo.columnas + cx].agregar!(i)
+    }
+}
+
+Fisica.resolver!(i: Entero, j: Entero) {
+    yo.pruebas += 1
+    var a = yo.bolas[i]
+    var b = yo.bolas[j]
+    dx = b.x - a.x
+    dy = b.y - a.y
+    minima = a.r + b.r
+    d2 = dx * dx + dy * dy
+    si d2 >= minima * minima || d2 < 0.0001 { devolver }
+    yo.choques += 1
+    d = m.raíz(d2)
+    nx = dx / d
+    ny = dy / d
+    solape = (minima - d) / 2.0
+    a.x -= nx * solape
+    a.y -= ny * solape
+    b.x += nx * solape
+    b.y += ny * solape
+    ma = a.r * a.r
+    mb = b.r * b.r
+    rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny
+    si rel < 0.0 {
+        impulso = -(1.0 + yo.rebote) * rel / (1.0 / ma + 1.0 / mb)
+        a.vx -= impulso * nx / ma
+        a.vy -= impulso * ny / ma
+        b.vx += impulso * nx / mb
+        b.vy += impulso * ny / mb
+    }
+    yo.bolas[i] = a
+    yo.bolas[j] = b
+}
+
+Fisica.paso!(dt: Real) {
+    a = yo.area
+    izquierda = a.x como Real
+    derecha = (a.x + a.w) como Real
+    arriba = a.y como Real
+    abajo = (a.y + a.h) como Real
+    cada i en 0..<yo.bolas.largo() {
+        var b = yo.bolas[i]
+        b.vy += yo.gravedad * dt
+        b.x += b.vx * dt
+        b.y += b.vy * dt
+        si b.x < izquierda + b.r {
+            b.x = izquierda + b.r
+            b.vx = b.vx.absoluto() * yo.rebote
+        }
+        si b.x > derecha - b.r {
+            b.x = derecha - b.r
+            b.vx = -b.vx.absoluto() * yo.rebote
+        }
+        si b.y < arriba + b.r {
+            b.y = arriba + b.r
+            b.vy = b.vy.absoluto() * yo.rebote
+        }
+        si b.y > abajo - b.r {
+            b.y = abajo - b.r
+            b.vy = -b.vy.absoluto() * yo.rebote
+            b.vx *= 0.995
+        }
+        yo.bolas[i] = b
+    }
+    yo.rehacer_rejilla!()
+    cada cy en 0..<yo.filas {
+        cada cx en 0..<yo.columnas {
+            celda = yo.celdas[cy * yo.columnas + cx]
+            si celda.está_vacía() { siguiente }
+            cada oy en 0..1 {
+                cada ox en -1..1 {
+                    si oy == 0 && ox < 0 { siguiente }
+                    nx = cx + ox
+                    ny = cy + oy
+                    si nx < 0 || nx >= yo.columnas || ny >= yo.filas { siguiente }
+                    vecina = yo.celdas[ny * yo.columnas + nx]
+                    misma = ox == 0 && oy == 0
+                    cada p, i en celda {
+                        si misma {
+                            cada q en (p + 1)..<celda.largo() { yo.resolver!(i, celda[q]) }
+                        } sino {
+                            cada j en vecina { yo.resolver!(i, j) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub Fisica.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    a = yo.area
+    objetivo = yo.objetivo como Entero
+    mientras yo.bolas.largo() < objetivo {
+        yo.soltar!(a.x como Real + 20.0 + yo.generador.real!() * (a.w - 40) como Real, a.y como Real + 20.0 + yo.generador.real!() * (a.h / 2) como Real)
+    }
+    si yo.bolas.largo() > objetivo { yo.bolas = yo.bolas.tomar(objetivo) }
+    si e.clic && !e.ocupado && a.contiene(e.x, e.y) {
+        cada i en 0..<yo.bolas.largo() {
+            var b = yo.bolas[i]
+            dx = b.x - e.x como Real
+            dy = b.y - e.y como Real
+            d = máximo(m.raíz(dx * dx + dy * dy), 10.0)
+            fuerza = 90000.0 / d
+            b.vx += dx / d * fuerza
+            b.vy += dy / d * fuerza
+            yo.bolas[i] = b
+        }
+    }
+    yo.pruebas = 0
+    yo.choques = 0
+    pasos = limitar(yo.subpasos como Entero, 1, 8)
+    h = mínimo(dt, 0.033) / pasos como Real
+    cada _ en 0..<pasos { yo.paso!(h) }
+    l.rectángulo!(a.x, a.y, a.w, a.h, 0x0a0f14)
+    si yo.ver_rejilla {
+        cada cy en 0..<yo.filas {
+            cada cx en 0..<yo.columnas {
+                n = yo.celdas[cy * yo.columnas + cx].largo()
+                si n > 0 {
+                    x = a.x + (cx como Real * yo.lado) como Entero
+                    y = a.y + (cy como Real * yo.lado) como Entero
+                    l.rectángulo!(x, y, yo.lado como Entero, yo.lado como Entero, color.mezclar(0x0a0f14, 0x2e7d32, mínimo(n como Real / 6.0, 1.0)))
+                }
+            }
+        }
+    }
+    cada b en yo.bolas {
+        x = b.x como Entero
+        y = b.y como Entero
+        r = b.r como Entero
+        l.círculo!(x, y, r, b.c)
+        l.círculo!(x - r / 3, y - r / 3, máximo(r / 3, 1), color.sumar(b.c, 0x404040))
+    }
+}
+
+pub Fisica.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    yo.objetivo = w.deslizador(var l, var e, x, fila, ancho, "bolas", yo.objetivo, 10.0, 3000.0, 0)
+    fila += 32
+    yo.gravedad = w.deslizador(var l, var e, x, fila, ancho, "gravedad", yo.gravedad, -500.0, 1500.0, 0)
+    fila += 32
+    yo.rebote = w.deslizador(var l, var e, x, fila, ancho, "rebote", yo.rebote, 0.0, 1.0, 2)
+    fila += 32
+    yo.subpasos = w.deslizador(var l, var e, x, fila, ancho, "subpasos", yo.subpasos, 1.0, 8.0, 0)
+    fila += 32
+    yo.ver_rejilla = w.casilla(var l, var e, x, fila, "ver rejilla", yo.ver_rejilla)
+    fila += 22
+    w.etiqueta(var l, x, fila, "clic: explosión", w.APAGADO)
+    fila + 16
+}
+
+prueba "dos bolas solapadas se separan y conservan el momento" {
+    var f = nueva(Area(x: 0, y: 0, w: 200, h: 200))
+    f.gravedad = 0.0
+    f.objetivo = 2.0
+    f.rebote = 1.0
+    f.bolas = [
+        Bola(x: 100.0, y: 100.0, vx: 10.0, vy: 0.0, r: 5.0, c: 0),
+        Bola(x: 108.0, y: 100.0, vx: -10.0, vy: 0.0, r: 5.0, c: 0),
+    ]
+    f.paso!(0.001)
+    a = f.bolas[0]
+    b = f.bolas[1]
+    afirmar(b.x - a.x >= 9.99, "siguen solapadas")
+    afirmar(a.vx < 0.0 && b.vx > 0.0, "no rebotaron")
+    afirmar((a.vx + b.vx).absoluto() < 0.0001, "momento perdido")
+    afirmar(f.choques == 1)
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Fisica.al_maximo!() {
+    yo.objetivo = 3000.0
+    yo.subpasos = 8.0
+}

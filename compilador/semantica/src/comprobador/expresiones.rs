@@ -116,7 +116,7 @@ impl Comprobador<'_, '_> {
                 Expr::error(tramo)
             }
             A::Conversion(x, t) => {
-                let destino = self.ctx.resolver_tipo(self.modulo, t, &self.genericos);
+                let destino = self.tipo_escrito(t);
                 let pista = if destino.es_numerico() && es_literal_numerico(x) { Some(&destino) } else { None };
                 let v = self.expresion(x, pista);
                 self.conversion(v, destino, tramo)
@@ -196,7 +196,9 @@ impl Comprobador<'_, '_> {
                 let t = b.tipo.clone();
                 hecho(ClaseExpr::Bloque(b), t)
             }
-            A::Cierre { parametros, cuerpo } => self.cierre(parametros, cuerpo, esperado, tramo),
+            A::Cierre { parametros, retorno, cuerpo } => {
+                self.cierre(parametros, retorno.as_ref(), cuerpo, esperado, tramo)
+            }
             A::Error => Expr::error(tramo),
         }
     }
@@ -744,6 +746,7 @@ impl Comprobador<'_, '_> {
     fn cierre(
         &mut self,
         parametros: &[sintaxis::ParamCierre],
+        anotado: Option<&sintaxis::ExprTipo>,
         cuerpo: &sintaxis::Expr,
         esperado: Option<&Tipo>,
         tramo: Tramo,
@@ -752,11 +755,15 @@ impl Comprobador<'_, '_> {
             Some(Tipo::Funcion(p, r)) if p.len() == parametros.len() => (p.clone(), Some((**r).clone())),
             _ => (vec![Tipo::Error; parametros.len()], None),
         };
+        let retorno_esperado = match anotado {
+            Some(t) => Some(self.tipo_escrito(t)),
+            None => retorno_esperado,
+        };
         let mut locales = Vec::new();
         let mut tipos = Vec::new();
         for (p, e) in parametros.iter().zip(&esperados) {
             let t = match &p.tipo {
-                Some(t) => self.ctx.resolver_tipo(self.modulo, t, &self.genericos),
+                Some(t) => self.tipo_escrito(t),
                 None => {
                     if e.es_error() {
                         self.error("E0429", p.nombre.tramo, &[&p.nombre.texto]);

@@ -23,7 +23,11 @@ jobs:
       - name: pruebas
         run: cargo test --workspace --no-fail-fast
       - name: formato hez
-        run: cargo run -q -p hez -- fmt --check ejemplos pruebas biblioteca/std
+        run: cargo run -q -p hez -- fmt --check ejemplos pruebas biblioteca/std limitador
+      - name: limitador
+        run: |
+          cargo run -q --release -p hez -- test limitador
+          cargo run -q --release -p hez -- run limitador --release -- --sin-ventana --estres --fotogramas 20
       - name: editores al día
         run: python3 herramientas/editores/generar.py --check
 

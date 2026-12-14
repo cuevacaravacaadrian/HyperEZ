@@ -1,0 +1,271 @@
+#es
+
+usar std.azar
+usar std.archivos
+usar std.matemáticas como m
+
+pub FIB_BASE = 26
+
+pub ordenar(n: Entero) -> Texto {
+    var g = azar.con_semilla(n)
+    var xs: [Entero] = lista_con_capacidad(n)
+    cada _ en 0..<n { xs.agregar!(g.entero!(0, 1000000)) }
+    xs.ordenar!()
+    cada i en 1..<xs.largo() { afirmar(xs[i - 1] <= xs[i]) }
+    "mínimo {xs.primero() sino 0}, máximo {xs.último() sino 0}"
+}
+
+pub diccionario(n: Entero) -> Texto {
+    var d: Diccionario[Texto, Entero] = Diccionario()
+    cada i en 0..<n { d.poner!("clave{i % (n / 2 + 1)}", i) }
+    var encontrados = 0
+    cada i en 0..<n {
+        si d.contiene("clave{i}") { encontrados += 1 }
+    }
+    "{d.largo()} claves, {encontrados} encontradas"
+}
+
+pub texto(n: Entero) -> Texto {
+    var partes: [Texto] = lista_con_capacidad(n)
+    cada i en 0..<n { partes.agregar!("p{i}") }
+    unido = unir(partes, ",")
+    trozos = unido.dividir(",")
+    mayus = unido.mayúsculas()
+    afirmar(trozos.largo() == n)
+    "{unido.largo()} bytes, {mayus.contar("P")} mayúsculas"
+}
+
+pub cierres(n: Entero) -> Texto {
+    xs = lista_rango(0, n)
+    factor = 3
+    total = xs.mapear((x) => x * factor).filtrar((x) => x % 2 == 0).plegar(0, (a, x) => a + x)
+    alguno = xs.alguno((x) => x == n - 1)
+    "suma {total}, último hallado {alguno}"
+}
+
+fib(n: Entero) -> Entero = si n < 2 { n } sino { fib(n - 1) + fib(n - 2) }
+
+pub fibonacci(n: Entero) -> Texto = "fib = {fib(n)}"
+
+pub criba(n: Entero) -> Texto {
+    var compuesto = repetir_valor(falso, n + 1)
+    var primos = 0
+    cada i en 2..n {
+        si !compuesto[i] {
+            primos += 1
+            var j = i * i
+            mientras j <= n {
+                compuesto[j] = verdadero
+                j += i
+            }
+        }
+    }
+    "{primos} primos"
+}
+
+--- Pila genérica.
+pub Pila[T] { pub elementos: [T] = [] }
+
+pub Pila.meter!(x: T) { yo.elementos.agregar!(x) }
+pub Pila.sacar!() -> T? = yo.elementos.quitar!()
+pub Pila.largo() -> Entero = yo.elementos.largo()
+
+--- Cola genérica hecha con dos pilas.
+pub Cola[T] { entrada: Pila[T] = Pila[T](), salida: Pila[T] = Pila[T]() }
+
+pub Cola.encolar!(x: T) { yo.entrada.meter!(x) }
+
+pub Cola.desencolar!() -> T? {
+    si yo.salida.largo() == 0 {
+        mientras verdadero {
+            según yo.entrada.sacar!() {
+                algo(x) => yo.salida.meter!(x),
+                nada => salir,
+            }
+        }
+    }
+    yo.salida.sacar!()
+}
+
+pub genericos(n: Entero) -> Texto {
+    var cola = Cola[Entero]()
+    var nombres = Cola[Texto]()
+    cada i en 0..<n {
+        cola.encolar!(i)
+        si i % 1000 == 0 { nombres.encolar!("n{i}") }
+    }
+    var suma = 0
+    mientras verdadero {
+        según cola.desencolar!() {
+            algo(x) => suma += x,
+            nada => salir,
+        }
+    }
+    "suma {suma}, primer nombre {nombres.desencolar!() sino "-"}"
+}
+
+--- Lee una línea `nombre;edad;puntos`.
+pub Registro { pub nombre: Texto, pub edad: Entero, pub puntos: Real }
+
+pub leer_registro(linea: Texto) -> Registro ! Texto {
+    campos = linea.dividir(";")
+    si campos.largo() != 3 { fallar "se esperaban 3 campos en «{linea}»" }
+    edad = campos[1].a_entero() sino fallar "edad no válida: {campos[1]}"
+    puntos = campos[2].a_real() sino fallar "puntos no válidos: {campos[2]}"
+    Registro(nombre: campos[0].recortar(), edad: edad, puntos: puntos)
+}
+
+pub leer_todo(lineas: [Texto]) -> [Registro] ! Texto {
+    var salida: [Registro] = []
+    cada l en lineas { salida.agregar!(leer_registro(l)?) }
+    salida
+}
+
+pub errores(n: Entero) -> Texto {
+    var buenas: [Texto] = []
+    var malas = 0
+    cada i en 0..<n {
+        linea = si i % 7 == 0 { "roto;{i}" } sino si i % 11 == 0 { "x;abc;1.0" } sino { "persona{i};{20 + i % 50};{i}.5" }
+        según leer_registro(linea) {
+            .bien(r) => si r.edad > 60 { buenas.agregar!(r.nombre) },
+            .mal(_) => malas += 1,
+        }
+    }
+    todo = leer_todo(["a;1;1.0", "b;2;2.0"])
+    "{buenas.largo()} mayores, {malas} errores, lote {todo.es_bien()}"
+}
+
+--- Figuras para recorrer con `según`.
+pub Figura {
+    | circulo(r: Real)
+    | rectangulo(w: Real, h: Real)
+    | triangulo(a: Real, b: Real, c: Real)
+    | punto
+}
+
+pub area(f: Figura) -> Real = según f {
+    .circulo(r) => m.PI * r * r,
+    .rectangulo(w, h) => w * h,
+    .triangulo(a, b, c) => {
+        s = (a + b + c) / 2.0
+        m.raíz(máximo(s * (s - a) * (s - b) * (s - c), 0.0))
+    },
+    .punto => 0.0,
+}
+
+pub patrones(n: Entero) -> Texto {
+    var total = 0.0
+    var clases = [0, 0, 0, 0]
+    cada i en 0..<n {
+        f = según i % 4 {
+            0 => Figura.circulo(r: (i % 10) como Real),
+            1 => .rectangulo(w: 2.0, h: (i % 5) como Real),
+            2 => .triangulo(a: 3.0, b: 4.0, c: 5.0),
+            sino => .punto,
+        }
+        total += area(f)
+        clases[i % 4] += 1
+    }
+    "área total {total.con_decimales(0)}, {clases}"
+}
+
+Cuerpo { x: Real, y: Real, z: Real, vx: Real, vy: Real, vz: Real, masa: Real }
+
+pub cuerpos(pasos: Entero) -> Texto {
+    var cs = [
+        Cuerpo(x: 0.0, y: 0.0, z: 0.0, vx: 0.0, vy: 0.0, vz: 0.0, masa: 39.47),
+        Cuerpo(x: 4.84, y: -1.16, z: -0.10, vx: 0.606, vy: 2.81, vz: -0.02, masa: 0.037),
+        Cuerpo(x: 8.34, y: 4.12, z: -0.40, vx: -1.01, vy: 1.82, vz: 0.008, masa: 0.011),
+        Cuerpo(x: 12.89, y: -15.11, z: -0.22, vx: 1.08, vy: 0.868, vz: -0.01, masa: 0.0017),
+        Cuerpo(x: 15.37, y: -25.91, z: 0.17, vx: 0.979, vy: 0.594, vz: -0.034, masa: 0.002),
+    ]
+    dt = 0.01
+    n = cs.largo()
+    cada _ en 0..<pasos {
+        cada i en 0..<n {
+            cada j en (i + 1)..<n {
+                dx = cs[i].x - cs[j].x
+                dy = cs[i].y - cs[j].y
+                dz = cs[i].z - cs[j].z
+                d2 = dx * dx + dy * dy + dz * dz
+                mag = dt / (d2 * m.raíz(d2))
+                mi = cs[i].masa * mag
+                mj = cs[j].masa * mag
+                cs[i].vx -= dx * mj
+                cs[i].vy -= dy * mj
+                cs[i].vz -= dz * mj
+                cs[j].vx += dx * mi
+                cs[j].vy += dy * mi
+                cs[j].vz += dz * mi
+            }
+        }
+        cada i en 0..<n {
+            cs[i].x += dt * cs[i].vx
+            cs[i].y += dt * cs[i].vy
+            cs[i].z += dt * cs[i].vz
+        }
+    }
+    "sol en ({cs[0].x.con_decimales(4)}, {cs[0].y.con_decimales(4)})"
+}
+
+pub matrices(n: Entero) -> Texto {
+    var a: [Real] = lista_con_capacidad(n * n)
+    var b: [Real] = lista_con_capacidad(n * n)
+    cada i en 0..<(n * n) {
+        a.agregar!((i % 7) como Real)
+        b.agregar!((i % 5) como Real - 2.0)
+    }
+    var c = repetir_valor(0.0, n * n)
+    cada i en 0..<n {
+        cada k en 0..<n {
+            aik = a[i * n + k]
+            cada j en 0..<n { c[i * n + j] += aik * b[k * n + j] }
+        }
+    }
+    "traza {lista_rango(0, n).plegar(0.0, (s, i) => s + c[i * n + i])}"
+}
+
+pub ficheros(n: Entero) -> Texto {
+    ruta = archivos.unir_ruta(archivos.carpeta_actual(), "limitador_prueba.txt")
+    var lineas: [Texto] = []
+    cada i en 0..<n { lineas.agregar!("línea {i}: {"ñ".repetido(i % 20)}") }
+    contenido = unir(lineas, "\n")
+    archivos.escribir_texto(ruta, contenido) sino devolver "no se pudo escribir"
+    leido = archivos.leer_texto(ruta) sino devolver "no se pudo leer"
+    tam = archivos.tamaño(ruta) sino 0
+    archivos.eliminar(ruta) sino falso
+    si leido != contenido { devolver "¡contenido distinto!" }
+    "{leido.líneas().largo()} líneas, {tam} bytes"
+}
+
+prueba "ordenar y criba dan resultados conocidos" {
+    afirmar(criba(100) == "25 primos")
+    afirmar(fib(20) == 6765)
+}
+
+prueba "leer registros con errores" {
+    afirmar(leer_registro("ana;30;1.5").es_bien())
+    afirmar(leer_registro("ana;x;1.5").error() == algo("edad no válida: x"))
+    afirmar(leer_todo(["a;1;1.0", "mal"]).es_mal())
+}
+
+prueba "la cola respeta el orden" {
+    var c = Cola[Entero]()
+    cada i en 1..5 { c.encolar!(i) }
+    afirmar(c.desencolar!() == algo(1))
+    c.encolar!(6)
+    var resto: [Entero] = []
+    mientras verdadero {
+        según c.desencolar!() {
+            algo(x) => resto.agregar!(x),
+            nada => salir,
+        }
+    }
+    afirmar(resto == [2, 3, 4, 5, 6])
+}
+
+prueba "áreas de figuras" {
+    afirmar(area(.rectangulo(w: 2.0, h: 3.0)) == 6.0)
+    afirmar(area(.triangulo(a: 3.0, b: 4.0, c: 5.0)) == 6.0)
+    afirmar(area(.punto) == 0.0)
+}

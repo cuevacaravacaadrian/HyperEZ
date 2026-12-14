@@ -63,8 +63,7 @@ impl Comprobador<'_, '_> {
             },
             A::MiembroImplicito(n) => self.miembro_implicito(n, esperado, argumentos, tramo),
             A::ConTipos(base, tipos) => {
-                let tipos: Vec<Tipo> =
-                    tipos.iter().map(|t| self.ctx.resolver_tipo(self.modulo, t, &self.genericos)).collect();
+                let tipos: Vec<Tipo> = tipos.iter().map(|t| self.tipo_escrito(t)).collect();
                 let simbolo = match &base.clase {
                     A::Nombre(n) => match self.resolver_nombre(&n.texto) {
                         Some(Resuelto::Simbolo(s)) => Some(s),
@@ -677,23 +676,32 @@ impl Comprobador<'_, '_> {
         {
             deducidos = args.iter().map(|a| Some(a.clone())).collect();
         }
-        let mut valores = Vec::new();
+        let mut valores: Vec<Option<Expr>> = vec![None; ranuras.len()];
         for (i, ranura) in ranuras.iter().enumerate() {
+            if let Some(a) = ranura {
+                let c = &campos[i];
+                let pista = pista_argumento(&c.tipo, &deducidos);
+                let v = self.expresion(&a.valor, pista.as_ref());
+                c.tipo.deducir(&v.tipo, &mut deducidos);
+                valores[i] = Some(v);
+            }
+        }
+        for (i, ranura) in ranuras.iter().enumerate() {
+            if ranura.is_some() {
+                continue;
+            }
             let c = &campos[i];
-            let pista = pista_argumento(&c.tipo, &deducidos);
-            let v = match ranura {
-                Some(a) => self.expresion(&a.valor, pista.as_ref()),
-                None => match &c.valor {
-                    Some(defecto) => self.expresion(defecto, pista.as_ref()),
-                    None => {
-                        self.error("E0418", tramo, &[&c.nombre, &def.nombre]);
-                        Expr::error(tramo)
-                    }
-                },
+            let v = match &c.valor {
+                Some(defecto) => self.valor_por_defecto(&def, defecto, &c.tipo, &deducidos),
+                None => {
+                    self.error("E0418", tramo, &[&c.nombre, &def.nombre]);
+                    Expr::error(tramo)
+                }
             };
             c.tipo.deducir(&v.tipo, &mut deducidos);
-            valores.push(v);
+            valores[i] = Some(v);
         }
+        let valores: Vec<Expr> = valores.into_iter().map(|v| v.unwrap_or_else(|| Expr::error(tramo))).collect();
         if deducidos.iter().any(|d| d.is_none()) {
             self.error("E0405", tramo, &[]);
             return Expr::error(tramo);
@@ -708,5 +716,28 @@ impl Comprobador<'_, '_> {
             })
             .collect();
         Expr { clase: ClaseExpr::Construir(valores), tipo: Tipo::Definido(id, args), tramo }
+    }
+
+    fn valor_por_defecto(
+        &mut self,
+        def: &crate::ir::DefTipo,
+        defecto: &sintaxis::Expr,
+        tipo: &Tipo,
+        deducidos: &[Option<Tipo>],
+    ) -> Expr {
+        let modulo = self.ctx.modulos.iter().position(|m| m.ruta == def.modulo).unwrap_or(self.modulo);
+        let concretos = deducidos.iter().all(Option::is_some);
+        let pista = pista_argumento(tipo, deducidos);
+        let modulo_previo = std::mem::replace(&mut self.modulo, modulo);
+        let genericos_previos = std::mem::replace(&mut self.genericos, def.genericos.clone());
+        let sustitucion_previa = std::mem::replace(
+            &mut self.sustitucion,
+            if concretos { Some(deducidos.iter().map(|d| d.clone().unwrap_or(Tipo::Error)).collect()) } else { None },
+        );
+        let v = self.expresion(defecto, pista.as_ref());
+        self.modulo = modulo_previo;
+        self.genericos = genericos_previos;
+        self.sustitucion = sustitucion_previa;
+        v
     }
 }

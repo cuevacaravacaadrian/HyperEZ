@@ -27,6 +27,7 @@ pub(crate) struct Comprobador<'c, 'a> {
     pub nombre_funcion: String,
     pub ultimo_repetir_sin_salida: bool,
     pub explicitos: Option<Vec<Tipo>>,
+    pub sustitucion: Option<Vec<Tipo>>,
 }
 
 pub(crate) enum Resuelto {
@@ -58,6 +59,7 @@ impl<'c, 'a> Comprobador<'c, 'a> {
             nombre_funcion: String::new(),
             ultimo_repetir_sin_salida: false,
             explicitos: None,
+            sustitucion: None,
         }
     }
 
@@ -251,6 +253,15 @@ impl<'c, 'a> Comprobador<'c, 'a> {
         Expr { tipo: Tipo::Error, ..e }
     }
 
+    /// Tipo escrito en el código, con los genéricos sustituidos si se está comprobando un valor por defecto.
+    pub fn tipo_escrito(&mut self, t: &sintaxis::ExprTipo) -> Tipo {
+        let tipo = self.ctx.resolver_tipo(self.modulo, t, &self.genericos);
+        match &self.sustitucion {
+            Some(args) => tipo.sustituir(args),
+            None => tipo,
+        }
+    }
+
     pub fn comprobar_bloque(&mut self, b: &sintaxis::Bloque, esperado: Option<&Tipo>) -> ir::Bloque {
         self.abrir_ambito();
         let mut instrucciones = Vec::new();
@@ -262,6 +273,7 @@ impl<'c, 'a> Comprobador<'c, 'a> {
                 && let ClaseInstr::Expresion(e) = &ins.clase
             {
                 let ex = match esperado {
+                    Some(Tipo::Unidad) if es_control(e) => self.expresion(e, Some(&Tipo::Unidad)),
                     Some(Tipo::Unidad) => self.expresion(e, None),
                     _ => self.expresion(e, esperado),
                 };
@@ -402,7 +414,7 @@ impl<'c, 'a> Comprobador<'c, 'a> {
         self.ultimo_repetir_sin_salida = false;
         match &ins.clase {
             ClaseInstr::Declaracion { mutable, nombre, tipo, valor } => {
-                let tipo = tipo.as_ref().map(|t| self.ctx.resolver_tipo(self.modulo, t, &self.genericos));
+                let tipo = tipo.as_ref().map(|t| self.tipo_escrito(t));
                 let v = self.expresion(valor, tipo.as_ref());
                 let v = match &tipo {
                     Some(t) => self.coercer(v, t),
@@ -451,7 +463,7 @@ impl<'c, 'a> Comprobador<'c, 'a> {
                 Some(Instr::Asignar { destino: lugar, valor: v })
             }
             ClaseInstr::Expresion(e) => {
-                let e = self.expresion(e, None);
+                let e = self.expresion(e, if es_control(e) { Some(&Tipo::Unidad) } else { None });
                 Some(Instr::Expresion(e))
             }
             ClaseInstr::Cada { indice, variable, iterable, cuerpo } => {
@@ -627,4 +639,8 @@ impl<'c, 'a> Comprobador<'c, 'a> {
 
 fn tipo_no_almacenable(e: &Expr) -> bool {
     matches!(e.tipo, Tipo::Unidad | Tipo::Nunca) && !e.tipo.es_error()
+}
+
+fn es_control(e: &sintaxis::Expr) -> bool {
+    matches!(e.clase, sintaxis::ClaseExpr::Si { .. } | sintaxis::ClaseExpr::Segun { .. })
 }

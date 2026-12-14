@@ -1,0 +1,38 @@
+#es
+
+--- Rectángulo de la ventana reservado a una escena.
+pub Area { pub x: Entero, pub y: Entero, pub w: Entero, pub h: Entero }
+
+pub Area.centro_x() -> Entero = yo.x + yo.w / 2
+pub Area.centro_y() -> Entero = yo.y + yo.h / 2
+pub Area.contiene(px: Entero, py: Entero) -> Lógico = px >= yo.x && py >= yo.y && px < yo.x + yo.w && py < yo.y + yo.h
+
+--- Lo que toda escena sabe contar de sí misma.
+pub Escena {
+    nombre() -> Texto
+    estadisticas() -> [Texto]
+}
+
+--- Resumen de una línea de cualquier escena.
+pub resumen[T: Escena](e: T) -> Texto = "{e.nombre()}: {unir(e.estadisticas(), ", ")}"
+
+--- Miles con separador: 12345 → "12 345".
+pub miles(n: Entero) -> Texto {
+    s = "{n.absoluto()}"
+    var partes: [Texto] = []
+    var fin = s.largo()
+    mientras fin > 3 {
+        partes.insertar!(0, s.trozo(fin - 3, fin))
+        fin -= 3
+    }
+    partes.insertar!(0, s.trozo(0, fin))
+    signo = si n < 0 { "-" } sino { "" }
+    "{signo}{unir(partes, " ")}"
+}
+
+prueba "miles agrupa de tres en tres" {
+    afirmar(miles(0) == "0")
+    afirmar(miles(999) == "999")
+    afirmar(miles(1000) == "1 000")
+    afirmar(miles(-1234567) == "-1 234 567")
+}

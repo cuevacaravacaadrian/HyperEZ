@@ -143,27 +143,52 @@ pub List[T].concat(other: [T]) -> [T] {
 pub List[T].sort_by!(before: (T, T) -> Bool) {
     n = self.len()
     if n < 2 { return }
-    var buffer = self
-    var width = 1
-    while width < n {
-        var start = 0
-        while start < n {
-            mid = min(start + width, n)
-            end = min(start + 2 * width, n)
-            var i = start
-            var j = mid
-            var k = start
-            while k < end {
-                if i < mid && (j >= end || !before(self[j], self[i])) {
-                    buffer[k] = self[i]
-                    i += 1
-                } else {
-                    buffer[k] = self[j]
-                    j += 1
-                }
-                k += 1
+    var start = 0
+    while start < n {
+        end = min(start + 32, n)
+        var i = start + 1
+        while i < end {
+            x = self[i]
+            var j = i
+            while j > start && before(x, self[j - 1]) {
+                self[j] = self[j - 1]
+                j -= 1
             }
-            start += 2 * width
+            self[j] = x
+            i += 1
+        }
+        start = end
+    }
+    if n <= 32 { return }
+    var buffer = self
+    var width = 32
+    while width < n {
+        var s = 0
+        while s < n {
+            mid = min(s + width, n)
+            end = min(s + 2 * width, n)
+            if mid >= end || !(before(self[mid], self[mid - 1])) {
+                var k = s
+                while k < end {
+                    buffer[k] = self[k]
+                    k += 1
+                }
+            } else {
+                var i = s
+                var j = mid
+                var k = s
+                while k < end {
+                    if i < mid && (j >= end || !(before(self[j], self[i]))) {
+                        buffer[k] = self[i]
+                        i += 1
+                    } else {
+                        buffer[k] = self[j]
+                        j += 1
+                    }
+                    k += 1
+                }
+            }
+            s += 2 * width
         }
         tmp = self
         self = buffer
@@ -174,7 +199,60 @@ pub List[T].sort_by!(before: (T, T) -> Bool) {
 
 --- Ordena la lista en su sitio de menor a mayor (estable).
 pub List[T: Comparable].sort!() {
-    self.sort_by!((a: T, b: T) => a < b)
+    n = self.len()
+    if n < 2 { return }
+    var start = 0
+    while start < n {
+        end = min(start + 32, n)
+        var i = start + 1
+        while i < end {
+            x = self[i]
+            var j = i
+            while j > start && x < self[j - 1] {
+                self[j] = self[j - 1]
+                j -= 1
+            }
+            self[j] = x
+            i += 1
+        }
+        start = end
+    }
+    if n <= 32 { return }
+    var buffer = self
+    var width = 32
+    while width < n {
+        var s = 0
+        while s < n {
+            mid = min(s + width, n)
+            end = min(s + 2 * width, n)
+            if mid >= end || !(self[mid] < self[mid - 1]) {
+                var k = s
+                while k < end {
+                    buffer[k] = self[k]
+                    k += 1
+                }
+            } else {
+                var i = s
+                var j = mid
+                var k = s
+                while k < end {
+                    if i < mid && (j >= end || !(self[j] < self[i])) {
+                        buffer[k] = self[i]
+                        i += 1
+                    } else {
+                        buffer[k] = self[j]
+                        j += 1
+                    }
+                    k += 1
+                }
+            }
+            s += 2 * width
+        }
+        tmp = self
+        self = buffer
+        buffer = tmp
+        width *= 2
+    }
 }
 
 --- Una copia ordenada de menor a mayor.

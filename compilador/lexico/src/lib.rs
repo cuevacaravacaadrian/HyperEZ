@@ -21,7 +21,15 @@ enum Delimitador {
     Parentesis,
     Corchete,
     Llave,
-    Interpolacion,
+    Interpolacion(Option<usize>),
+}
+
+fn recortar_ultima_linea(contenido: &mut String) {
+    if let Some(i) = contenido.rfind('\n')
+        && contenido[i + 1..].bytes().all(|b| b == b' ' || b == b'\t')
+    {
+        contenido.truncate(i);
+    }
 }
 
 struct Analizador<'a> {
@@ -152,9 +160,24 @@ impl<'a> Analizador<'a> {
                     self.salto_de_linea(inicio);
                 }
                 b'-' if self.siguiente(1) == b'-' => self.comentario(),
+                b'"' if self.siguiente(1) == b'"' && self.siguiente(2) == b'"' => {
+                    self.pos += 3;
+                    if self.actual() == b'\r' && self.siguiente(1) == b'\n' {
+                        self.pos += 2;
+                    } else if self.actual() == b'\n' {
+                        self.pos += 1;
+                    }
+                    let sangria = self.sangria_de_cierre();
+                    let mut quitar = sangria;
+                    while quitar > 0 && matches!(self.actual(), b' ' | b'\t') {
+                        self.pos += 1;
+                        quitar -= 1;
+                    }
+                    self.texto_literal(inicio, true, Some(sangria));
+                }
                 b'"' => {
                     self.pos += 1;
-                    self.texto_literal(inicio, true);
+                    self.texto_literal(inicio, true, None);
                 }
                 b'\'' => self.caracter_literal(),
                 b'`' => self.identificador_crudo(),
@@ -173,7 +196,7 @@ impl<'a> Analizador<'a> {
             }
         }
         let fin = self.bytes.len();
-        if self.pila.contains(&Delimitador::Interpolacion) {
+        if self.pila.iter().any(|d| matches!(d, Delimitador::Interpolacion(_))) {
             self.diagnosticos.push(Diagnostico::error("E0107", Tramo::vacio_en(self.archivo, fin as u32)));
         }
         if let Some(t) = self.tokens.last()
@@ -401,23 +424,44 @@ impl<'a> Analizador<'a> {
         r
     }
 
-    fn texto_literal(&mut self, inicio: usize, primero: bool) {
+    fn texto_literal(&mut self, inicio: usize, primero: bool, largo: Option<usize>) {
         let mut contenido = String::new();
+        let terminar = |contenido: String| if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) };
         loop {
             match self.actual() {
                 0 if self.pos >= self.bytes.len() => {
                     self.error("E0102", inicio, None);
-                    self.emitir(if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) }, inicio);
+                    self.emitir(terminar(contenido), inicio);
                     return;
                 }
-                b'\n' => {
+                b'\n' if largo.is_none() => {
                     self.error("E0102", inicio, None);
-                    self.emitir(if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) }, inicio);
+                    self.emitir(terminar(contenido), inicio);
                     return;
+                }
+                b'\r' if largo.is_some() && self.siguiente(1) == b'\n' => self.pos += 1,
+                b'\n' => {
+                    self.pos += 1;
+                    contenido.push('\n');
+                    let mut quitar = largo.unwrap_or(0);
+                    while quitar > 0 && matches!(self.actual(), b' ' | b'\t') {
+                        self.pos += 1;
+                        quitar -= 1;
+                    }
+                }
+                b'"' if largo.is_some() => {
+                    if self.siguiente(1) == b'"' && self.siguiente(2) == b'"' {
+                        self.pos += 3;
+                        recortar_ultima_linea(&mut contenido);
+                        self.emitir(terminar(contenido), inicio);
+                        return;
+                    }
+                    self.pos += 1;
+                    contenido.push('"');
                 }
                 b'"' => {
                     self.pos += 1;
-                    self.emitir(if primero { Clase::Texto(contenido) } else { Clase::TextoFin(contenido) }, inicio);
+                    self.emitir(terminar(contenido), inicio);
                     return;
                 }
                 b'\\' => {
@@ -431,7 +475,7 @@ impl<'a> Analizador<'a> {
                         if primero { Clase::TextoInicio(contenido) } else { Clase::TextoMedio(contenido) },
                         inicio,
                     );
-                    self.abrir(Delimitador::Interpolacion);
+                    self.abrir(Delimitador::Interpolacion(largo));
                     return;
                 }
                 _ => {
@@ -441,6 +485,22 @@ impl<'a> Analizador<'a> {
                 }
             }
         }
+    }
+
+    fn sangria_de_cierre(&self) -> usize {
+        let mut p = self.pos;
+        while p < self.bytes.len() {
+            let blancos = self.bytes[p..].iter().take_while(|b| matches!(b, b' ' | b'\t')).count();
+            if self.bytes[p + blancos..].starts_with(b"\"\"\"") {
+                return blancos;
+            }
+            let fin = self.bytes[p..].iter().position(|&b| b == b'\n').map_or(self.bytes.len(), |n| p + n);
+            if self.bytes[p..fin].windows(3).any(|v| v == b"\"\"\"") {
+                return 0;
+            }
+            p = fin + 1;
+        }
+        0
     }
 
     fn caracter_literal(&mut self) {
@@ -546,9 +606,9 @@ impl<'a> Analizador<'a> {
             Clase::AbreLlave => self.abrir(Delimitador::Llave),
             Clase::CierraParentesis | Clase::CierraCorchete => self.cerrar(),
             Clase::CierraLlave => {
-                if self.pila.last() == Some(&Delimitador::Interpolacion) {
+                if let Some(&Delimitador::Interpolacion(largo)) = self.pila.last() {
                     self.cerrar();
-                    self.texto_literal(inicio, false);
+                    self.texto_literal(inicio, false, largo);
                     return;
                 }
                 self.cerrar();

@@ -1,0 +1,86 @@
+#es
+
+usar std.ventana.{Evento}
+
+--- Estado del teclado y del ratón en el fotograma actual.
+pub Entrada {
+    pub x: Entero = 0,
+    pub y: Entero = 0,
+    pub abajo: Lógico = falso,
+    pub clic: Lógico = falso,
+    pub soltado: Lógico = falso,
+    pub derecho: Lógico = falso,
+    pub rueda: Entero = 0,
+    pub teclas: [Texto] = [],
+    pub mantenidas: [Texto] = [],
+    pub letras: Texto = "",
+    pub ocupado: Lógico = falso,
+    pub arrastre: Texto = "",
+}
+
+--- Olvida lo que solo dura un fotograma (clics, teclas pulsadas, rueda).
+pub Entrada.nuevo_fotograma!() {
+    yo.clic = falso
+    yo.soltado = falso
+    yo.rueda = 0
+    yo.teclas.vaciar!()
+    yo.letras = ""
+    yo.ocupado = falso
+}
+
+pub Entrada.procesar!(e: Evento) {
+    según e {
+        .tecla_abajo(t) => {
+            yo.teclas.agregar!(t)
+            si !yo.mantenidas.contiene(t) { yo.mantenidas.agregar!(t) }
+        },
+        .tecla_arriba(t) => {
+            yo.mantenidas = yo.mantenidas.filtrar((k) => k != t)
+        },
+        .tecleado(c) => yo.letras = "{yo.letras}{c}",
+        .ratón_abajo(x, y, b) => {
+            yo.x = x
+            yo.y = y
+            si b == 1 {
+                yo.abajo = verdadero
+                yo.clic = verdadero
+            } sino {
+                yo.derecho = verdadero
+            }
+        },
+        .ratón_arriba(x, y, b) => {
+            yo.x = x
+            yo.y = y
+            si b == 1 {
+                yo.abajo = falso
+                yo.soltado = verdadero
+                yo.arrastre = ""
+            } sino {
+                yo.derecho = falso
+            }
+        },
+        .ratón_movido(x, y) => {
+            yo.x = x
+            yo.y = y
+        },
+        .rueda(d) => yo.rueda += d,
+        _ => {},
+    }
+}
+
+pub Entrada.pulsada(t: Texto) -> Lógico = yo.teclas.contiene(t)
+pub Entrada.mantiene(t: Texto) -> Lógico = yo.mantenidas.contiene(t)
+pub Entrada.dentro(x: Entero, y: Entero, w: Entero, h: Entero) -> Lógico = yo.x >= x && yo.y >= y && yo.x < x + w && yo.y < y + h
+
+prueba "el clic dura un solo fotograma" {
+    var e = Entrada()
+    e.procesar!(.ratón_abajo(x: 10, y: 20, botón: 1))
+    afirmar(e.clic && e.abajo && e.x == 10)
+    e.nuevo_fotograma!()
+    afirmar(!e.clic && e.abajo)
+    e.procesar!(.tecla_abajo(tecla: "a"))
+    e.procesar!(.tecla_abajo(tecla: "a"))
+    afirmar(e.mantenidas.largo() == 1 && e.pulsada("a"))
+    e.procesar!(.tecla_arriba(tecla: "a"))
+    afirmar(!e.mantiene("a"))
+}

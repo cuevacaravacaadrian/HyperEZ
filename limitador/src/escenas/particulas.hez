@@ -1,0 +1,172 @@
+#es
+
+usar std.lienzo
+usar std.lienzo.{Lienzo}
+usar std.matemáticas como m
+usar std.azar
+usar std.azar.{Aleatorio}
+usar motor.color
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+
+--- Miles de partículas con gravedad, rebote y mezcla aditiva, guardadas como listas paralelas.
+pub Particulas {
+    area: Area,
+    px: [Real] = [],
+    py: [Real] = [],
+    vx: [Real] = [],
+    vy: [Real] = [],
+    vida: [Real] = [],
+    tono: [Real] = [],
+    generador: Aleatorio,
+    pub tasa: Real = 3000.0,
+    gravedad: Real = 260.0,
+    maximo: Real = 30000.0,
+    aditiva: Lógico = verdadero,
+    estelas: Lógico = falso,
+    pendiente: Real = 0.0,
+    tiempo: Real = 0.0,
+    pub emitidas: Entero = 0,
+    colores: [Entero] = [],
+}
+
+pub nuevas(area: Area) -> Particulas = Particulas(area: area, generador: azar.con_semilla(2026))
+
+pub Particulas.nombre() -> Texto = "Partículas"
+
+pub Particulas.vivas() -> Entero = yo.px.largo()
+
+pub Particulas.estadisticas() -> [Texto] = ["vivas: {miles(yo.vivas())}", "emitidas: {miles(yo.emitidas)}"]
+
+Particulas.emitir!(x: Real, y: Real, angulo: Real, abertura: Real, fuerza: Real, tono: Real) {
+    si yo.px.largo() >= yo.maximo como Entero { devolver }
+    a = angulo + (yo.generador.real!() - 0.5) * abertura
+    v = fuerza * (0.6 + yo.generador.real!() * 0.6)
+    yo.px.agregar!(x)
+    yo.py.agregar!(y)
+    yo.vx.agregar!(m.coseno(a) * v)
+    yo.vy.agregar!(m.seno(a) * v)
+    yo.vida.agregar!(1.5 + yo.generador.real!() * 2.0)
+    yo.tono.agregar!(tono + yo.generador.real!() * 40.0)
+    yo.emitidas += 1
+}
+
+Particulas.quitar!(i: Entero) {
+    u = yo.px.largo() - 1
+    yo.px[i] = yo.px[u]
+    yo.py[i] = yo.py[u]
+    yo.vx[i] = yo.vx[u]
+    yo.vy[i] = yo.vy[u]
+    yo.vida[i] = yo.vida[u]
+    yo.tono[i] = yo.tono[u]
+    yo.px.quitar!()
+    yo.py.quitar!()
+    yo.vx.quitar!()
+    yo.vy.quitar!()
+    yo.vida.quitar!()
+    yo.tono.quitar!()
+}
+
+pub Particulas.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    a = yo.area
+    yo.tiempo += dt
+    yo.pendiente += yo.tasa * dt
+    base = (a.y + a.h - 10) como Real
+    mientras yo.pendiente >= 1.0 {
+        yo.pendiente -= 1.0
+        si e.abajo && !e.ocupado && a.contiene(e.x, e.y) {
+            yo.emitir!(e.x como Real, e.y como Real, 0.0, m.TAU, 220.0, yo.tiempo * 90.0)
+        } sino {
+            k = yo.emitidas % 3
+            fx = a.x como Real + a.w como Real * (0.25 + 0.25 * k como Real)
+            yo.emitir!(fx, base, -m.PI / 2.0 + m.seno(yo.tiempo + k como Real) * 0.3, 0.5, 420.0, k como Real * 120.0)
+        }
+    }
+    suelo = base
+    izquierda = a.x como Real
+    derecha = (a.x + a.w - 1) como Real
+    var i = 0
+    mientras i < yo.px.largo() {
+        yo.vida[i] -= dt
+        si yo.vida[i] <= 0.0 {
+            yo.quitar!(i)
+            siguiente
+        }
+        yo.vy[i] += yo.gravedad * dt
+        yo.px[i] += yo.vx[i] * dt
+        yo.py[i] += yo.vy[i] * dt
+        si yo.py[i] > suelo {
+            yo.py[i] = suelo
+            yo.vy[i] = -yo.vy[i] * 0.55
+            yo.vx[i] *= 0.8
+        }
+        si yo.px[i] < izquierda || yo.px[i] > derecha { yo.vx[i] = -yo.vx[i] }
+        i += 1
+    }
+    si yo.estelas {
+        cada fila en a.y..<(a.y + a.h) {
+            inicio = fila * l.ancho + a.x
+            cada x en inicio..<(inicio + a.w) {
+                p = l.píxeles[x] como Entero
+                l.píxeles[x] = (((p >> 1) & 0x7f7f7f) + ((p >> 2) & 0x3f3f3f)) como U32
+            }
+        }
+    } sino {
+        l.rectángulo!(a.x, a.y, a.w, a.h, 0x05060a)
+    }
+    ancho = l.ancho
+    si yo.colores.está_vacío() { yo.colores = lista_rango(0, 360).mapear((t) => color.hsv(t como Real, 0.75, 1.0)) }
+    tabla = yo.colores
+    cada j en 0..<yo.px.largo() {
+        x = yo.px[j] como Entero
+        y = yo.py[j] como Entero
+        si x >= a.x && y >= a.y && x < a.x + a.w - 1 && y < a.y + a.h - 1 {
+            brillo = limitar(yo.vida[j], 0.0, 1.0)
+            c = color.sombrear(tabla[(yo.tono[j] como Entero) % 360], brillo)
+            k = y * ancho + x
+            si yo.aditiva {
+                l.píxeles[k] = color.sumar(l.píxeles[k] como Entero, c) como U32
+                l.píxeles[k + 1] = color.sumar(l.píxeles[k + 1] como Entero, color.sombrear(c, 0.4)) como U32
+                l.píxeles[k + ancho] = color.sumar(l.píxeles[k + ancho] como Entero, color.sombrear(c, 0.4)) como U32
+            } sino {
+                l.píxeles[k] = c como U32
+            }
+        }
+    }
+}
+
+pub Particulas.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    yo.tasa = w.deslizador(var l, var e, x, fila, ancho, "por segundo", yo.tasa, 0.0, 20000.0, 0)
+    fila += 32
+    yo.maximo = w.deslizador(var l, var e, x, fila, ancho, "máximo", yo.maximo, 1000.0, 100000.0, 0)
+    fila += 32
+    yo.gravedad = w.deslizador(var l, var e, x, fila, ancho, "gravedad", yo.gravedad, -200.0, 800.0, 0)
+    fila += 32
+    yo.aditiva = w.casilla(var l, var e, x, fila, "mezcla aditiva", yo.aditiva)
+    fila += 18
+    yo.estelas = w.casilla(var l, var e, x, fila, "estelas", yo.estelas)
+    fila += 22
+    w.etiqueta(var l, x, fila, "pulsa para lanzar", w.APAGADO)
+    fila + 16
+}
+
+prueba "las partículas mueren y se reciclan" {
+    var p = nuevas(Area(x: 0, y: 0, w: 100, h: 100))
+    p.tasa = 0.0
+    p.emitir!(50.0, 50.0, 0.0, 0.0, 10.0, 0.0)
+    p.emitir!(50.0, 50.0, 0.0, 0.0, 10.0, 0.0)
+    afirmar(p.vivas() == 2)
+    var l = lienzo.lienzo(100, 100)
+    var e = Entrada()
+    cada _ en 0..<20 { p.actualizar!(var l, var e, 0.5) }
+    afirmar(p.vivas() == 0 && p.emitidas == 2)
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Particulas.al_maximo!() {
+    yo.tasa = 20000.0
+    yo.maximo = 100000.0
+    yo.estelas = verdadero
+}

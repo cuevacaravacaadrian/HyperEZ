@@ -1,0 +1,206 @@
+#es
+
+usar std.lienzo.{Lienzo}
+usar std.azar
+usar motor.color
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+
+--- Cañón de planeadores de Gosper: `O` es una célula viva y `.` una muerta.
+CAÑON = """
+........................O...........
+......................O.O...........
+............OO......OO............OO
+...........O...O....OO............OO
+OO........O.....O...OO..............
+OO........O...O.OO....O.O...........
+..........O.....O.......O...........
+...........O...O....................
+............OO......................
+"""
+
+PLANEADOR = """
+.O.
+..O
+OOO
+"""
+
+--- El juego de la vida de Conway en un tablero que se cierra sobre sí mismo.
+pub Vida {
+    area: Area,
+    columnas: Entero,
+    filas: Entero,
+    tam: Entero = 4,
+    celdas: [U8] = [],
+    otra: [U8] = [],
+    edad: [U8] = [],
+    pub generacion: Entero = 0,
+    pub poblacion: Entero = 0,
+    velocidad: Real = 30.0,
+    acumulado: Real = 0.0,
+    pausa: Lógico = falso,
+    historia: w.Grafica = w.Grafica(capacidad: 200),
+}
+
+pub nueva(area: Area) -> Vida {
+    tam = 4
+    var v = Vida(area: area, columnas: area.w / tam, filas: area.h / tam, tam: tam)
+    v.vaciar!()
+    v.sembrar!(2026)
+    v
+}
+
+pub Vida.nombre() -> Texto = "Vida"
+
+pub Vida.estadisticas() -> [Texto] = [
+    "generación: {miles(yo.generacion)}",
+    "población: {miles(yo.poblacion)}",
+    "células: {miles(yo.columnas * yo.filas)}",
+]
+
+Vida.vaciar!() {
+    n = yo.columnas * yo.filas
+    yo.celdas = repetir_valor(0 como U8, n)
+    yo.otra = repetir_valor(0 como U8, n)
+    yo.edad = repetir_valor(0 como U8, n)
+    yo.generacion = 0
+}
+
+Vida.sembrar!(semilla: Entero) {
+    var g = azar.con_semilla(semilla)
+    cada i en 0..<yo.celdas.largo() {
+        yo.celdas[i] = si g.real!() < 0.18 { 1 } sino { 0 }
+    }
+    yo.poner!(PLANEADOR, 5, 5)
+    yo.poner!(CAÑON, 10, yo.filas / 2)
+}
+
+--- Coloca un patrón de texto con su esquina en (`x`, `y`).
+pub Vida.poner!(patron: Texto, x: Entero, y: Entero) {
+    var fila = 0
+    cada linea en patron.recortar().líneas() {
+        cada col, c en linea.caracteres() {
+            cx = (x + col) % yo.columnas
+            cy = (y + fila) % yo.filas
+            yo.celdas[cy * yo.columnas + cx] = si c == 'O' { 1 } sino { 0 }
+        }
+        fila += 1
+    }
+}
+
+pub Vida.avanzar!() {
+    c = yo.columnas
+    f = yo.filas
+    var vivos = 0
+    cada y en 0..<f {
+        arriba = ((y + f - 1) % f) * c
+        centro = y * c
+        abajo = ((y + 1) % f) * c
+        cada x en 0..<c {
+            iz = (x + c - 1) % c
+            de = (x + 1) % c
+            n = yo.celdas[arriba + iz] + yo.celdas[arriba + x] + yo.celdas[arriba + de] + yo.celdas[centro + iz] + yo.celdas[centro + de] + yo.celdas[abajo + iz] + yo.celdas[abajo + x] + yo.celdas[abajo + de]
+            vivo = yo.celdas[centro + x]
+            nuevo = si n == 3 || (n == 2 && vivo == 1) { 1 como U8 } sino { 0 como U8 }
+            yo.otra[centro + x] = nuevo
+            si nuevo == 1 {
+                vivos += 1
+                si yo.edad[centro + x] < 255 { yo.edad[centro + x] += 1 }
+            } sino {
+                yo.edad[centro + x] = 0
+            }
+        }
+    }
+    t = yo.celdas
+    yo.celdas = yo.otra
+    yo.otra = t
+    yo.poblacion = vivos
+    yo.generacion += 1
+}
+
+pub Vida.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    a = yo.area
+    si e.pulsada("space") { yo.pausa = !yo.pausa }
+    si e.abajo && !e.ocupado && a.contiene(e.x, e.y) {
+        cx = (e.x - a.x) / yo.tam
+        cy = (e.y - a.y) / yo.tam
+        cada dy en -1..1 {
+            cada dx en -1..1 {
+                x = (cx + dx + yo.columnas) % yo.columnas
+                y = (cy + dy + yo.filas) % yo.filas
+                yo.celdas[y * yo.columnas + x] = 1
+            }
+        }
+    }
+    si !yo.pausa {
+        yo.acumulado += dt * yo.velocidad
+        var pasos = 0
+        mientras yo.acumulado >= 1.0 && pasos < 20 {
+            yo.avanzar!()
+            yo.acumulado -= 1.0
+            pasos += 1
+        }
+        si pasos == 20 { yo.acumulado = 0.0 }
+        si pasos > 0 { yo.historia.agregar!(yo.poblacion como Real) }
+    }
+    l.rectángulo!(a.x, a.y, a.w, a.h, 0x0b0e13)
+    tam = yo.tam - 1
+    cada y en 0..<yo.filas {
+        cada x en 0..<yo.columnas {
+            i = y * yo.columnas + x
+            si yo.celdas[i] == 1 {
+                edad = yo.edad[i] como Real
+                c = color.mezclar(0xb9ffb0, 0x1e88e5, mínimo(edad / 60.0, 1.0))
+                l.rectángulo!(a.x + x * yo.tam, a.y + y * yo.tam, tam, tam, c)
+            }
+        }
+    }
+}
+
+pub Vida.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    yo.velocidad = w.deslizador(var l, var e, x, fila, ancho, "generaciones/s", yo.velocidad, 1.0, 600.0, 0)
+    fila += 32
+    yo.pausa = w.casilla(var l, var e, x, fila, "pausa (espacio)", yo.pausa)
+    fila += 20
+    mitad = ancho / 2 - 2
+    si w.botón(var l, var e, x, fila, mitad, 18, "azar", falso) {
+        yo.vaciar!()
+        yo.sembrar!(yo.generacion + 7)
+    }
+    si w.botón(var l, var e, x + mitad + 4, fila, mitad, 18, "vaciar", falso) { yo.vaciar!() }
+    fila += 24
+    si w.botón(var l, var e, x, fila, ancho, 18, "cañón de planeadores", falso) {
+        yo.poner!(CAÑON, yo.columnas / 3, yo.filas / 3)
+    }
+    fila += 26
+    w.etiqueta(var l, x, fila, "población", w.APAGADO)
+    tope = máximo(yo.historia.valores.máximo() sino 1.0, 1.0)
+    yo.historia.dibujar(var l, x, fila + 12, ancho, 50, tope * 1.1)
+    fila + 70
+}
+
+prueba "un parpadeador oscila con periodo 2" {
+    var v = Vida(area: Area(x: 0, y: 0, w: 20, h: 20), columnas: 5, filas: 5, tam: 4)
+    v.vaciar!()
+    v.poner!(".....\n.....\n.OOO.\n.....\n.....", 0, 0)
+    inicial = v.celdas
+    v.avanzar!()
+    afirmar(v.celdas != inicial && v.poblacion == 3)
+    v.avanzar!()
+    afirmar(v.celdas == inicial)
+}
+
+prueba "el planeador conserva cinco células" {
+    var v = Vida(area: Area(x: 0, y: 0, w: 40, h: 40), columnas: 10, filas: 10, tam: 4)
+    v.vaciar!()
+    v.poner!(PLANEADOR, 1, 1)
+    cada _ en 0..<40 { v.avanzar!() }
+    afirmar(v.poblacion == 5)
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Vida.al_maximo!() {
+    yo.velocidad = 600.0
+}

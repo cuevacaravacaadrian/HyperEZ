@@ -211,7 +211,7 @@ impl Analizador<'_> {
                 Clase::CierraParentesis | Clase::CierraCorchete => {
                     profundidad -= 1;
                     if profundidad == 0 {
-                        return self.mirar(i + 1) == &Clase::FlechaDoble;
+                        return matches!(self.mirar(i + 1), Clase::FlechaDoble | Clase::Flecha);
                     }
                 }
                 Clase::Fin | Clase::NuevaLinea | Clase::AbreLlave | Clase::CierraLlave => {
@@ -359,10 +359,11 @@ impl Analizador<'_> {
             }
         }
         self.esperar(Clase::CierraParentesis)?;
+        let retorno = if self.tomar(&Clase::Flecha) { Some(self.tipo()?) } else { None };
         self.esperar(Clase::FlechaDoble)?;
         let cuerpo = self.expresion()?;
         let tramo = inicio.unir(cuerpo.tramo);
-        Ok(Expr { clase: ClaseExpr::Cierre { parametros, cuerpo: Box::new(cuerpo) }, tramo })
+        Ok(Expr { clase: ClaseExpr::Cierre { parametros, retorno, cuerpo: Box::new(cuerpo) }, tramo })
     }
 
     fn si(&mut self) -> R<Expr> {

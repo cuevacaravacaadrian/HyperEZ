@@ -1,0 +1,121 @@
+#es
+
+usar std.lienzo.{Lienzo}
+usar std.matemáticas como m
+usar motor.vec
+usar motor.vec.{vec3}
+usar motor.malla
+usar motor.malla.{Malla}
+usar motor.raster
+usar motor.raster.{Raster, Camara, Estilo}
+usar motor.ruido
+usar motor.ruido.{Ruido}
+usar motor.color
+usar motor.color.{Paleta}
+usar ui.entrada.{Entrada}
+usar ui.widgets como w
+usar escenas.comun.{Area, miles}
+
+ALTURAS = Paleta(paradas: [0x1565c0, 0x42a5f5, 0xf4e1a1, 0x66bb6a, 0x2e7d32, 0x6d4c41, 0x9e9e9e, 0xffffff])
+
+--- Paisaje generado con ruido fractal, con agua animada y vuelo en órbita.
+pub Terreno {
+    area: Area,
+    raster: Raster,
+    malla: Malla,
+    ruido: Ruido,
+    agua: [Entero] = [],
+    tiempo: Real = 0.0,
+    resolucion: Real = 64.0,
+    relieve: Real = 6.0,
+    octavas: Real = 5.0,
+    semilla: Entero = 1,
+    alambre: Lógico = falso,
+    orbitar: Lógico = verdadero,
+    angulo: Real = 0.6,
+    clave: Texto = "",
+}
+
+NIVEL_AGUA = 0.3
+
+pub nuevo(area: Area) -> Terreno = Terreno(
+    area: area,
+    raster: raster.raster(area.x, area.y, area.w, area.h),
+    malla: Malla(nombre: "vacía"),
+    ruido: ruido.ruido(1),
+)
+
+pub Terreno.nombre() -> Texto = "Terreno"
+
+pub Terreno.estadisticas() -> [Texto] = [
+    "triángulos: {miles(yo.malla.triangulos())}",
+    "dibujados: {miles(yo.raster.triangulos)}",
+    "vértices de agua: {miles(yo.agua.largo())}",
+    "píxeles: {miles(yo.raster.pixeles)}",
+]
+
+Terreno.generar!() {
+    n = yo.resolucion como Entero
+    relieve = yo.relieve
+    octavas = yo.octavas como Entero
+    r = yo.ruido
+    altura = (x: Real, z: Real) => {
+        bruto = limitar((r.fractal(x * 0.09 + 50.0, z * 0.09 + 50.0, octavas) - 0.28) / 0.44, 0.0, 1.0)
+        si bruto < NIVEL_AGUA { 0.0 } sino { m.potencia((bruto - NIVEL_AGUA) / (1.0 - NIVEL_AGUA), 1.4) * relieve }
+    }
+    colorear = (h: Real) => si h <= 0.0 { 0x0d5bb5 } sino { ALTURAS.en(0.3 + 0.7 * h / máximo(relieve, 0.1)) }
+    yo.malla = malla.rejilla(n, 24.0, altura, colorear)
+    yo.agua = []
+    cada i, v en yo.malla.vertices {
+        si v.y <= 0.0 { yo.agua.agregar!(i) }
+    }
+    yo.clave = "{n}:{relieve}:{octavas}:{yo.semilla}"
+}
+
+pub Terreno.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
+    clave = "{yo.resolucion como Entero}:{yo.relieve}:{yo.octavas como Entero}:{yo.semilla}"
+    si clave != yo.clave && !e.abajo { yo.generar!() }
+    yo.tiempo += dt
+    si yo.orbitar { yo.angulo += dt * 0.25 }
+    cada i en yo.agua {
+        v = yo.malla.vertices[i]
+        yo.malla.vertices[i] = vec3(v.x, m.seno(v.x * 0.8 + yo.tiempo * 2.0) * 0.12 + m.coseno(v.z * 0.6 + yo.tiempo * 1.3) * 0.1, v.z)
+    }
+    a = yo.area
+    cielo = 0xbcd8f2
+    cada i en 0..<(a.h / 6) {
+        l.rectángulo!(a.x, a.y + i * 6, a.w, 6, color.mezclar(0x2a5d9e, cielo, i como Real / (a.h / 6) como Real))
+    }
+    camara = Camara(
+        posicion: vec3(m.seno(yo.angulo) * 17.0, 10.0 + m.seno(yo.tiempo * 0.3) * 1.5, -m.coseno(yo.angulo) * 17.0),
+        objetivo: vec3(0.0, 0.0, 0.0),
+        focal: 1.4,
+    )
+    yo.raster.empezar!()
+    yo.raster.malla!(var l, yo.malla, vec.identity(), camara, Estilo(alambre: yo.alambre, niebla: 0.012, color_niebla: cielo, luz: vec3(-0.5, 0.9, 0.3), ambiente: 0.35))
+}
+
+pub Terreno.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
+    var fila = y
+    yo.resolucion = w.deslizador(var l, var e, x, fila, ancho, "resolución", yo.resolucion, 8.0, 160.0, 0)
+    fila += 32
+    yo.relieve = w.deslizador(var l, var e, x, fila, ancho, "relieve", yo.relieve, 0.0, 14.0, 1)
+    fila += 32
+    yo.octavas = w.deslizador(var l, var e, x, fila, ancho, "octavas", yo.octavas, 1.0, 8.0, 0)
+    fila += 32
+    yo.alambre = w.casilla(var l, var e, x, fila, "alambre", yo.alambre)
+    fila += 18
+    yo.orbitar = w.casilla(var l, var e, x, fila, "orbitar", yo.orbitar)
+    fila += 22
+    si w.botón(var l, var e, x, fila, ancho, 18, "nuevo mundo", falso) {
+        yo.semilla += 1
+        yo.ruido = ruido.ruido(yo.semilla)
+    }
+    fila + 26
+}
+
+--- Lleva todos los parámetros de la escena a su máximo.
+pub Terreno.al_maximo!() {
+    yo.resolucion = 160.0
+    yo.octavas = 8.0
+}

@@ -222,7 +222,9 @@ pub fn formatear(texto: &str) -> Result<String, ErrorFormato> {
     while i < piezas.len() {
         let linea = linea_de(piezas[i].inicio);
         let mut j = i;
-        while j < piezas.len() && linea_de(piezas[j].inicio) == linea {
+        let mut ultima = linea;
+        while j < piezas.len() && linea_de(piezas[j].inicio) == ultima {
+            ultima = linea_de(piezas[j].fin.max(piezas[j].inicio + 1) - 1);
             j += 1;
         }
         let grupo = &piezas[i..j];
@@ -246,6 +248,9 @@ pub fn formatear(texto: &str) -> Result<String, ErrorFormato> {
         if matches!(&grupo[0].tipo, Tipo::Token(Clase::Punto | Clase::Y | Clase::O))
             && valor_previo(ultimo_de_linea.as_ref())
         {
+            nivel += 1;
+        }
+        if matches!(ultimo_de_linea, Some(Tipo::Token(Clase::Igual))) && cierres_iniciales == 0 {
             nivel += 1;
         }
         for _ in 0..nivel {

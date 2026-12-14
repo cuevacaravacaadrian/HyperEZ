@@ -1,0 +1,66 @@
+#es
+
+usar std.matemáticas como m
+
+--- Ruido de valor suave y repetible, útil para terrenos y nubes.
+pub Ruido { pub semilla: Entero, tabla: [Real] }
+
+pub ruido(semilla: Entero) -> Ruido {
+    var t: [Real] = lista_con_capacidad(256)
+    var s = semilla.suma_envolvente(0x9e3779b9)
+    cada _ en 0..<256 {
+        s = s.producto_envolvente(6364136223846793005).suma_envolvente(1442695040888963407)
+        t.agregar!(((s >> 33) & 0xffffff) como Real / 16777215.0)
+    }
+    Ruido(semilla: semilla, tabla: t)
+}
+
+Ruido.celda(x: Entero, y: Entero) -> Real {
+    h = (x * 73856093) ^ (y * 19349663)
+    yo.tabla[h & 255]
+}
+
+suave(t: Real) -> Real = t * t * (3.0 - 2.0 * t)
+
+--- Valor entre 0 y 1 en el punto (`x`, `y`).
+pub Ruido.valor(x: Real, y: Real) -> Real {
+    fx = m.suelo(x)
+    fy = m.suelo(y)
+    ix = fx como Entero
+    iy = fy como Entero
+    tx = suave(x - fx)
+    ty = suave(y - fy)
+    a = yo.celda(ix, iy)
+    b = yo.celda(ix + 1, iy)
+    c = yo.celda(ix, iy + 1)
+    d = yo.celda(ix + 1, iy + 1)
+    arriba = a + (b - a) * tx
+    abajo = c + (d - c) * tx
+    arriba + (abajo - arriba) * ty
+}
+
+--- Suma de `octavas` capas de ruido, cada una con el doble de detalle y la mitad de peso.
+pub Ruido.fractal(x: Real, y: Real, octavas: Entero) -> Real {
+    var total = 0.0
+    var amplitud = 0.5
+    var frecuencia = 1.0
+    var peso = 0.0
+    cada _ en 0..<octavas {
+        total += yo.valor(x * frecuencia, y * frecuencia) * amplitud
+        peso += amplitud
+        amplitud *= 0.5
+        frecuencia *= 2.0
+    }
+    total / peso
+}
+
+prueba "el ruido es repetible y está acotado" {
+    r = ruido(7)
+    otro = ruido(7)
+    cada i en 0..<50 {
+        x = i como Real * 0.37
+        v = r.fractal(x, x * 1.3, 4)
+        afirmar(v >= 0.0 && v <= 1.0)
+        afirmar(v == otro.fractal(x, x * 1.3, 4))
+    }
+}

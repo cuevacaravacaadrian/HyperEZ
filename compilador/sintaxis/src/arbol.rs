@@ -326,6 +326,7 @@ pub enum ClaseExpr {
     Inseguro(Bloque),
     Cierre {
         parametros: Vec<ParamCierre>,
+        retorno: Option<ExprTipo>,
         cuerpo: Box<Expr>,
     },
     Error,

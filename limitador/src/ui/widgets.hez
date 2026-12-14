@@ -1,0 +1,128 @@
+#es
+
+usar std.lienzo
+usar std.lienzo.{Lienzo}
+usar ui.entrada.{Entrada}
+usar motor.color
+
+pub FONDO = 0x0d1117
+pub PANEL = 0x161b22
+pub BORDE = 0x30363d
+pub TEXTO = 0xe6edf3
+pub APAGADO = 0x8b949e
+pub ACENTO = 0x62d962
+pub ACENTO_OSCURO = 0x2e7d32
+pub AVISO = 0xf0b429
+pub PELIGRO = 0xf85149
+
+--- Panel con título.
+pub panel(var l: Lienzo, x: Entero, y: Entero, w: Entero, h: Entero, titulo: Texto) {
+    l.rectángulo!(x, y, w, h, PANEL)
+    l.marco!(x, y, w, h, BORDE)
+    si !titulo.está_vacío() {
+        l.poner_texto!(x + 8, y + 6, titulo, ACENTO, 1)
+        l.rectángulo!(x + 8, y + 18, w - 16, 1, BORDE)
+    }
+}
+
+--- Texto en una línea; devuelve su anchura.
+pub etiqueta(var l: Lienzo, x: Entero, y: Entero, texto: Texto, c: Entero) -> Entero = l.poner_texto!(x, y, texto, c, 1)
+
+--- Botón; devuelve `verdadero` en el fotograma en que se pulsa.
+pub botón(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, w: Entero, h: Entero, texto: Texto, activo: Lógico) -> Lógico {
+    encima = e.dentro(x, y, w, h)
+    fondo = si activo { ACENTO_OSCURO } sino si encima { BORDE } sino { PANEL }
+    l.rectángulo!(x, y, w, h, fondo)
+    l.marco!(x, y, w, h, si activo || encima { ACENTO } sino { BORDE })
+    ancho = lienzo.ancho_texto(texto, 1)
+    l.poner_texto!(x + (w - ancho) / 2, y + (h - 10) / 2, texto, si activo { 0xffffff } sino { TEXTO }, 1)
+    si encima && e.clic {
+        e.ocupado = verdadero
+        devolver verdadero
+    }
+    falso
+}
+
+--- Deslizador horizontal entre `minimo` y `maximo`; devuelve el valor nuevo.
+pub deslizador(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, w: Entero, nombre: Texto, valor: Real, minimo: Real, maximo: Real, decimales: Entero) -> Real {
+    var v = valor
+    pista_y = y + 16
+    si e.clic && e.dentro(x - 4, pista_y - 6, w + 8, 14) { e.arrastre = nombre }
+    si e.arrastre == nombre && e.abajo {
+        t = limitar((e.x - x) como Real / w como Real, 0.0, 1.0)
+        v = minimo + (maximo - minimo) * t
+        e.ocupado = verdadero
+    }
+    t = limitar((v - minimo) / (maximo - minimo), 0.0, 1.0)
+    marca = x + (t * w como Real) como Entero
+    texto_valor = si decimales == 0 { "{v como Entero}" } sino { v.con_decimales(decimales) }
+    l.poner_texto!(x, y, nombre, APAGADO, 1)
+    l.poner_texto!(x + w - lienzo.ancho_texto(texto_valor, 1), y, texto_valor, TEXTO, 1)
+    l.rectángulo!(x, pista_y, w, 3, BORDE)
+    l.rectángulo!(x, pista_y, marca - x, 3, ACENTO)
+    l.círculo!(marca, pista_y + 1, 5, si e.arrastre == nombre { 0xffffff } sino { ACENTO })
+    v
+}
+
+--- Casilla de verificación; devuelve el valor nuevo.
+pub casilla(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, texto: Texto, valor: Lógico) -> Lógico {
+    var v = valor
+    ancho = 16 + lienzo.ancho_texto(texto, 1)
+    si e.clic && e.dentro(x, y, ancho, 12) {
+        v = !v
+        e.ocupado = verdadero
+    }
+    l.marco!(x, y, 11, 11, si v { ACENTO } sino { APAGADO })
+    si v { l.rectángulo!(x + 3, y + 3, 5, 5, ACENTO) }
+    l.poner_texto!(x + 16, y + 1, texto, TEXTO, 1)
+    v
+}
+
+--- Barra horizontal de progreso o de medida.
+pub barra(var l: Lienzo, x: Entero, y: Entero, w: Entero, h: Entero, t: Real, c: Entero) {
+    l.rectángulo!(x, y, w, h, BORDE)
+    l.rectángulo!(x, y, (limitar(t, 0.0, 1.0) * w como Real) como Entero, h, c)
+}
+
+--- Historial de valores que se dibuja como gráfica de barras.
+pub Grafica { pub valores: [Real] = [], pub capacidad: Entero = 120 }
+
+pub Grafica.agregar!(v: Real) {
+    yo.valores.agregar!(v)
+    si yo.valores.largo() > yo.capacidad { yo.valores.eliminar!(0) }
+}
+
+pub Grafica.media() -> Real {
+    si yo.valores.está_vacío() { devolver 0.0 }
+    yo.valores.suma() / yo.valores.largo() como Real
+}
+
+pub Grafica.dibujar(var l: Lienzo, x: Entero, y: Entero, w: Entero, h: Entero, tope: Real) {
+    l.rectángulo!(x, y, w, h, FONDO)
+    l.marco!(x, y, w, h, BORDE)
+    n = yo.valores.largo()
+    si n == 0 { devolver }
+    paso = máximo(w / yo.capacidad, 1)
+    cada i, v en yo.valores {
+        alto = limitar((v / tope * (h - 2) como Real) como Entero, 1, h - 2)
+        c = si v > tope * 0.66 { PELIGRO } sino si v > tope * 0.33 { AVISO } sino { ACENTO }
+        l.rectángulo!(x + 1 + i * paso, y + h - 1 - alto, máximo(paso - 1, 1), alto, c)
+    }
+    objetivo = y + h - 1 - (16.7 / tope * (h - 2) como Real) como Entero
+    si objetivo > y { l.rectángulo!(x + 1, objetivo, w - 2, 1, color.mezclar(BORDE, TEXTO, 0.5)) }
+}
+
+prueba "la gráfica guarda como mucho su capacidad" {
+    var g = Grafica(capacidad: 3)
+    cada v en [1.0, 2.0, 3.0, 4.0] { g.agregar!(v) }
+    afirmar(g.valores == [2.0, 3.0, 4.0] && g.media() == 3.0)
+}
+
+prueba "un botón detecta el clic dentro" {
+    var l = lienzo.lienzo(100, 50)
+    var e = Entrada(x: 20, y: 10, clic: verdadero)
+    afirmar(botón(var l, var e, 10, 5, 40, 20, "Ir", falso))
+    afirmar(e.ocupado)
+    var fuera = Entrada(x: 90, y: 45, clic: verdadero)
+    afirmar(!botón(var l, var fuera, 10, 5, 40, 20, "Ir", falso))
+}
