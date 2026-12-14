@@ -2,3 +2,6 @@
 objetivo/
 *.tmp
 /rendimiento/resultados/locales/
+/publicidad/tmp/
+/publicidad/videos/
+__pycache__/

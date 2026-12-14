@@ -126,6 +126,12 @@ pub fn codigo(pedido: Option<&str>) -> String {
     pedido.map(str::to_string).or_else(idioma_sistema).unwrap_or_else(|| "en".into())
 }
 
+/// Textos para un paquete: `--lang` o `HEZ_IDIOMA` mandan; si no, el idioma del paquete.
+pub fn del_paquete(pedido: Option<&str>, paquete: &str) -> &'static Textos {
+    let forzado = pedido.map(str::to_string).or_else(|| std::env::var("HEZ_IDIOMA").ok().filter(|x| !x.is_empty()));
+    textos(Some(forzado.as_deref().unwrap_or(paquete)))
+}
+
 pub fn textos(pedido: Option<&str>) -> &'static Textos {
     match codigo(pedido).as_str() {
         "es" => &ES,

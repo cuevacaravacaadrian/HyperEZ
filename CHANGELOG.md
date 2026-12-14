@@ -6,6 +6,10 @@
 - Cuatro idiomas nuevos: francés (`#fr`), portugués (`#pt`), italiano (`#it`) y alemán (`#de`), con sus palabras
   clave, unos 120 nombres de la biblioteca cada uno y todos los mensajes del compilador y de ejecución traducidos.
 - `hez new --lang fr|pt|it|de` crea el proyecto en ese idioma.
+- Los errores muestran los tipos con los nombres del idioma del archivo: en un archivo `#es` dicen `Entero` y
+  `Texto` en lugar de `Int` y `Text`.
+- `hez build`, `run`, `test` y `check` hablan el idioma del paquete (`language` en `hez.toml`) cuando no se
+  indica `--lang` ni `HEZ_IDIOMA`.
 
 ### Lenguaje
 - Textos de varias líneas con `"""…"""`, con interpolación y la sangría del cierre recortada.
@@ -26,6 +30,12 @@
 ### Limitador
 - [`limitador/`](limitador): una aplicación gráfica completa en HyperEZ (3D por software, interfaz, partículas,
   física, fractales, el juego de la vida y un laboratorio de rendimiento) que sirve de prueba de carga del lenguaje.
+- `--automatico` maneja cada escena sola y `--escena <n>` graba solo una, para capturas y vídeos.
+
+### Rendimiento y difusión
+- Versiones en Python de los seis benchmarks y `rendimiento/comparar_python.py`: HyperEZ va de 2× a 47× más rápido.
+- [`publicidad/`](publicidad): siete vídeos verticales generados por código, con voz, subtítulos y fragmentos
+  ejecutados de verdad.
 
 ## 2.0.0 (2026-12-13)
 

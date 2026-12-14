@@ -11,6 +11,8 @@ pub AYUDA = """
       --capturas <carpeta>  guarda fotogramas en BMP (con --sin-ventana)
       --cada <n>            guarda uno de cada n fotogramas (por defecto 1)
       --estres              pone todas las escenas al máximo
+      --automatico          maneja cada escena sola, como si hubiera alguien
+      --escena <n>          solo la escena n (1 a 7) sin ventana
       --ayuda               muestra esta ayuda
     """
 
@@ -23,6 +25,8 @@ pub Opciones {
     pub intervalo: Entero = 1,
     pub ayuda: Lógico = falso,
     pub estres: Lógico = falso,
+    pub automatico: Lógico = falso,
+    pub escena: Entero = 0,
 }
 
 entero_positivo(texto: Texto, nombre: Texto) -> Entero ! Texto {
@@ -56,6 +60,11 @@ pub leer(args: [Texto]) -> Opciones ! Texto {
                 i += 1
             },
             "--estres" => op.estres = verdadero,
+            "--automatico" => op.automatico = verdadero,
+            "--escena" => {
+                op.escena = entero_positivo(valor(i)?, "--escena")?
+                i += 1
+            },
             "--ayuda" => op.ayuda = verdadero,
             "-h" => op.ayuda = verdadero,
             otro => fallar "opción desconocida: {otro}",

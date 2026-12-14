@@ -127,6 +127,15 @@ pub Fractal.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
     }
 }
 
+--- Acerca la vista hacia (`x`, `y`) multiplicando la escala por `factor`, y la vuelve a calcular entera.
+pub Fractal.acercar!(x: Real, y: Real, factor: Real) {
+    yo.centro_x += (x - yo.centro_x) * 0.08
+    yo.centro_y += (y - yo.centro_y) * 0.08
+    yo.escala *= factor
+    yo.filas_por_fotograma = yo.area.h como Real
+    yo.reiniciar!()
+}
+
 pub Fractal.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
     var fila = y
     antes = yo.iteraciones

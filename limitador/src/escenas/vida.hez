@@ -158,6 +158,9 @@ pub Vida.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
     }
 }
 
+--- Siembra un planeador en (`x`, `y`).
+pub Vida.planeador!(x: Entero, y: Entero) { yo.poner!(PLANEADOR, x, y) }
+
 pub Vida.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
     var fila = y
     yo.velocidad = w.deslizador(var l, var e, x, fila, ancho, "generaciones/s", yo.velocidad, 1.0, 600.0, 0)

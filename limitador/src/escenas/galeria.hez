@@ -108,6 +108,9 @@ pub Galeria.actualizar!(var l: Lienzo, var e: Entrada, dt: Real) {
     }
 }
 
+--- Gira la cámara alrededor de las figuras.
+pub Galeria.girar_camara!(angulo: Real) { yo.giro_raton += angulo }
+
 pub Galeria.controles!(var l: Lienzo, var e: Entrada, x: Entero, y: Entero, ancho: Entero) -> Entero {
     var fila = y
     yo.cantidad = w.deslizador(var l, var e, x, fila, ancho, "figuras", yo.cantidad, 1.0, 9.0, 0)

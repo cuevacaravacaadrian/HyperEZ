@@ -220,3 +220,13 @@ fn cierres_capturan_valores() {
     let cierre = p.funciones.iter().find(|f| f.nombre.contains("cierre")).expect("cierre");
     assert_eq!(cierre.capturas.len(), 1);
 }
+
+#[test]
+fn tipos_en_el_idioma_del_archivo() {
+    let (_, d) = analizar_textos(&[("main", "#es\nprincipal() {\n    x: [Entero?] = \"a\"\n    escribir(x)\n}\n")]);
+    let e = d.iter().find(|d| d.codigo == "E0401").expect("E0401");
+    assert_eq!(e.argumentos, vec!["[Entero?]".to_string(), "Texto".to_string()]);
+    let (_, d) = analizar_textos(&[("main", "main() {\n    x: [Int?] = \"a\"\n    print(x)\n}\n")]);
+    let e = d.iter().find(|d| d.codigo == "E0401").expect("E0401");
+    assert_eq!(e.argumentos, vec!["[Int?]".to_string(), "Text".to_string()]);
+}

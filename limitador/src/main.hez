@@ -25,6 +25,7 @@ usar escenas.laboratorio
 usar escenas.laboratorio.{Laboratorio}
 usar sistemas.opciones
 usar sistemas.opciones.{Opciones}
+usar std.matemáticas como m
 
 ANCHO = 1024
 ALTO = 640
@@ -185,6 +186,31 @@ App.ayuda_encima(var l: Lienzo) {
     cada i, t en lineas { l.poner_texto!(x + 16, y + 32 + i * 18, t, w.TEXTO, 1) }
 }
 
+--- Maneja la escena activa como lo haría una persona, para demostraciones y grabaciones.
+App.piloto!() {
+    f = yo.fotogramas
+    t = f como Real / 60.0
+    a = area_escena()
+    cx = a.centro_x() como Real
+    cy = a.centro_y() como Real
+    según yo.actual {
+        0 => yo.galeria.girar_camara!(0.012),
+        2 => {
+            yo.entrada.x = (cx + m.seno(t * 1.3) * a.w como Real * 0.35) como Entero
+            yo.entrada.y = (cy + m.seno(t * 2.1) * a.h como Real * 0.3) como Entero
+            yo.entrada.abajo = (f / 100) % 2 == 1
+        },
+        3 => si f % 150 == 75 {
+            yo.entrada.x = (cx + m.seno(t * 3.7) * 200.0) como Entero
+            yo.entrada.y = (cy + 120.0) como Entero
+            yo.entrada.clic = verdadero
+        },
+        4 => yo.fractal.acercar!(-0.743643887037151, 0.131825904205330, 0.975),
+        5 => si f % 40 == 0 { yo.vida.planeador!((f / 40 * 37) % 180, (f / 40 * 23) % 130) },
+        _ => {},
+    }
+}
+
 --- Dibuja un fotograma completo de `dt` segundos.
 App.fotograma!(var l: Lienzo, dt: Real) {
     yo.teclas!()
@@ -222,11 +248,13 @@ sin_ventana(op: Opciones) {
     escribir("escena            fotogramas   ms/fotograma   ms escena")
     var total = 0.0
     cada i en 0..<NOMBRES.largo() {
+        si op.escena > 0 && op.escena != i + 1 { siguiente }
         app.actual = i
         var suma = 0.0
         var suma_escena = 0.0
         cada f en 0..<op.fotogramas {
             app.entrada.nuevo_fotograma!()
+            si op.automatico { app.piloto!() }
             reloj = tiempo.cronómetro()
             app.fotograma!(var l, 1.0 / 60.0)
             ms = reloj.transcurrido_ms()
@@ -264,6 +292,7 @@ con_ventana(op: Opciones) {
                 _ => app.entrada.procesar!(e),
             }
         }
+        si op.automatico { app.piloto!() }
         dt = mínimo(reloj.transcurrido_ms() / 1000.0, 0.1)
         reloj.reiniciar!()
         si op.demo > 0.0 && cambio.transcurrido_ms() > op.demo * 1000.0 {

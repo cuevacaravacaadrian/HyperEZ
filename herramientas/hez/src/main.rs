@@ -21,7 +21,7 @@ use controlador::{OpcionesConstruccion, cargar_proyecto};
 use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::process::ExitCode;
-use textos::{Textos, textos};
+use textos::textos;
 
 struct Argumentos {
     orden: String,
@@ -153,10 +153,10 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         },
-        "check" => comprobar(&a, t),
-        "build" => construir(&a, t, false).map(|_| ExitCode::SUCCESS).unwrap_or_else(|c| c),
-        "run" => ejecutar(&a, t, false),
-        "test" => ejecutar(&a, t, true),
+        "check" => comprobar(&a),
+        "build" => construir(&a, false).map(|_| ExitCode::SUCCESS).unwrap_or_else(|c| c),
+        "run" => ejecutar(&a, false),
+        "test" => ejecutar(&a, true),
         otra => {
             eprintln!("{} `{otra}`\n\n{}", t.orden_desconocida, t.uso);
             ExitCode::from(2)
@@ -168,7 +168,7 @@ fn ruta_entrada(a: &Argumentos) -> PathBuf {
     a.posicionales.first().map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."))
 }
 
-fn comprobar(a: &Argumentos, t: &Textos) -> ExitCode {
+fn comprobar(a: &Argumentos) -> ExitCode {
     let proyecto = match cargar_proyecto(&ruta_entrada(a)) {
         Ok(p) => p,
         Err(e) => {
@@ -176,6 +176,7 @@ fn comprobar(a: &Argumentos, t: &Textos) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
+    let t = textos::del_paquete(a.idioma.as_deref(), &proyecto.idioma);
     let analisis = controlador::analizar(&proyecto, &[], a.idioma.as_deref());
     eprint!("{}", analisis.informe(color()));
     if analisis.hay_errores() {
@@ -186,13 +187,14 @@ fn comprobar(a: &Argumentos, t: &Textos) -> ExitCode {
     }
 }
 
-fn construir(a: &Argumentos, t: &Textos, pruebas: bool) -> Result<controlador::Construccion, ExitCode> {
+fn construir(a: &Argumentos, pruebas: bool) -> Result<controlador::Construccion, ExitCode> {
     let mut posicionales = a.posicionales.iter();
     let ruta = posicionales.next().map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
     let proyecto = cargar_proyecto(&ruta).map_err(|e| {
         eprintln!("{e}");
         ExitCode::FAILURE
     })?;
+    let t = textos::del_paquete(a.idioma.as_deref(), &proyecto.idioma);
     let opciones = OpcionesConstruccion {
         optimizar: a.optimizar,
         pruebas,
@@ -214,7 +216,7 @@ fn construir(a: &Argumentos, t: &Textos, pruebas: bool) -> Result<controlador::C
             if let Some(ir) = &c.ir {
                 eprintln!("{} {}", t.ir_en, ir.display());
             }
-            if canonica(&a.orden) == "build" {
+            if canonica(&a.orden) == "build" || a.objetivo.is_some() {
                 eprintln!("{} {}", t.construido, c.ejecutable.display());
             }
             Ok(c)
@@ -229,13 +231,12 @@ fn construir(a: &Argumentos, t: &Textos, pruebas: bool) -> Result<controlador::C
     }
 }
 
-fn ejecutar(a: &Argumentos, t: &Textos, pruebas: bool) -> ExitCode {
-    let c = match construir(a, t, pruebas) {
+fn ejecutar(a: &Argumentos, pruebas: bool) -> ExitCode {
+    let c = match construir(a, pruebas) {
         Ok(c) => c,
         Err(codigo) => return codigo,
     };
     if a.objetivo.is_some() {
-        eprintln!("{} {}", t.construido, c.ejecutable.display());
         return ExitCode::SUCCESS;
     }
     match std::process::Command::new(&c.ejecutable).args(&a.resto).status() {

@@ -38,6 +38,30 @@ Medido el 13 de diciembre de 2026:
 
 Una relación de 1,27× significa que HyperEZ tarda un 27 % más que C. Por debajo de 1, HyperEZ es más rápido.
 
+## Comparación con Python
+
+Cada programa tiene también una versión en Python con el mismo algoritmo y la misma salida.
+`comparar_python.py` la ejecuta una vez, comprueba la salida y la pone junto a la última medición de `medir.py`
+en `rendimiento/objetivo/python.md`.
+
+```sh
+python rendimiento/comparar_python.py
+```
+
+Con Python 3.15.2 en el mismo equipo, una ejecución por programa:
+
+| Programa | HyperEZ (s) | Python (s) | Python / HyperEZ |
+|---|---:|---:|---:|
+| criba | 0.197 | 5.86 | 30× |
+| diccionario | 0.480 | 1.19 | 2× |
+| fibonacci | 0.033 | 0.86 | 26× |
+| nbody | 0.443 | 20.84 | 47× |
+| ordenar | 0.248 | 1.66 | 7× |
+| textos | 0.176 | 0.38 | 2× |
+
+La diferencia es grande donde el trabajo está en bucles de aritmética y pequeña en `diccionario` y `textos`,
+porque ahí Python pasa casi todo el tiempo dentro de su `dict` y sus funciones de texto, escritas en C.
+
 ## Cómo leerlos
 
 - HyperEZ comprueba los límites en cada acceso a una lista y mantiene recuentos de referencias. C no hace ninguna

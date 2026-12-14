@@ -75,8 +75,26 @@ impl<'c, 'a> Comprobador<'c, 'a> {
         self.ctx.error(codigo, tramo, argumentos);
     }
 
+    /// Muestra un tipo con los nombres del idioma del módulo que se está comprobando.
     pub fn mostrar(&self, t: &Tipo) -> String {
-        self.ctx.mostrar(t)
+        let texto = self.ctx.mostrar(t);
+        let idioma = self.ctx.modulos[self.modulo].idioma;
+        let mut salida = String::with_capacity(texto.len());
+        let mut palabra = String::new();
+        for c in texto.chars().chain(std::iter::once(' ')) {
+            if c.is_alphanumeric() || c == '_' {
+                palabra.push(c);
+                continue;
+            }
+            if !palabra.is_empty() {
+                let alias = idioma.alias_de(&palabra).filter(|a| a.starts_with(|c: char| c.is_uppercase()));
+                salida.push_str(alias.unwrap_or(&palabra));
+                palabra.clear();
+            }
+            salida.push(c);
+        }
+        salida.pop();
+        salida
     }
 
     pub fn tipo_local(&self, l: IdLocal) -> &Tipo {

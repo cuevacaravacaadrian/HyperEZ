@@ -36,10 +36,13 @@ Opciones, después de `--`:
 | `--capturas <carpeta>` | Guarda los fotogramas en BMP |
 | `--cada <n>` | Guarda uno de cada `n` fotogramas |
 | `--estres` | Pone todas las escenas al máximo |
+| `--automatico` | Maneja cada escena sola: gira la cámara, acerca el fractal, lanza planeadores |
+| `--escena <n>` | Solo la escena `n` (1 a 7) sin ventana |
 
 ```sh
 hez test limitador
 hez run limitador --release -- --sin-ventana --estres
+hez run limitador --release -- --sin-ventana --automatico --escena 5 --capturas fotos --cada 10
 ```
 
 ## Escenas
