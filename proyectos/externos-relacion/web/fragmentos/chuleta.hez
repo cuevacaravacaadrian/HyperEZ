@@ -1,0 +1,46 @@
+#es
+
+Punto { x: Entero, y: Entero = 0 }
+
+Punto.suma() -> Entero = yo.x + yo.y
+Punto.mover!(dx: Entero) { yo.x += dx }
+
+Orden {
+    | subir(pisos: Entero)
+    | quieto
+}
+
+doble(x: Entero) -> Entero = x * 2
+
+mitad(x: Entero) -> Entero ! Texto {
+    si x % 2 != 0 { fallar "{x} es impar" }
+    x / 2
+}
+
+primera_larga(palabras: [Texto]) -> Texto? {
+    cada p en palabras {
+        si p.largo() > 3 { devolver p }
+    }
+    nada
+}
+
+principal() {
+    nombre = "Ada"
+    var total = 1
+    total += 2
+    var p = Punto(x: 4)
+    p.mover!(total)
+    escribir("{nombre}: {p.suma()}")
+
+    cada i, letra en ["a", "b"] { escribir(i, letra) }
+    cada n en 0..<2 { escribir(doble(n)) }
+
+    según Orden.subir(pisos: 2) {
+        .subir(pisos) => escribir("subo {pisos}"),
+        .quieto => escribir("paro"),
+    }
+
+    escribir(mitad(8) sino 0, mitad(7))
+    escribir(primera_larga(["sol", "luna"]) sino "ninguna")
+    escribir([3, 1, 2].ordenada().mapear((x) => x * 10))
+}

@@ -1,0 +1,19 @@
+#es
+
+Cola[T] { cosas: [T] = [] }
+
+Cola.entrar!(x: T) { yo.cosas.agregar!(x) }
+
+Cola.salir_primero!() -> T? {
+    si yo.cosas.está_vacía() { devolver nada }
+    algo(yo.cosas.eliminar!(0))
+}
+
+principal() {
+    var cola = Cola[Texto]()
+    cola.entrar!("Ana")
+    cola.entrar!("Luis")
+    escribir(cola.salir_primero!() sino "nadie")
+    escribir(cola.salir_primero!() sino "nadie")
+    escribir(cola.salir_primero!() sino "nadie")
+}

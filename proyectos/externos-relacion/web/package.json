@@ -6,10 +6,14 @@
   "type": "module",
   "scripts": {
     "construir": "node construir.mjs",
-    "ver": "node construir.mjs --servir"
+    "ver": "node construir.mjs --servir",
+    "avisar": "node avisar.mjs"
   },
   "license": "MIT OR Apache-2.0",
   "devDependencies": {
     "marked": "^18.4.2"
+  },
+  "engines": {
+    "node": ">=20.11"
   }
 }

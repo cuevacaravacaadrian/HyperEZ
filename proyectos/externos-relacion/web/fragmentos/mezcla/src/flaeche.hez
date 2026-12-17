@@ -1,0 +1,10 @@
+#de
+
+pub Raum { pub breite: Kommazahl, pub tiefe: Kommazahl }
+
+pub Raum.fläche() -> Kommazahl = selbst.breite * selbst.tiefe
+
+pub Raum.ist_groß() -> Wahrheitswert {
+    wenn selbst.fläche() > 12.0 { zurück wahr }
+    falsch
+}

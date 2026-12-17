@@ -1,0 +1,14 @@
+#es
+
+usar flaeche
+usar report
+
+principal() {
+    salas = [
+        flaeche.Raum(breite: 4.0, tiefe: 3.5),
+        flaeche.Raum(breite: 2.0, tiefe: 5.0),
+    ]
+    cada sala en salas {
+        escribir(report.describe(sala))
+    }
+}

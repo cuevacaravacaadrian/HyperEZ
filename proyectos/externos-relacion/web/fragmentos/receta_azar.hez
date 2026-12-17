@@ -1,0 +1,11 @@
+#es
+
+usar std.azar
+
+principal() {
+    var a = azar.con_semilla(7)
+    var b = azar.con_semilla(7)
+    tirada = a.entero!(1, 6)
+    escribir(tirada >= 1 && tirada <= 6)
+    escribir(tirada == b.entero!(1, 6))
+}

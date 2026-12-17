@@ -7,6 +7,7 @@
   const base = document.body.dataset.raiz;
   const quieto = raiz.classList.contains("quieto");
   const datosPortada = $("#datos-portada") ? JSON.parse($("#datos-portada").textContent) : null;
+  const X = JSON.parse($("#textos").textContent);
   const oyentes = [];
   let idioma = I[raiz.dataset.idioma] ? raiz.dataset.idioma : "es";
   raiz.dataset.idioma = idioma;
@@ -45,7 +46,7 @@
 
   const mueve = $(".mueve");
   if (mueve) {
-    $("span", mueve).textContent = quieto ? "Activar las animaciones" : "Quitar las animaciones";
+    $("span", mueve).textContent = quieto ? X.activar : X.quitar;
     mueve.addEventListener("click", () => {
       try {
         localStorage.setItem("hez-movimiento", quieto ? "si" : "no");
@@ -60,18 +61,32 @@
     abreMenu.setAttribute("aria-expanded", String(menu.classList.toggle("abierto")));
   });
 
-  $$(".muro").forEach((lienzo) => {
+  const montarMuro = (lienzo) => {
     const zona = lienzo.parentElement;
     const corta = zona.classList.contains("corta");
+    const conCodigo = !corta && datosPortada;
+    const columnas = conCodigo ? 20 : 15;
+    const programa = (i) => {
+      const lista = T.traducir(I, datosPortada.muro.c, i);
+      const lineas = [[]];
+      lista.forEach((f, n) => {
+        const c = T.clase(f, lista[n + 1], I, i);
+        const e = window.Muro.ESTILO[{ dir: "pal", fun: "tip", car: "cad" }[c] ?? c] ?? 0;
+        for (const ch of f.texto) ch === "\n" ? lineas.push([]) : lineas.at(-1).push({ ch, e });
+      });
+      return { codigo: lineas, salida: datosPortada.muro.s.split("\n") };
+    };
     let muro;
     try {
       muro = new window.Muro(lienzo, {
         idioma,
         quieto,
+        dibujo: conCodigo ? "codigo" : "logo",
+        programa,
         panel: (w, h) => {
-          if (w <= 800) return { x: 0, y: 0, ancho: w, alto: (w / 15) * 13, columnas: 15, fila: 1 };
+          if (w <= 800) return { x: 0, y: 0, ancho: w, alto: (w / columnas) * (conCodigo ? 12 : 13), columnas, fila: conCodigo ? undefined : 1 };
           const ancho = Math.round(w * (corta ? 0.5 : 0.56));
-          return { x: w - ancho, y: 0, ancho, alto: h, columnas: 15 };
+          return { x: w - ancho, y: 0, ancho, alto: h, columnas };
         },
       });
     } catch {
@@ -90,13 +105,15 @@
       const o = origen ? [origen[0] - r.left - r.width / 2, r.height / 2 - (origen[1] - r.top)] : null;
       muro.cambiar(nuevo, o);
     });
-  });
+  };
+  const letrasListas = document.fonts ? Promise.race([document.fonts.load('700 104px "Atkinson Hyperlegible Mono"', "aé¡"), new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve();
+  letrasListas.catch(() => {}).then(() => $$(".muro").forEach(montarMuro));
 
   const titular = $(".titular");
   if (titular && datosPortada) {
     const h1 = titular.closest("h1");
     const dibujar = (c, animado) => {
-      h1.setAttribute("aria-label", datosPortada.titulares.es);
+      h1.setAttribute("aria-label", datosPortada.titulares[raiz.lang]);
       titular.setAttribute("aria-hidden", "true");
       titular.lang = c;
       titular.innerHTML = datosPortada.titulares[c]
@@ -117,10 +134,35 @@
       new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(titular);
       ciclo = setInterval(() => {
         if (visible && !document.hidden) poner(orden[(orden.indexOf(idioma) + 1) % orden.length], { recordar: false });
-      }, 5200);
+      }, 9000);
       pausa.addEventListener("click", pararCiclo);
     }
   }
+
+  const leer = $(".leer");
+  if (leer) {
+    const ofrecer = (c) => {
+      const otro = c !== raiz.lang && datosPortada.leer[c];
+      leer.hidden = !otro;
+      if (!otro) return;
+      [leer.textContent, leer.href] = [otro[0], base + otro[1]];
+      leer.lang = leer.hreflang = c;
+    };
+    const suyo = (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2)).find((l) => datosPortada.leer[l]);
+    ofrecer(idioma !== raiz.lang ? idioma : (suyo ?? raiz.lang));
+    $$("[data-pon]").forEach((b) => b.addEventListener("click", () => ofrecer(b.dataset.pon)));
+  }
+
+  const voces = $$(".voz li");
+  const senalar = (k) => {
+    $(".coro").classList.toggle("eligiendo", Boolean(k));
+    voces.forEach((v) => v.classList.toggle("aqui", v.dataset.k === k));
+  };
+  voces.forEach((v) => {
+    v.addEventListener("pointerenter", () => senalar(v.dataset.k));
+    v.addEventListener("click", () => senalar(v.dataset.k));
+  });
+  $(".coro")?.addEventListener("pointerleave", (e) => e.pointerType !== "touch" && senalar(null));
 
   const editor = $(".editor");
   if (editor) {
@@ -134,7 +176,7 @@
 
     const revisar = () => {
       $("pre", viva).textContent = tocado
-        ? "Has cambiado el programa. Descárgalo y ejecútalo con: hez run mi_programa.hez"
+        ? X.tocado
         : datosPortada.prog[programa].s;
       baja.hidden = !tocado;
     };
@@ -228,7 +270,7 @@
     const saltar = $(".saltar");
     let actual = datos[0];
     let cuadro = 0;
-    const formato = (s) => `${s.toFixed(s < 10 ? 2 : 1).replace(".", ",")} s`;
+    const formato = (s) => `${s.toFixed(s < 10 ? 2 : 1).replace(".", X.coma)} s`;
     const estado = (seg) => {
       let todas = true;
       $$(".pista").forEach((p) => {
@@ -236,20 +278,20 @@
         const k = Math.min(1, seg / total);
         if (k < 1) todas = false;
         $("i", p).style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
-        $("output", p).textContent = k < 1 ? formato(seg) : `${total.toFixed(3).replace(".", ",")} s`;
+        $("output", p).textContent = k < 1 ? formato(seg) : `${total.toFixed(3).replace(".", X.coma)} s`;
       });
       return todas;
     };
     const acabar = () => {
       cancelAnimationFrame(cuadro);
       correr.disabled = false;
-      $("span", correr).textContent = "Repetir la carrera";
+      $("span", correr).textContent = X.repetir;
       saltar.hidden = true;
     };
     const salir = () => {
       cancelAnimationFrame(cuadro);
       correr.disabled = true;
-      $("span", correr).textContent = "En marcha";
+      $("span", correr).textContent = X.marcha;
       saltar.hidden = false;
       const t0 = performance.now();
       const paso = (t) => {
@@ -300,12 +342,12 @@
     $$("[data-escena]").forEach((b) =>
       b.addEventListener("click", () => {
         marcar($$("[data-escena]"), b);
-        video.poster = `recursos/clips/${b.dataset.escena}.webp`;
-        $("source", video).src = `recursos/clips/${b.dataset.escena}.mp4`;
+        video.poster = `${base}recursos/clips/${b.dataset.escena}.webp`;
+        $("source", video).src = `${base}recursos/clips/${b.dataset.escena}.mp4`;
         video.load();
         mover();
         $(".escena-texto span").textContent = b.dataset.texto;
-        $(".escena-texto b").textContent = `${b.dataset.ms} ms por fotograma a máxima carga.`;
+        $(".escena-texto b").textContent = `${b.dataset.ms} ${X.ms}`;
       }),
     );
   }
@@ -359,10 +401,10 @@
         return;
       }
       b.classList.add("bien");
-      b.setAttribute("aria-label", "Copiado");
+      b.setAttribute("aria-label", X.copiado);
       setTimeout(() => {
         b.classList.remove("bien");
-        b.setAttribute("aria-label", "Copiar el código");
+        b.setAttribute("aria-label", X.copiar);
       }, 1400);
     }),
   );
@@ -448,7 +490,7 @@
       li.append(a);
       lista.append(li);
     }
-    if (!hallados.length) lista.append(Object.assign(document.createElement("li"), { className: "nada", textContent: `No hay resultados para «${campo.value}». Prueba con otra palabra o en inglés.` }));
+    if (!hallados.length) lista.append(Object.assign(document.createElement("li"), { className: "nada", textContent: X.nada.replace("{q}", () => campo.value) }));
     else $("a", lista).classList.add("aqui");
   }
   campo.addEventListener("input", buscar);
@@ -464,6 +506,13 @@
   });
   busca.addEventListener("click", (e) => e.target === busca && busca.close());
   $(".abre-busca").addEventListener("click", abrir);
+  const pedido = new URLSearchParams(location.search).get("buscar");
+  if (pedido) {
+    campo.value = pedido;
+    abrir();
+  }
+  const lenguas = $(".lenguas");
+  document.addEventListener("click", (e) => !lenguas.contains(e.target) && lenguas.removeAttribute("open"));
   addEventListener("keydown", (e) => {
     const enCampo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if ((e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !enCampo)) {

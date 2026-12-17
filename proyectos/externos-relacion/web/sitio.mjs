@@ -2,34 +2,35 @@ export const REPO = "https://github.com/cuevacaravacaadrian/HyperEZ";
 export const PERFIL = "https://github.com/cuevacaravacaadrian";
 export const DISCORD = "";
 export const SITIO = "";
+export const VERIFICACION = { "google-site-verification": "", "msvalidate.01": "", "yandex-verification": "" };
 export const VERSION = "2.1.0";
 
 export const IDIOMAS = [
-  { c: "es", nombre: "Español", titular: "Programa en tu idioma", azulejo: "Lacería de Sevilla", nota: "Estrellas de ocho puntas separadas por una línea oscura, como en la cuerda seca." },
-  { c: "en", nombre: "English", titular: "Code in your language", azulejo: "Encáustica de Stoke", nota: "Rombos y cruces en granate y ante, al estilo de los suelos victorianos." },
-  { c: "fr", nombre: "Français", titular: "Programme dans ta langue", azulejo: "Baldosa de Provenza", nota: "Pétalos de barro que solo se completan al juntar cuatro baldosas." },
-  { c: "pt", nombre: "Português", titular: "Programa na tua língua", azulejo: "Azul de Lisboa", nota: "Cobalto sobre blanco, con hojas que se cierran en las esquinas." },
-  { c: "it", nombre: "Italiano", titular: "Programma nella tua lingua", azulejo: "Mayólica de Vietri", nota: "Un sol de dieciséis rayos sobre turquesa." },
-  { c: "de", nombre: "Deutsch", titular: "Programmiere in deiner Sprache", azulejo: "Gres de Mettlach", nota: "Arcos geométricos que cambian de dibujo según cómo se gire la pieza." },
+  { c: "es", nombre: "Español", titular: "Programa en tu idioma" },
+  { c: "en", nombre: "English", titular: "Code in your language" },
+  { c: "fr", nombre: "Français", titular: "Programme dans ta langue" },
+  { c: "pt", nombre: "Português", titular: "Programa na tua língua" },
+  { c: "it", nombre: "Italiano", titular: "Programma nella tua lingua" },
+  { c: "de", nombre: "Deutsch", titular: "Programmiere in deiner Sprache" },
 ];
 
 export const PASEO = [
-  { id: "paseo1", titulo: "Los tipos se deducen solos", texto: "Asignas un valor y el nombre ya existe. El compilador sabe que <code>visitas</code> es un entero sin que lo escribas, y te avisa si luego intentas usarlo como texto. Solo cambia lo que marcas con <code>var</code>.", doc: "lenguaje.html#valores-y-variables" },
-  { id: "paseo2", titulo: "Una copia es una copia", texto: "Asignar un registro no crea un alias: cada variable tiene su propio valor. Por dentro solo se duplica la memoria si alguien la modifica. Los métodos que cambian el valor llevan <code>!</code>, así que el cambio se ve en cada llamada.", doc: "lenguaje.html#registros" },
-  { id: "paseo3", titulo: "Ningún caso se queda sin cubrir", texto: "Una elección es un tipo con varias formas, y cada forma lleva sus datos. <code>según</code> las recorre. Si añades una forma nueva y olvidas tratarla, el programa no compila.", doc: "lenguaje.html#elecciones" },
-  { id: "paseo4", titulo: "Los errores son valores", texto: "No hay <code>null</code> ni excepciones. Una función que puede fallar lo dice en su tipo: <code>Entero ! Texto</code>. Con <code>?</code> pasas el error a quien te llamó y con <code>sino</code> das una alternativa.", doc: "lenguaje.html#opcionales-y-errores" },
-  { id: "paseo5", titulo: "Genéricos que se leen", texto: "Escribes <code>Pila[T]</code> una vez y sirve para cualquier tipo. Las interfaces se cumplen solas: basta con tener los métodos que piden, sin declararlo en ningún sitio.", doc: "lenguaje.html#genéricos-e-interfaces" },
-  { id: "paseo6", titulo: "Dibujar viene incluido", texto: "<code>std.lienzo</code> pinta figuras, texto y transparencias en memoria, y <code>std.ventana</code> lo muestra con teclado y ratón en Windows y Linux. Esta es la imagen que genera el programa.", doc: "biblioteca-canvas.html", imagen: true },
+  { id: "paseo1", doc: "lenguaje.html#valores-y-variables" },
+  { id: "paseo2", doc: "lenguaje.html#registros" },
+  { id: "paseo3", doc: "lenguaje.html#elecciones" },
+  { id: "paseo4", doc: "lenguaje.html#opcionales-y-errores" },
+  { id: "paseo5", doc: "lenguaje.html#genéricos-e-interfaces" },
+  { id: "paseo6", doc: "biblioteca-canvas.html", imagen: true },
 ];
 
 export const ESCENAS = [
-  { c: "terreno", nombre: "Terreno", texto: "Ruido fractal y mallas de hasta 160 × 160 vértices, con agua animada.", ms: "10,3" },
-  { c: "galeria", nombre: "Galería 3D", texto: "Rasterizador por software con búfer de profundidad, luz y niebla.", ms: "5,8" },
-  { c: "fractal", nombre: "Fractal", texto: "Mandelbrot suavizado, calculado por filas y con zoom.", ms: "4,2" },
-  { c: "particulas", nombre: "Partículas", texto: "Hasta 100 000 partículas con mezcla aditiva y estelas.", ms: "0,9" },
-  { c: "fisica", nombre: "Física", texto: "Hasta 3000 bolas con choques elásticos y rejilla espacial.", ms: "7,1" },
-  { c: "vida", nombre: "Vida", texto: "El juego de Conway a 600 generaciones por segundo.", ms: "2,5" },
-  { c: "laboratorio", nombre: "Laboratorio", texto: "Doce pruebas de rendimiento dentro de la propia aplicación.", ms: "9,0" },
+  { c: "terreno", ms: "10,3" },
+  { c: "galeria", ms: "5,8" },
+  { c: "fractal", ms: "4,2" },
+  { c: "particulas", ms: "0,9" },
+  { c: "fisica", ms: "7,1" },
+  { c: "vida", ms: "2,5" },
+  { c: "laboratorio", ms: "9,0" },
 ];
 
 export const MODULOS = [
@@ -47,12 +48,12 @@ export const MODULOS = [
 ];
 
 export const ORDENES = [
-  { o: "hez nuevo saludo --lang es", nombre: "Crear", texto: "Un paquete con su <code>hez.toml</code>, un programa de ejemplo y una prueba.", clave: "new" },
-  { o: "hez ejecutar", nombre: "Ejecutar", texto: "Compila y ejecuta. Un archivo suelto también vale: <code>hez run hola.hez</code>.", clave: "new_run" },
-  { o: "hez probar prueba.hez", nombre: "Probar", texto: "Ejecuta los bloques <code>prueba</code> que escribes junto al código.", clave: "test" },
-  { o: "hez formatear feo.hez", nombre: "Formatear", texto: "Un estilo único para todo el mundo. Nunca cambia lo que hace el programa.", clave: "fmt" },
-  { o: "hez run -O --profile primos.hez", nombre: "Medir", texto: "Cuenta las llamadas y el tiempo de cada función.", clave: "profile" },
-  { o: "hez idiomas", nombre: "Idiomas", texto: "Los seis idiomas vienen dentro del compilador.", clave: "languages" },
+  { o: "hez nuevo saludo --lang es", clave: "new" },
+  { o: "hez ejecutar", clave: "new_run" },
+  { o: "hez probar prueba.hez", clave: "test" },
+  { o: "hez formatear feo.hez", clave: "fmt" },
+  { o: "hez run -O --profile primos.hez", clave: "profile" },
+  { o: "hez idiomas", clave: "languages" },
 ];
 
 export const VIDEOS = [
@@ -66,17 +67,44 @@ export const VIDEOS = [
 ];
 
 export const ARBOL = [
-  ["Empezar", [["empezar", "Primeros pasos"], ["idiomas", "Programar en varios idiomas"], ["ejemplos", "Ejemplos"]]],
-  ["Lenguaje", [["lenguaje", "El lenguaje"], ["diccionario", "Diccionario de palabras"], ["errores", "Catálogo de errores"]]],
+  ["Empezar", [["instalar", "Instalar"], ["empezar", "Primeros pasos"], ["idiomas", "Programar en varios idiomas"], ["chuleta", "Chuleta"], ["recetas", "Recetas"], ["ejemplos", "Ejemplos"], ["preguntas", "Preguntas frecuentes"]]],
+  ["Lenguaje", [["lenguaje", "El lenguaje"], ["diccionario", "Diccionario de palabras"], ["errores", "Catálogo de errores"], ["comparar", "Frente a otros lenguajes"]]],
   ["Biblioteca", [["biblioteca", "Todos los módulos"], ...MODULOS.map(([m]) => [`biblioteca-${m}`, `std.${m}`])]],
-  ["Herramientas", [["herramientas", "La orden hez y los editores"]]],
-  ["Proyecto", [["rendimiento", "Rendimiento"], ["limitador", "Limitador, la app 3D"], ["estado", "Estado y limitaciones"], ["novedades", "Novedades"], ["reconocimiento", "Reconocimiento en GitHub"], ["contribuir", "Contribuir"], ["seguridad", "Seguridad"]]],
+  ["Herramientas", [["herramientas", "La orden hez y los editores"], ["como-funciona", "Cómo funciona el compilador"]]],
+  ["Proyecto", [["proyectos", "Hecho con HyperEZ"], ["rendimiento", "Rendimiento"], ["limitador", "Limitador, la app 3D"], ["estado", "Estado y limitaciones"], ["novedades", "Novedades"], ["reconocimiento", "Reconocimiento en GitHub"], ["contribuir", "Contribuir"], ["seguridad", "Seguridad"], ["mapa", "Mapa de la web"]]],
 ];
 
 export const ENLACES = [
-  ["Aprender", [["Primeros pasos", "docs/empezar.html"], ["El lenguaje", "docs/lenguaje.html"], ["Diccionario en seis idiomas", "docs/diccionario.html"], ["Ejemplos", "docs/ejemplos.html"], ["Vídeos", "videos.html"]]],
-  ["Consultar", [["Biblioteca estándar", "docs/biblioteca.html"], ["Catálogo de errores", "docs/errores.html"], ["Herramientas", "docs/herramientas.html"], ["Rendimiento", "docs/rendimiento.html"], ["Estado y limitaciones", "docs/estado.html"]]],
+  ["Aprender", [["Instalar", "docs/instalar.html"], ["Primeros pasos", "docs/empezar.html"], ["Chuleta", "docs/chuleta.html"], ["Recetas", "docs/recetas.html"], ["El lenguaje", "docs/lenguaje.html"], ["Diccionario en seis idiomas", "docs/diccionario.html"], ["Ejemplos", "docs/ejemplos.html"], ["Vídeos", "videos.html"]]],
+  ["Consultar", [["Biblioteca estándar", "docs/biblioteca.html"], ["Catálogo de errores", "docs/errores.html"], ["Herramientas", "docs/herramientas.html"], ["Cómo funciona", "docs/como-funciona.html"], ["Frente a otros lenguajes", "docs/comparar.html"], ["Preguntas frecuentes", "docs/preguntas.html"], ["Rendimiento", "docs/rendimiento.html"], ["Estado y limitaciones", "docs/estado.html"]]],
   ["Código", [["Repositorio", REPO], ["Compilador", `${REPO}/tree/main/compilador`], ["Biblioteca en HyperEZ", `${REPO}/tree/main/biblioteca/std`], ["Limitador, la app 3D", `${REPO}/tree/main/limitador`], ["Extensión de VS Code", `${REPO}/tree/main/editores/vscode`], ["Vim, Sublime y Notepad++", `${REPO}/tree/main/editores`]]],
   ["Participar", [["Abrir una incidencia", `${REPO}/issues/new`], ["Guía para contribuir", "docs/contribuir.html"], ["Versiones publicadas", `${REPO}/releases`], ["Avisar de un fallo de seguridad", `${REPO}/security/advisories/new`], ["Bot de Discord", `${REPO}/tree/main/proyectos/externos-relacion/bot-discord`], ...(DISCORD ? [["Servidor de Discord", DISCORD]] : [])]],
-  ["Proyecto", [["Quién lo hace", "autor.html"], ["Novedades", "docs/novedades.html"], ["Licencia MIT", `${REPO}/blob/main/LICENSE-MIT`], ["Licencia Apache 2.0", `${REPO}/blob/main/LICENSE-APACHE`], ["Perfil en GitHub", PERFIL]]],
+  ["Proyecto", [["Quién lo hace", "autor.html"], ["Hecho con HyperEZ", "docs/proyectos.html"], ["Novedades", "docs/novedades.html"], ["Mapa de la web", "docs/mapa.html"], ["Licencia MIT", `${REPO}/blob/main/LICENSE-MIT`], ["Licencia Apache 2.0", `${REPO}/blob/main/LICENSE-APACHE`], ["Perfil en GitHub", PERFIL]]],
 ];
+
+/** Título y descripción de cada página para los buscadores. */
+export const BUSCADORES = {
+  instalar: ["Instalar HyperEZ en Windows, Linux y macOS", "Cómo instalar HyperEZ y clang paso a paso en Windows, Ubuntu, Debian, Fedora y macOS, y qué hacer si algo falla."],
+  empezar: ["Primeros pasos con HyperEZ: tu primer programa", "Aprende a instalar HyperEZ, escribir tu primer programa, crear un paquete y configurar Visual Studio Code."],
+  idiomas: ["Programar en español y en otros cinco idiomas", "Cómo elegir el idioma de un archivo HyperEZ, combinar varios en un proyecto y añadir uno nuevo. Tabla de palabras clave en seis idiomas."],
+  chuleta: ["Chuleta de HyperEZ: sintaxis, tipos y órdenes en una página", "Resumen rápido de HyperEZ en español: variables, funciones, registros, elecciones, errores, símbolos, tipos y órdenes de hez."],
+  recetas: ["Recetas de HyperEZ: archivos, listas, textos, azar e imágenes", "Programas cortos y completos en HyperEZ para leer archivos, contar palabras, ordenar, validar números, medir el tiempo y dibujar."],
+  ejemplos: ["Ejemplos de código HyperEZ en español y en seis idiomas", "Hola mundo, calculadora, inventario, contador de palabras y juegos escritos en HyperEZ, con su salida y traducibles a seis idiomas."],
+  preguntas: ["Preguntas frecuentes sobre HyperEZ", "Qué es HyperEZ, si se puede programar en español, si es gratis, en qué sistemas funciona, cómo de rápido es y qué le falta."],
+  lenguaje: ["El lenguaje HyperEZ: referencia completa con ejemplos", "Variables, funciones, registros, elecciones, opcionales, errores, genéricos, interfaces, módulos y pruebas de HyperEZ, con ejemplos ejecutables."],
+  diccionario: ["Palabras clave de programación en español y cinco idiomas más", "Diccionario de HyperEZ: todas las palabras clave y funciones de la biblioteca en español, inglés, francés, portugués, italiano y alemán."],
+  errores: ["Errores de compilación de HyperEZ explicados en seis idiomas", "Catálogo de todos los errores y avisos del compilador de HyperEZ, con su código y su mensaje en seis idiomas."],
+  comparar: ["HyperEZ frente a Python, JavaScript, C y Rust", "El mismo programa en cinco lenguajes y una tabla con las diferencias en tipos, memoria, errores, velocidad y ecosistema."],
+  biblioteca: ["Biblioteca estándar de HyperEZ: los once módulos", "Textos, listas, diccionarios, matemáticas, archivos, sistema, tiempo, azar, lienzos y ventanas incluidos en HyperEZ."],
+  herramientas: ["La orden hez: compilar, probar, formatear y depurar HyperEZ", "Todas las órdenes y opciones de hez, el servidor de lenguaje, el depurador, el perfilador y el modo aislado."],
+  "como-funciona": ["Cómo funciona el compilador de HyperEZ", "Las fases del compilador de HyperEZ, de las palabras en seis idiomas al ejecutable nativo: léxico, sintaxis, tipos, LLVM IR y clang."],
+  proyectos: ["Proyectos hechos con HyperEZ", "Una aplicación 3D, juegos, azulejos, un bot de Discord y extensiones para editores creados con HyperEZ."],
+  rendimiento: ["Rendimiento de HyperEZ frente a C y Python", "Seis programas medidos en HyperEZ, C y Python, con el método, los resultados y cómo repetir las pruebas."],
+  limitador: ["Limitador: una aplicación 3D escrita en HyperEZ", "Terreno, partículas, física y fractales calculados píxel a píxel en HyperEZ, sin motor gráfico ni librerías."],
+  estado: ["Estado y limitaciones de HyperEZ", "Qué funciona en HyperEZ, qué está probado en cada sistema y qué no existe todavía."],
+  novedades: ["Novedades de HyperEZ", "Qué ha cambiado en cada versión de HyperEZ: idiomas, lenguaje, herramientas y correcciones."],
+  reconocimiento: ["HyperEZ en GitHub Linguist: qué falta", "Qué necesita HyperEZ para que GitHub lo reconozca como lenguaje y cómo puedes ayudar."],
+  contribuir: ["Contribuir a HyperEZ", "Cómo está organizado el proyecto HyperEZ, cómo compilarlo y qué se espera de un cambio."],
+  seguridad: ["Seguridad de HyperEZ", "Cómo avisar en privado de un fallo de seguridad en HyperEZ."],
+  mapa: ["Mapa de la web de HyperEZ", "Todas las páginas de la web oficial de HyperEZ: portadas en seis idiomas, guías, referencia y proyecto."],
+};

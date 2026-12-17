@@ -1,0 +1,10 @@
+#es
+
+principal() {
+    temperaturas = [18.5, 22.0, 31.5, 27.0, 15.0]
+    calor = temperaturas.filtrar((t) => t > 20.0)
+    escribir("días de calor: {calor.largo()}")
+    escribir("máxima: {temperaturas.máximo() sino 0.0}")
+    media = temperaturas.suma() / temperaturas.largo().a_real()
+    escribir("media: {media.con_decimales(1)}")
+}

@@ -1,0 +1,17 @@
+#es
+
+usar std.archivos
+
+principal() {
+    ruta = "notas.txt"
+    archivos.escribir_texto(ruta, "pan\nleche\ncafé")
+    según archivos.leer_texto(ruta) {
+        .bien(texto) => {
+            cada i, línea en texto.líneas() {
+                escribir("{i + 1}. {línea}")
+            }
+        },
+        .mal(e) => escribir("no se pudo leer: {e}"),
+    }
+    archivos.eliminar(ruta)
+}

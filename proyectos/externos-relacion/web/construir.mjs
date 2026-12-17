@@ -2,7 +2,9 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { AQUI, IDIOMAS, INDICE, RAIZ, SAL, SALIDA, documento, esc, fragmento, hayVideos, leer, pagina, slug } from "./comun.mjs";
+import { paginasExtra } from "./paginas.mjs";
 import { portada, tiraVideos } from "./portada.mjs";
+import { SITIO, archivos } from "./seo.mjs";
 import * as S from "./sitio.mjs";
 
 const cenefa = '<div class="cenefa fina" aria-hidden="true"></div>';
@@ -23,11 +25,11 @@ function docs() {
   ];
   for (const [clave, ruta] of paginas) {
     const carpeta = path.posix.dirname(ruta);
-    documento(clave, leer(ruta), carpeta === "." ? "" : carpeta);
+    documento(clave, leer(ruta), carpeta === "." ? "" : carpeta, { fuentes: [ruta] });
   }
   const filas = S.MODULOS.map(([m, d]) => {
     const texto = leer(`docs/biblioteca/std.${m}.md`);
-    documento(`biblioteca-${m}`, texto, "docs/biblioteca", { descripcion: `std.${m}: ${d}.` });
+    documento(`biblioteca-${m}`, texto, "docs/biblioteca", { descripcion: `std.${m} de HyperEZ. ${d}. Referencia de todas sus funciones, con su firma.`, fuentes: [`docs/biblioteca/std.${m}.md`] });
     return `| [std.${m}](pagina:biblioteca-${m}) | ${d} | ${(texto.match(/^## /gm) ?? []).length} |`;
   });
   documento(
@@ -170,8 +172,10 @@ ${azulejos}
 function videos() {
   pagina({
     archivo: "videos.html",
-    titulo: "Vídeos · HyperEZ",
-    descripcion: "Siete vídeos cortos para conocer HyperEZ.",
+    titulo: "Vídeos de HyperEZ: el lenguaje en un minuto",
+    descripcion: "Siete vídeos cortos sobre HyperEZ: qué es, cómo se programa en tu idioma, un tutorial de 60 segundos y la comparación con C y Python.",
+    videos: S.VIDEOS,
+    migas: [["HyperEZ", "index.html"], ["Vídeos", "videos.html"]],
     activa: "videos",
     clase: "de-videos",
     cuerpo: `${cenefa}<section class="sala"><h1>Vídeos</h1><p class="guia">Siete vídeos verticales de alrededor de un minuto. El código que aparece en pantalla se ejecutó de verdad al generarlos.</p>${tiraVideos()}</section>`,
@@ -196,7 +200,8 @@ function autor() {
   pagina({
     archivo: "autor.html",
     titulo: "Adrián Cueva Caravaca, autor de HyperEZ",
-    descripcion: "Quién hace HyperEZ, por qué existe y qué ha construido.",
+    descripcion: "Adrián Cueva Caravaca es el autor de HyperEZ, el lenguaje de programación que se escribe en seis idiomas. Por qué existe y qué ha construido.",
+    migas: [["HyperEZ", "index.html"], ["Autor", "autor.html"]],
     clase: "de-autor",
     activa: "autor",
     guiones: ["atlas.js", "muro.js"],
@@ -223,6 +228,8 @@ function copiarRecursos() {
   fs.cpSync(de("recursos"), a("recursos"), { recursive: true, filter: (f) => !f.endsWith("atlas.js") });
   fs.copyFileSync(de("recursos/atlas.js"), a("atlas.js"));
   fs.copyFileSync(path.join(RAIZ, "recursos/icono/hyperez-128.png"), a("recursos/icono.png"));
+  for (const n of [32, 128, 256]) fs.copyFileSync(path.join(RAIZ, `recursos/icono/hyperez-${n}.png`), a(`recursos/icono-${n}.png`));
+  fs.copyFileSync(path.join(RAIZ, "recursos/icono/hyperez.ico"), a("favicon.ico"));
   for (const f of ["sitio.css", "sitio.js", "muro.js"]) fs.copyFileSync(de("estaticos", f), a(f));
   fs.copyFileSync(de("estaticos/traductor.cjs"), a("traductor.js"));
   fs.writeFileSync(a("idiomas.js"), `window.IDIOMAS=${fs.readFileSync(de("datos/idiomas.json"), "utf8")};\n`);
@@ -236,6 +243,11 @@ function comprobar() {
   const rotos = new Set();
   for (const [p, h] of html) {
     for (const [, u] of h.matchAll(/(?:href|src|poster)="([^"]+)"/g)) {
+      if (SITIO && u.startsWith(`${SITIO}/`)) {
+        const local = path.join(SALIDA, u.slice(SITIO.length + 1).split("#")[0] || "index.html");
+        if (!fs.existsSync(local)) rotos.add(`${path.relative(SALIDA, p)}: ${u}`);
+        continue;
+      }
       if (/^(https?:|data:)/.test(u)) continue;
       const [ruta, ancla] = u.split("#");
       const destino = ruta ? path.resolve(path.dirname(p), ruta) : p;
@@ -251,7 +263,7 @@ function comprobar() {
 }
 
 function servir(puerto = 4173) {
-  const tipos = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2" };
+  const tipos = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json" };
   http
     .createServer((q, r) => {
       let f = path.join(SALIDA, path.normalize(decodeURIComponent(new URL(q.url, "http://x").pathname)));
@@ -277,13 +289,15 @@ docs();
 diccionario();
 errores();
 ejemplos();
-portada();
+paginasExtra(documento);
+for (const i of S.IDIOMAS) portada(i.c);
 if (hayVideos) videos();
 autor();
 pagina({
   archivo: "404.html",
   titulo: "Página no encontrada · HyperEZ",
   descripcion: "Esta página no existe.",
+  oculta: true,
   cuerpo: `${cenefa}<section class="sala perdida"><h1>Falta un azulejo</h1><p class="guia">La página que buscas no existe o ha cambiado de sitio.</p><p class="acciones"><a class="boton" href="index.html">Volver al inicio</a><a class="boton hueco" href="docs/empezar.html">Ir a la documentación</a></p></section>`,
 });
 for (const e of INDICE.filter((x) => x.p.startsWith("std.") && x.t !== x.p)) {
@@ -292,5 +306,11 @@ for (const e of INDICE.filter((x) => x.p.startsWith("std.") && x.t !== x.p)) {
   if (otros.length) e.x = `${e.x} · ${[...new Set(otros)].join(", ")}`;
 }
 copiarRecursos();
+archivos(SALIDA, {
+  leer,
+  videos: S.VIDEOS,
+  textoPlano: () =>
+    ["README.md", "docs/empezar.md", "docs/idiomas.md", "docs/lenguaje.md", "docs/herramientas.md", "docs/estado.md", ...S.MODULOS.map(([m]) => `docs/biblioteca/std.${m}.md`)].map((f) => leer(f).trim()).join("\n\n---\n\n"),
+});
 comprobar();
 if (process.argv.includes("--servir")) servir();

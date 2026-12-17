@@ -1,0 +1,12 @@
+#es
+
+usar std.tiempo
+
+principal() {
+    reloj = tiempo.cronómetro()
+    var suma = 0
+    cada i en 1..1_000_000 { suma += i }
+    ms = reloj.transcurrido_ms()
+    escribir("suma: {suma}")
+    escribir("ha tardado algo: {ms > 0.0}")
+}

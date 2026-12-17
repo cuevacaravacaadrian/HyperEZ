@@ -1,0 +1,16 @@
+#es
+
+precio(escrito: Texto) -> Real ! Texto {
+    n = escrito.recortar().reemplazar(",", ".").a_real() sino fallar "«{escrito}» no es un precio"
+    si n < 0.0 { fallar "un precio no puede ser negativo" }
+    n
+}
+
+principal() {
+    cada escrito en ["12,50", " 3 ", "gratis"] {
+        según precio(escrito) {
+            .bien(n) => escribir(n.con_decimales(2)),
+            .mal(e) => escribir(e),
+        }
+    }
+}

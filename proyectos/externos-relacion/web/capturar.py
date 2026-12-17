@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -37,7 +38,7 @@ def traducciones():
     nodo = (
         "const T=require('./estaticos/traductor.cjs'),fs=require('fs');"
         "const d=JSON.parse(fs.readFileSync('datos/idiomas.json','utf8'));const I=T.preparar(d);const r={};"
-        "const E='../../../ejemplos/',L=fs.readdirSync('fragmentos').filter(f=>!/fallo|incompleto|prueba/.test(f)).map(f=>'fragmentos/'+f)"
+        "const E='../../../ejemplos/',L=fs.readdirSync('fragmentos').filter(f=>f.endsWith('.hez')&&!/fallo|incompleto|prueba/.test(f)).map(f=>'fragmentos/'+f)"
         ".concat(fs.readdirSync(E).filter(f=>f.endsWith('.hez')).map(f=>E+f));"
         "for(const p of L){const a=p.split('/').pop().slice(0,-4);r[a]={};const c=fs.readFileSync(p,'utf8').replace(/\\r/g,'');"
         "for(const i of Object.keys(d))r[a][i]=T.traducir(I,c,i).map(f=>f.texto).join('')}"
@@ -57,6 +58,13 @@ def main():
             texto, codigo = hez("run", archivo.name, carpeta=tmp)
             assert codigo == 0, (archivo.name, texto)
             salidas[archivo.stem] = texto
+        mezcla = tmp / "mezcla"
+        shutil.copytree(AQUI / "fragmentos" / "mezcla", mezcla, ignore=shutil.ignore_patterns("objetivo"))
+        salidas["mezcla"], codigo = hez("run", carpeta=mezcla)
+        assert codigo == 0, salidas["mezcla"]
+        for orden in ([sys.executable, "primos.py"], ["node", "primos.js"]):
+            r = subprocess.run(orden, capture_output=True, cwd=AQUI / "comparar", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+            assert r.stdout.decode("utf-8").replace("\r", "").strip() == salidas["primos"], orden
         cuenta, fallos = 0, []
         for nombre, versiones in traducciones().items():
             for idioma, fuente in versiones.items():

@@ -1,0 +1,12 @@
+#es
+
+principal() {
+    frase = "la casa de la playa de la isla"
+    var veces = Diccionario[Texto, Entero]()
+    cada palabra en frase.palabras() {
+        veces.poner!(palabra, veces.obtener_o(palabra, 0) + 1)
+    }
+    cada par en veces.pares().ordenada_por((a, b) => a.1 > b.1).tomar(2) {
+        escribir("{par.0}: {par.1}")
+    }
+}

@@ -4,20 +4,27 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
 import { guardarDatos } from "./idiomas.mjs";
+import { cabeza } from "./seo.mjs";
 import * as S from "./sitio.mjs";
+import { TEXTOS } from "./textos.mjs";
 
 export const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const RAIZ = path.resolve(AQUI, "../../..");
 export const SALIDA = path.join(AQUI, "publico");
 const T = createRequire(import.meta.url)("./estaticos/traductor.cjs");
 export const IDIOMAS = guardarDatos();
-const PREP = T.preparar(JSON.parse(fs.readFileSync(path.join(AQUI, "datos/idiomas.json"), "utf8")));
+export const PREP = T.preparar(JSON.parse(fs.readFileSync(path.join(AQUI, "datos/idiomas.json"), "utf8")));
 export const SAL = JSON.parse(fs.readFileSync(path.join(AQUI, "datos/salidas.json"), "utf8"));
 export const leer = (r) => fs.readFileSync(path.join(RAIZ, r), "utf8").replace(/\r/g, "");
 export const fragmento = (n) => fs.readFileSync(path.join(AQUI, "fragmentos", `${n}.hez`), "utf8").replace(/\r/g, "").trimEnd();
 export const esc = T.escapar;
 export const hayVideos = fs.existsSync(path.join(AQUI, "recursos/videos"));
 export const INDICE = [];
+export const traducido = (codigo, a) => T.traducir(PREP, codigo, a).map((f) => f.texto).join("");
+let U = TEXTOS.es.ui;
+export const ponerIdioma = (c) => {
+  U = TEXTOS[c].ui;
+};
 
 const ICONOS = {
   buscar: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
@@ -51,7 +58,7 @@ function resaltarOtro(codigo, lengua) {
     .join("\n");
 }
 
-export const copiar = `<button class="copiar" type="button" aria-label="Copiar el código">${icono("copiar")}</button>`;
+export const copiar = () => `<button class="copiar" type="button" aria-label="${U.copiar}">${icono("copiar")}</button>`;
 
 export function bloque(codigo, { lengua = "hez", herramientas = true } = {}) {
   const esHez = lengua === "hez";
@@ -60,10 +67,10 @@ export function bloque(codigo, { lengua = "hez", herramientas = true } = {}) {
     ? `<figcaption><label>Ver en <select class="cambia"><option value="">el idioma original</option>${S.IDIOMAS.map((i) => `<option value="${i.c}">${i.nombre}</option>`).join("")}</select></label></figcaption>`
     : "";
   const cuerpo = esHez ? resaltar(codigo) : resaltarOtro(codigo, lengua);
-  return `<figure class="codigo${esHez ? " hez" : ""}">${cabeza}<div class="marco"><pre tabindex="0"><code>${cuerpo}</code></pre>${copiar}</div></figure>`;
+  return `<figure class="codigo${esHez ? " hez" : ""}">${cabeza}<div class="marco"><pre tabindex="0"><code>${cuerpo}</code></pre>${copiar()}</div></figure>`;
 }
 
-export const salida = (t) => `<div class="salida"><span>Salida</span><pre tabindex="0">${esc(t)}</pre></div>`;
+export const salida = (t) => `<div class="salida"><span>${U.salida}</span><pre tabindex="0">${esc(t)}</pre></div>`;
 
 const ENLACES_DOC = {
   "docs/empezar.md": "empezar",
@@ -83,6 +90,7 @@ const ENLACES_DOC = {
 function enlace(href, carpeta) {
   if (/^(https?:|#|mailto:)/.test(href)) return href;
   if (href.startsWith("pagina:")) return `${href.slice(7)}.html`;
+  if (href.startsWith("docs/ejemplos")) return href;
   const [ruta, ancla] = href.split("#");
   const abs = path.posix.normalize(path.posix.join(carpeta, ruta)).replace(/\/$/, "");
   const cola = ancla ? `#${ancla}` : "";
@@ -149,56 +157,61 @@ export function markdown(texto, carpeta) {
   return { html, titulos, trozos };
 }
 
-function cabecera(r, activa) {
-  const enlaces = [
-    ["docs/empezar.html", "Aprender", "empezar"],
-    ["docs/lenguaje.html", "Lenguaje", "lenguaje"],
-    ["docs/biblioteca.html", "Biblioteca", "biblioteca"],
-    ["docs/ejemplos.html", "Ejemplos", "ejemplos"],
-    ...(hayVideos ? [["videos.html", "Vídeos", "videos"]] : []),
-    ["autor.html", "Autor", "autor"],
-  ];
-  return `<header class="barra"><a class="marca" href="${r}index.html"><img src="${r}recursos/icono.png" alt="" width="36" height="36"><b>HyperEZ</b></a>
-<nav id="menu" aria-label="Principal">${enlaces.map(([h, t, c]) => `<a href="${r}${h}"${activa === c ? ' aria-current="page"' : ""}>${t}</a>`).join("")}<a href="${S.REPO}" rel="noopener">GitHub</a></nav>
-<button class="abre-busca" type="button" aria-haspopup="dialog" aria-label="Buscar">${icono("buscar")}<span>Buscar</span><kbd>Ctrl K</kbd></button>
-<button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menú">${icono("menu")}</button></header>`;
+function lenguas(r, idioma) {
+  return S.IDIOMAS.map((i) => `<a href="${r}${i.c === "es" ? "" : `${i.c}/`}index.html" hreflang="${i.c}" lang="${i.c}"${i.c === idioma ? ' aria-current="true"' : ""}>${i.nombre}</a>`).join("");
 }
 
-function pie(r) {
+function cabecera(r, activa, idioma) {
+  const nav = TEXTOS[idioma].nav;
+  const enlaces = [
+    ["docs/empezar.html", nav[0], "empezar"],
+    ["docs/lenguaje.html", nav[1], "lenguaje"],
+    ["docs/biblioteca.html", nav[2], "biblioteca"],
+    ["docs/ejemplos.html", nav[3], "ejemplos"],
+    ...(hayVideos ? [["videos.html", nav[4], "videos"]] : []),
+    ["autor.html", nav[5], "autor"],
+  ];
+  return `<header class="barra"><a class="marca" href="${r}${idioma === "es" ? "" : `${idioma}/`}index.html"><img src="${r}recursos/icono.png" alt="" width="36" height="36"><b>HyperEZ</b></a>
+<nav id="menu" aria-label="${U.menu}">${enlaces.map(([h, t, c]) => `<a href="${r}${h}"${activa === c ? ' aria-current="page"' : ""}>${t}</a>`).join("")}<a href="${S.REPO}" rel="noopener">GitHub</a></nav>
+<details class="lenguas"><summary aria-label="${U.idioma}"><img src="${r}recursos/azulejos/${idioma}.png" alt="" width="24" height="24"><span>${idioma.toUpperCase()}</span></summary><div>${lenguas(r, idioma)}</div></details>
+<button class="abre-busca" type="button" aria-haspopup="dialog" aria-label="${U.buscar}">${icono("buscar")}<span>${U.buscar}</span><kbd>Ctrl K</kbd></button>
+<button class="abre-menu" type="button" aria-expanded="false" aria-controls="menu" aria-label="${U.menu}">${icono("menu")}</button></header>`;
+}
+
+function pie(r, idioma) {
   const punto = ([n, h]) => {
     if (h === "videos.html" && !hayVideos) return "";
     const fuera = h.startsWith("http");
     return `<li><a href="${fuera ? h : r + h}"${fuera ? ' rel="noopener"' : ""}>${n}</a></li>`;
   };
   return `<footer class="pie"><div class="cenefa" aria-hidden="true"></div><div class="pie-dentro">
-<div class="pie-marca"><p class="grande">HyperEZ</p><p>Versión ${S.VERSION}. Creado por <a href="${r}autor.html">Adrián Cueva Caravaca</a>. Licencia MIT o Apache 2.0, la que prefieras.</p></div>
-<div class="pie-enlaces">${S.ENLACES.map(([t, l]) => `<section><h2>${t}</h2><ul>${l.map(punto).join("")}</ul></section>`).join("")}</div>
+<div class="pie-marca"><p class="grande">HyperEZ</p><p>${U.pie.replace("{v}", S.VERSION).replace("{a}", `<a href="${r}autor.html">Adrián Cueva Caravaca</a>`)}</p><p class="pie-lenguas">${lenguas(r, idioma)}</p>${U.docs ? `<p>${U.docs}</p>` : ""}</div>
+<div class="pie-enlaces"${idioma === "es" ? "" : ' lang="es"'}>${S.ENLACES.map(([t, l]) => `<section><h2>${t}</h2><ul>${l.map(punto).join("")}</ul></section>`).join("")}</div>
 </div></footer>`;
 }
 
-export function pagina({ archivo, titulo, descripcion, cuerpo, clase = "", activa = "", guiones = [] }) {
+export function pagina({ archivo, titulo, descripcion, cuerpo, clase = "", activa = "", guiones = [], idioma = "es", ...resto }) {
   const r = "../".repeat(archivo.split("/").length - 1);
   const html = `<!doctype html>
-<html lang="es" data-idioma="es">
+<html lang="${idioma}" data-idioma="${idioma}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(titulo)}</title>
-<meta name="description" content="${esc(descripcion).replace(/"/g, "&quot;")}">
+${cabeza({ archivo, titulo, descripcion, idioma, r, fuentes: ["proyectos/externos-relacion/web"], ...resto })}
 <meta name="theme-color" content="#f5f5f2">
-<meta property="og:title" content="${esc(titulo)}">
-<meta property="og:description" content="${esc(descripcion).replace(/"/g, "&quot;")}">
-<meta property="og:type" content="website">
-${S.SITIO ? `<meta property="og:image" content="${S.SITIO}/recursos/compartir.png">\n<meta property="og:url" content="${S.SITIO}/${archivo}">\n<meta name="twitter:card" content="summary_large_image">\n` : ""}<link rel="icon" href="${r}recursos/icono.png">
+<link rel="icon" type="image/png" sizes="128x128" href="${r}recursos/icono.png">
+<link rel="apple-touch-icon" href="${r}recursos/icono-256.png">
 <link rel="stylesheet" href="${r}sitio.css">
-<script>(function(h){h.classList.add("js");var m=null;try{h.dataset.idioma=localStorage.getItem("hez-idioma")||"es";m=localStorage.getItem("hez-movimiento")}catch(e){}if(m==="no"||(m!=="si"&&matchMedia("(prefers-reduced-motion:reduce)").matches))h.classList.add("quieto")})(document.documentElement)</script>
+<script>(function(h,p){h.classList.add("js");var m=null;try{if(p==="es")h.dataset.idioma=localStorage.getItem("hez-idioma")||p;m=localStorage.getItem("hez-movimiento")}catch(e){}if(m==="no"||(m!=="si"&&matchMedia("(prefers-reduced-motion:reduce)").matches))h.classList.add("quieto")})(document.documentElement,"${idioma}")</script>
 </head>
 <body class="${clase}" data-raiz="${r}">
-<a class="salta" href="#contenido">Ir al contenido</a>
-${cabecera(r, activa)}
+<a class="salta" href="#contenido">${U.salta}</a>
+${cabecera(r, activa, idioma)}
 <main id="contenido">${cuerpo}</main>
-${pie(r)}
-<dialog class="buscador" aria-label="Buscar en la web"><form method="dialog"><label>${icono("buscar")}<input type="search" placeholder="Una función, un error, una palabra…" autocomplete="off" aria-label="Buscar"></label><button aria-label="Cerrar">${icono("cerrar")}</button></form><ol></ol></dialog>
+${pie(r, idioma)}
+<dialog class="buscador" aria-label="${U.buscar}"><form method="dialog"><label>${icono("buscar")}<input type="search" placeholder="${U.busca}" autocomplete="off" aria-label="${U.buscar}"></label><button aria-label="${U.cerrar}">${icono("cerrar")}</button></form><ol></ol></dialog>
+<script type="application/json" id="textos">${JSON.stringify(TEXTOS[idioma].js)}</script>
 ${["idiomas.js", "traductor.js", ...guiones, "sitio.js"].map((g) => `<script src="${r}${g}" defer></script>`).join("")}
 </body>
 </html>
@@ -209,8 +222,9 @@ ${["idiomas.js", "traductor.js", ...guiones, "sitio.js"].map((g) => `<script src
 }
 
 const LISTA = S.ARBOL.flatMap(([, l]) => l);
+const conMarca = (t) => (t.includes("HyperEZ") ? t : `${t} · HyperEZ`);
 
-export function documento(clave, texto, carpeta, { descripcion, extra = "", ancho = false, secciones = [] } = {}) {
+export function documento(clave, texto, carpeta, { descripcion, extra = "", ancho = false, secciones = [], faq, fuentes } = {}) {
   const { html, titulos, trozos } = markdown(texto, carpeta);
   const titulo = titulos[0].plano;
   for (const t of trozos) {
@@ -228,8 +242,12 @@ export function documento(clave, texto, carpeta, { descripcion, extra = "", anch
 <nav class="vecinos" aria-label="Más páginas">${antes ? `<a href="${antes[0]}.html"><small>Anterior</small>${antes[1]}</a>` : "<span></span>"}${despues ? `<a class="sig" href="${despues[0]}.html"><small>Siguiente</small>${despues[1]}</a>` : ""}</nav></article>${toc}</div>`;
   pagina({
     archivo: `docs/${clave}.html`,
-    titulo: `${titulo} · HyperEZ`,
-    descripcion: descripcion ?? (trozos.map((t) => t.texto.trim()).find(Boolean) ?? titulo).slice(0, 155),
+    titulo: S.BUSCADORES[clave] ? conMarca(S.BUSCADORES[clave][0]) : `${titulo} · HyperEZ`,
+    descripcion: S.BUSCADORES[clave]?.[1] ?? descripcion ?? titulo,
+    clave,
+    faq,
+    fuentes: fuentes ?? ["proyectos/externos-relacion/web/paginas.mjs", "proyectos/externos-relacion/web/construir.mjs", "idiomas"],
+    migas: [["HyperEZ", "index.html"], ["Documentación", "docs/empezar.html"], [titulo, `docs/${clave}.html`]],
     cuerpo,
     clase: "de-docs",
     activa: clave.startsWith("biblioteca") ? "biblioteca" : clave,

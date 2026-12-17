@@ -1,0 +1,10 @@
+#es
+
+principal() {
+  var n = 3
+  mientras n > 0 {
+    escribir(n)
+    n -= 1
+  }
+  escribir("¡Ya!")
+}

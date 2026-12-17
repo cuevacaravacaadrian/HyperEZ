@@ -1,0 +1,14 @@
+#es
+
+Película { título: Texto, año: Entero }
+
+principal() {
+    pelis = [
+        Película(título: "Volver", año: 2006),
+        Película(título: "Viridiana", año: 1961),
+        Película(título: "Tesis", año: 1996),
+    ]
+    cada p en pelis.ordenada_por((a, b) => a.año < b.año) {
+        escribir("{p.año} {p.título}")
+    }
+}

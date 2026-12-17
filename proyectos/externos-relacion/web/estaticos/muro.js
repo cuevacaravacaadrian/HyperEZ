@@ -16,6 +16,15 @@
   const LISO = 6;
   const BARRO = 7;
   const POR_PIEZA = 12;
+  const LETRA = 8;
+  const POR_ESTILO = 128;
+  const ESTILO = { normal: 0, cad: 1, num: 2, salida: 3, pal: 5, tip: 11 };
+  const ESMALTES = ["#1c7048", "#1d43ac", "#0a5f6b", "#a93c1f", "#2b2b35", "#7d1d33"];
+  const FONDOS = ["#e7eaed", "#f4c44f", "#f7dfe3", "#11142a", "#e7eaed", ...ESMALTES, ...ESMALTES.map(() => "#dfe6ea")];
+  const TINTAS = ["#1b2140", "#4a2a04", "#8a1b52", "#f6f1de", "#1b2140", ...ESMALTES.map(() => "#fffdf2"), ...ESMALTES];
+  const color = (lista) => new Float32Array(lista.flatMap((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255)));
+  const RGB_FONDOS = color(FONDOS);
+  const RGB_TINTAS = color(TINTAS);
 
   const RUIDO = `
     float azar(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -83,7 +92,7 @@
   const FRAGMENTO = `#version 300 es
     precision highp float;
     in vec3 vP;in vec3 vN;in vec2 vU;flat in float vT;flat in float vCara;flat in float vS;flat in vec2 vE;
-    uniform sampler2D uTex;uniform vec2 uMundo;uniform vec2 uCam;uniform float uT;out vec4 color;
+    uniform sampler2D uTex;uniform sampler2D uLetras;uniform vec3 uFondos[17];uniform vec3 uTintas[17];uniform vec2 uMundo;uniform vec2 uCam;uniform float uT;out vec4 color;
     ${RUIDO}
     void main(){
       vec3 barro=mix(vec3(.72,.36,.22),vec3(.82,.46,.29),ruido(vP.xy*.12+vS*40.));
@@ -95,7 +104,15 @@
         vec2 onda=vec2(sin(u.y*5.+vS*40.)+.6*sin(u.x*7.+u.y*3.+vS*17.),sin(u.x*4.6+vS*29.)+.6*sin(u.y*6.4-u.x*2.+vS*71.));
         float lado=vCara<.5?1.:-1.;
         vec3 suma=vec3((bisel.x*.55+onda.x*.012)*lado,-bisel.y*.55+onda.y*.012,0.);
-        if(vT<6.5){
+        if(vT>7.5){
+          float n=floor(vT-7.5);float g=mod(n,128.);int e=int(floor(n/128.)+.5);
+          vec2 celda=vec2(mod(g,16.),floor(g/16.));vec2 rejilla=vec2(16.,8.);
+          float m=textureGrad(uLetras,(celda+clamp(u,.01,.99))/rejilla,dFdx(vU)/rejilla*.8,dFdy(vU)/rejilla*.8).r;
+          base=pow(mix(uFondos[e],uTintas[e],smoothstep(.12,.78,m)),vec3(2.2));
+          base*=.95+.08*fract(vS*7.3);
+          base=mix(base,base*vec3(.93,.95,1.),ruido(u*2.+vS*9.)*.4);
+          brillo=.8;
+        }else if(vT<6.5){
           vec2 w=u;if(vT>3.5&&vT<4.5){if(vE.x>.5)w.x=1.-w.x;if(vE.y>.5)w.y=1.-w.y;}
           if(vT<5.5){
             w=clamp(w,.004,.996);
@@ -123,7 +140,7 @@
         vec2 r=R.xy/max(R.z,.2)+uCam*vec2(.10,.06);
         float hueco=smoothstep(.10,.14,r.x)*smoothstep(.34,.30,r.x)*smoothstep(.02,.06,r.y)*smoothstep(.42,.36,r.y);
         float f=.04+.96*pow(1.-max(dot(N,V),0.),5.);
-        c+=sol*vec3(1.,.96,.88)+hueco*vec3(.15,.17,.20)+f*vec3(.5,.6,.75)*.5;
+        c+=brillo*sol*vec3(1.,.96,.88)+brillo*hueco*vec3(.15,.17,.20)+f*vec3(.5,.6,.75)*.5;
       }
       color=vec4(pow(c,vec3(1./2.2)),1.);
     }`;
@@ -211,6 +228,8 @@
       this.tejas = programa(gl, VERTICE, FRAGMENTO);
       this.fondo = programa(gl, V_FONDO, F_FONDO);
       this.montar();
+      if (this.op.dibujo === "codigo") this.alfabeto();
+      this.fase = this.op.dibujo === "codigo" && !this.op.quieto ? "logo" : this.op.dibujo;
       this.textura();
       this.medir();
       new ResizeObserver(() => this.medir()).observe(lienzo);
@@ -249,11 +268,57 @@
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     }
 
+    alfabeto() {
+      this.programas = {};
+      const letras = new Set();
+      for (const i of Object.keys(ATLAS)) {
+        const p = (this.programas[i] = this.op.programa(i));
+        for (const l of [...p.codigo.flat().map((f) => f.ch), ...p.salida.join("")]) letras.add(l);
+      }
+      letras.delete(" ");
+      this.letras = new Map([[" ", 0], ...[...letras].map((l, i) => [l, i + 1])]);
+      const lado = 128;
+      const c = Object.assign(document.createElement("canvas"), { width: lado * 16, height: lado * 8 });
+      const x = c.getContext("2d");
+      x.fillStyle = "#000";
+      x.fillRect(0, 0, c.width, c.height);
+      x.fillStyle = "#fff";
+      x.font = `700 104px "Atkinson Hyperlegible Mono", ui-monospace, monospace`;
+      x.textAlign = "center";
+      x.textBaseline = "alphabetic";
+      for (const [l, i] of this.letras) x.fillText(l, ((i % 16) + 0.5) * lado, Math.floor(i / 16) * lado + 97);
+      const gl = this.gl;
+      this.textLetras = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.textLetras);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 4);
+    }
+
+    letra(ch, estilo, idioma) {
+      const suyo = estilo === ESTILO.pal || estilo === ESTILO.tip ? ATLAS[idioma] : 0;
+      return LETRA + (this.letras.get(ch) ?? 0) + POR_ESTILO * (estilo + suyo);
+    }
+
+    plano(alto) {
+      const { codigo, salida } = this.programas.es;
+      const vistas = Math.max(codigo.length + 2, Math.floor(alto / this.lado + 0.1));
+      const conSalida = vistas >= codigo.length + salida.length + 4;
+      const usadas = codigo.length + (conSalida ? salida.length + 1 : 0);
+      const friso = Math.max(1, Math.min(3, Math.floor((vistas - usadas - 1) / 2)));
+      const hueco = vistas - usadas - friso * 2;
+      const arriba = friso + Math.max(0, Math.ceil(hueco / 2));
+      return { friso, arriba, salida: conSalida ? arriba + codigo.length + 1 : -1, abajo: vistas - friso };
+    }
+
     textura() {
       const gl = this.gl;
       const img = new Image();
       img.onload = () => {
-        const t = gl.createTexture();
+        const t = (this.textura6 = gl.createTexture());
         gl.bindTexture(gl.TEXTURE_2D, t);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
         gl.generateMipmap(gl.TEXTURE_2D);
@@ -290,13 +355,14 @@
       const x0 = r.x - w / 2;
       const y0 = h / 2 - r.y;
       this.panel = [x0, y0 - filas * this.lado, x0 + r.columnas * this.lado, y0];
+      if (this.op.dibujo === "codigo") this.traza = this.plano(r.alto);
       const viejas = this.piezas;
       this.piezas = [];
       const margenX = Math.round((r.columnas - LOGO[0].length) / 2);
       const margenY = r.fila ?? Math.max(1, Math.round((r.alto / this.lado - LOGO.length) / 2));
       for (let f = 0; f < filas; f++) {
         for (let c = 0; c < r.columnas; c++) {
-          const enLogo = this.op.dibujo === "logo" ? LOGO[f - margenY]?.[c - margenX] === "#" : true;
+          const enLogo = LOGO[f - margenY]?.[c - margenX] === "#";
           this.piezas.push({
             x: x0 + (c + 0.5) * this.lado,
             y: y0 - (f + 0.5) * this.lado,
@@ -317,9 +383,15 @@
     }
 
     destino(p, idioma = this.idioma) {
-      if (!p.enLogo) return LISO;
-      if (this.op.dibujo === "todos") return Math.floor((p.c / this.columnas) * 6);
-      return ATLAS[idioma];
+      if (this.fase !== "codigo") return p.enLogo ? ATLAS[idioma] : LISO;
+      const t = this.traza;
+      const { codigo, salida } = this.programas[idioma];
+      if (p.f < t.friso || p.f >= t.abajo) return ATLAS[idioma];
+      const l = codigo[p.f - t.arriba]?.[p.c - 1];
+      if (l) return l.ch === " " ? LISO : this.letra(l.ch, l.e, idioma);
+      const s = t.salida < 0 ? null : salida[p.f - t.salida];
+      if (s !== null && s !== undefined) return this.letra([...s][p.c - 1] ?? " ", ESTILO.salida, idioma);
+      return LISO;
     }
 
     voltear(p, tex, t0, dur, eje) {
@@ -330,8 +402,22 @@
       p.eje = eje;
     }
 
+    escribir() {
+      this.fase = "codigo";
+      const ahora = performance.now();
+      const t = this.traza;
+      for (const p of this.piezas) {
+        const tex = this.destino(p);
+        if ((p.t0 >= 0 ? p.dorso : p.frente) === tex) continue;
+        const linea = t.salida >= 0 && p.f >= t.salida && p.f < t.abajo ? 1500 + (p.f - t.salida) * 420 : 0;
+        this.voltear(p, tex, ahora + (linea ? linea + p.c * 22 : (p.f * 2.2 + p.c) * 26) + p.s * 60, 760, linea ? 1 : 0);
+      }
+      this.pedir();
+    }
+
     estrenar() {
       const ahora = performance.now();
+      if (this.fase === "logo" && this.op.dibujo === "codigo") setTimeout(() => this.escribir(), 2900);
       for (const p of this.piezas) {
         if (this.op.quieto) p.frente = this.destino(p);
         else this.voltear(p, this.destino(p), ahora + 250 + (p.c * 0.7 + p.f) * 46 + p.s * 130, 900, (p.c + p.f) % 2);
@@ -446,6 +532,17 @@
       gl.uniform2f(this.tejas.u.uCam, this.cam[0], this.cam[1]);
       gl.uniform1f(this.tejas.u.uT, seg);
       gl.uniform1f(this.tejas.u.uLado, L);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.textura6);
+      gl.uniform1i(this.tejas.u.uTex, 0);
+      if (this.textLetras) {
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, this.textLetras);
+        gl.uniform1i(this.tejas.u.uLetras, 1);
+        gl.uniform3fv(this.tejas.u["uFondos[0]"], RGB_FONDOS);
+        gl.uniform3fv(this.tejas.u["uTintas[0]"], RGB_TINTAS);
+        gl.activeTexture(gl.TEXTURE0);
+      }
       gl.bindVertexArray(this.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.datosGl);
       gl.bufferData(gl.ARRAY_BUFFER, this.buf, gl.DYNAMIC_DRAW);
@@ -454,5 +551,6 @@
     }
   }
 
+  Muro.ESTILO = ESTILO;
   window.Muro = Muro;
 })();

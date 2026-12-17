@@ -1,0 +1,8 @@
+#en
+
+use flaeche
+
+pub describe(r: flaeche.Raum) -> Text {
+    size = if r.ist_groß() { "large" } else { "small" }
+    "{r.fläche()} m², {size}"
+}

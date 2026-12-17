@@ -5,7 +5,7 @@ de errores, ejemplos, vídeos y la página del autor. Es un sitio estático: no 
 
 ## Verla
 
-Hace falta Node.js 20 o posterior.
+Hace falta Node.js 20.11 o posterior.
 
 ```bash
 cd proyectos/externos-relacion/web
@@ -21,11 +21,33 @@ animaciones» de la portada las enciende y recuerda tu elección.
 
 ## Publicarla
 
-Sube el contenido de `publico/` a cualquier alojamiento de archivos estáticos. Antes, rellena en `sitio.mjs`:
+Antes de construirla, rellena en `sitio.mjs`:
 
-- `SITIO`: la dirección final, sin barra al final (por ejemplo, `https://midominio.com`). Con ella, la imagen
-  aparece al compartir un enlace.
+- `SITIO`: la dirección final, sin barra al final (por ejemplo, `https://midominio.com`). Sin ella no se generan el
+  mapa del sitio, las direcciones canónicas ni los datos estructurados.
 - `DISCORD`: la invitación al servidor. Mientras esté vacía, el enlace no se muestra.
+
+Ejecuta `npm run construir` y sube el contenido de `publico/` a cualquier alojamiento de archivos estáticos.
+
+## Aparecer en los buscadores
+
+La construcción ya genera todo lo que leen los buscadores:
+
+- Una portada propia en cada idioma (`/`, `/en/`, `/fr/`, `/pt/`, `/it/` y `/de/`), enlazadas entre sí con `hreflang`.
+- Título, descripción, dirección canónica, imagen para compartir y datos estructurados de Schema.org en cada página.
+- `sitemap.xml`, `robots.txt`, `novedades.xml` (Atom), `buscador.xml` (OpenSearch) y `manifiesto.webmanifest`.
+- `llms.txt` y `llms-full.txt`, para los asistentes de inteligencia artificial.
+
+Con la web ya publicada:
+
+1. Da de alta la dirección en [Google Search Console](https://search.google.com/search-console) y en
+   [Bing Webmaster Tools](https://www.bing.com/webmasters). Copia el código de verificación de cada uno en
+   `VERIFICACION`, dentro de `sitio.mjs`, y vuelve a construir y a subir la web.
+2. Envía `sitemap.xml` desde los dos paneles.
+3. Ejecuta `npm run avisar` tras cada cambio: avisa a Bing, Yandex y otros buscadores con IndexNow. Google no usa ese
+   sistema.
+4. Enlaza la web desde el repositorio, el servidor de Discord y los perfiles del proyecto. Los enlaces de otras
+   páginas son lo que más ayuda a subir puestos.
 
 ## De dónde sale cada cosa
 
@@ -35,7 +57,10 @@ Sube el contenido de `publico/` a cualquier alojamiento de archivos estáticos. 
 | Biblioteca estándar | `docs/biblioteca/`, generada con `hez doc` |
 | Diccionario y errores | `idiomas/*.toml` |
 | Ejemplos | `ejemplos/` |
-| Textos de la portada y enlaces | `sitio.mjs` y `portada.mjs` |
+| Portada en los seis idiomas | `textos.mjs` y `portada.mjs` |
+| Instalación, chuleta, recetas, preguntas y comparación | `paginas.mjs` y `comparar/` |
+| Enlaces, menú, títulos y descripciones | `sitio.mjs` |
+| Etiquetas y archivos para buscadores | `seo.mjs` |
 | Programas de la portada y su salida | `fragmentos/` y `datos/salidas.json` |
 | Azulejos | `azulejos/`, un paquete escrito en HyperEZ |
 
