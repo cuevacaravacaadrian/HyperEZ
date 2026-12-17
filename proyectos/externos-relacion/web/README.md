@@ -58,3 +58,6 @@ python preparar.py clips videos
 
 Los vídeos no están en git: se generan a partir de `publicidad/videos/`. Sin ellos, la web se construye igual, pero
 no incluye la página de vídeos.
+
+Las tipografías (Anybody y Atkinson Hyperlegible) se distribuyen con la licencia SIL Open Font; los textos están en
+`recursos/fuentes/`.
