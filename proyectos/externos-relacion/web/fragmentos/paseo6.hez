@@ -1,0 +1,13 @@
+#es
+
+usar std.lienzo
+
+principal() {
+    var l = lienzo.lienzo(96, 48)
+    l.limpiar!(lienzo.rgb(250, 246, 235))
+    cada i en 0..<6 {
+        l.círculo!(8 + i * 16, 24, 14 - i * 2, lienzo.rgb(30 + i * 40, 90, 200 - i * 25))
+    }
+    escribir("{l.ancho} × {l.alto} píxeles")
+    escribir(l.guardar_bmp("discos.bmp").es_bien())
+}

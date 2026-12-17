@@ -1,0 +1,10 @@
+#es
+
+principal() {
+    nombre = "Ada"
+    var visitas = 41
+    visitas += 1
+
+    escribir("Hola, {nombre}: visita número {visitas}")
+    escribir("El doble sería {visitas * 2}")
+}

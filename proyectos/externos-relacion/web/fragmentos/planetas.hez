@@ -1,0 +1,23 @@
+#es
+
+Planeta { nombre: Texto, lunas: Entero }
+
+Planeta.resumen() -> Texto = según yo.lunas {
+    0 => "{yo.nombre} no tiene lunas",
+    1 => "{yo.nombre} tiene una luna",
+    _ => "{yo.nombre} tiene {yo.lunas} lunas",
+}
+
+principal() {
+    planetas = [
+        Planeta(nombre: "Venus", lunas: 0),
+        Planeta(nombre: "Tierra", lunas: 1),
+        Planeta(nombre: "Marte", lunas: 2),
+    ]
+    var total = 0
+    cada p en planetas {
+        escribir(p.resumen())
+        total += p.lunas
+    }
+    si total > 2 { escribir("En total, {total} lunas") }
+}

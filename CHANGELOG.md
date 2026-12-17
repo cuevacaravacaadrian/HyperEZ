@@ -23,6 +23,8 @@
   programa limita su memoria, su CPU, sus procesos y los archivos que escribe. Ver [herramientas](docs/herramientas.md).
 - [`proyectos/externos-relacion/bot-discord`](proyectos/externos-relacion/bot-discord): el bot del servidor de
   Discord oficial, con un playground que compila HyperEZ en modo aislado.
+- [`proyectos/externos-relacion/web`](proyectos/externos-relacion/web): la web oficial, con toda la documentación, un
+  traductor de código entre los seis idiomas, el diccionario completo y el catálogo de errores.
 
 ### Correcciones
 - `hez run archivo.hez -- args` ya no pasa `--` al programa.

@@ -1,0 +1,15 @@
+#es
+
+Cuenta { titular: Texto, saldo: Entero = 0 }
+
+Cuenta.ingresar!(cantidad: Entero) {
+    yo.saldo += cantidad
+}
+
+principal() {
+    var mía = Cuenta(titular: "Ana")
+    copia = mía
+
+    mía.ingresar!(50)
+    escribir(mía.saldo, copia.saldo)
+}

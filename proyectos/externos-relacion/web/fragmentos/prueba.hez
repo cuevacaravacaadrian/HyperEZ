@@ -1,0 +1,12 @@
+#es
+
+iva(precio: Entero) -> Entero = precio * 121 / 100
+
+prueba "el IVA se suma al precio" {
+    afirmar(iva(100) == 121)
+    afirmar(iva(0) == 0)
+}
+
+prueba "redondea hacia abajo" {
+    afirmar(iva(1) == 1)
+}

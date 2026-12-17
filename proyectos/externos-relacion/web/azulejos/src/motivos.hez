@@ -1,0 +1,176 @@
+#es
+
+--- Los seis motivos. Cada azulejo va de -1 a 1 en los dos ejes.
+
+usar std.matematicas
+
+pub Motivo {
+    | sevilla
+    | lisboa
+    | vietri
+    | provenza
+    | mettlach
+    | stoke
+}
+
+pub nombre(m: Motivo) -> Texto = según m {
+    .sevilla => "es",
+    .lisboa => "pt",
+    .vietri => "it",
+    .provenza => "fr",
+    .mettlach => "de",
+    .stoke => "en",
+}
+
+pub color(m: Motivo, x: Real, y: Real) -> Entero = según m {
+    .sevilla => sevilla(x, y),
+    .lisboa => lisboa(x, y),
+    .vietri => vietri(x, y),
+    .provenza => provenza(x, y),
+    .mettlach => mettlach(x, y),
+    .stoke => stoke(x, y),
+}
+
+--- Distancia a una estrella de ocho puntas: dos cuadrados girados.
+estrella(x: Real, y: Real) -> Real {
+    recto = máximo(absoluto(x), absoluto(y))
+    girado = (absoluto(x) + absoluto(y)) / 1.41421356
+    mínimo(recto, girado)
+}
+
+--- Radio de una flor con `n` pétalos.
+flor(x: Real, y: Real, n: Real, hondo: Real) -> Real {
+    ángulo = matematicas.arcotangente2(y, x)
+    matematicas.hipotenusa(x, y) / (1.0 + hondo * matematicas.coseno(ángulo * n))
+}
+
+--- Lacería: estrellas de cuerda seca en verde, cobalto y ocre.
+sevilla(x: Real, y: Real) -> Entero {
+    centro = estrella(x, y)
+    esquina = estrella(1.0 - absoluto(x), 1.0 - absoluto(y))
+    pétalo = flor(x, y, 8.0, 0.28)
+    si centro < 0.56 {
+        si pétalo < 0.13 { devolver 0xf4f6f7 }
+        si pétalo < 0.17 { devolver 0x17233a }
+        si pétalo < 0.33 { devolver 0xe9a21b }
+        si pétalo < 0.365 { devolver 0x17233a }
+        devolver 0x1d46b4
+    }
+    si centro < 0.595 { devolver 0x17233a }
+    si centro < 0.685 { devolver 0xf4f6f7 }
+    si centro < 0.72 { devolver 0x17233a }
+    si esquina < 0.16 { devolver 0xe9a21b }
+    si esquina < 0.195 { devolver 0x17233a }
+    si esquina < 0.275 { devolver 0xf4f6f7 }
+    si esquina < 0.31 { devolver 0x17233a }
+    0x1f7d50
+}
+
+--- Azul sobre blanco: rosetón y hojas que se completan con los vecinos.
+lisboa(x: Real, y: Real) -> Entero {
+    ax = 1.0 - absoluto(x)
+    ay = 1.0 - absoluto(y)
+    r = matematicas.hipotenusa(x, y)
+    centro = flor(x, y, 4.0, 0.34)
+    esquina = matematicas.hipotenusa(ax, ay)
+    hoja = flor(ax, ay, 4.0, 0.0 - 0.36)
+    si r < 0.07 { devolver 0xf7f9fc }
+    si centro < 0.16 { devolver 0x16307f }
+    si centro < 0.24 { devolver 0xbcd0f2 }
+    si centro < 0.44 { devolver 0x2a5bd0 }
+    si centro < 0.475 { devolver 0x122560 }
+    si esquina < 0.14 { devolver 0x16307f }
+    si hoja < 0.30 { devolver 0x7ea4ea }
+    si hoja < 0.42 { devolver 0x2a5bd0 }
+    si hoja < 0.455 { devolver 0x122560 }
+    anillo = absoluto(r - 0.86)
+    si anillo < 0.035 { devolver 0x16307f }
+    si anillo < 0.075 { devolver 0xbcd0f2 }
+    0xf7f9fc
+}
+
+--- Mayólica: un sol de dieciséis rayos sobre turquesa.
+vietri(x: Real, y: Real) -> Entero {
+    r = matematicas.hipotenusa(x, y)
+    ángulo = matematicas.arcotangente2(y, x)
+    rayo = r / (1.0 + 0.17 * matematicas.coseno(ángulo * 16.0))
+    esquina = matematicas.hipotenusa(1.0 - absoluto(x), 1.0 - absoluto(y))
+    si r < 0.15 { devolver 0xfdf6e3 }
+    si r < 0.27 { devolver 0xe4632a }
+    si r < 0.30 { devolver 0xfdf6e3 }
+    si rayo < 0.56 { devolver 0xf6bf26 }
+    si rayo < 0.61 { devolver 0xfdf6e3 }
+    si esquina < 0.16 { devolver 0xf6bf26 }
+    si esquina < 0.24 { devolver 0xfdf6e3 }
+    si esquina < 0.36 { devolver 0xe4632a }
+    si esquina < 0.41 { devolver 0xfdf6e3 }
+    si r < 0.80 { devolver 0x0e8f96 }
+    si r < 0.85 { devolver 0xfdf6e3 }
+    0x0a5f6b
+}
+
+--- Baldosa hidráulica: círculos que se cruzan y dejan pétalos de barro.
+provenza(x: Real, y: Real) -> Entero {
+    ax = absoluto(x)
+    ay = absoluto(y)
+    uno = matematicas.hipotenusa(1.0 - ax, 0.0 - 1.0 - ay) / 2.0
+    otro = matematicas.hipotenusa(0.0 - 1.0 - ax, 1.0 - ay) / 2.0
+    lejos = máximo(uno, otro)
+    rombo = ax + ay
+    si lejos < 0.86 { devolver 0xc2492a }
+    si lejos < 0.895 { devolver 0xf3e7d3 }
+    si lejos < 1.0 { devolver 0xc2492a }
+    si rombo < 0.17 { devolver 0xf3e7d3 }
+    si rombo < 0.30 { devolver 0x2f4a63 }
+    borde = máximo(ax, ay)
+    si borde > 0.72 && rombo < 1.05 { devolver 0x2f4a63 }
+    0xf3e7d3
+}
+
+--- Gres geométrico: arcos y triángulos que cambian al girar.
+mettlach(x: Real, y: Real) -> Entero {
+    r = matematicas.hipotenusa(x + 1.0, y + 1.0) / 2.0
+    s = matematicas.hipotenusa(1.0 - x, 1.0 - y) / 2.0
+    si r < 0.22 { devolver 0xf2b80c }
+    si r < 0.44 { devolver 0x23232b }
+    si r < 0.60 { devolver 0xece8df }
+    si r < 0.78 { devolver 0xd13a26 }
+    si s < 0.20 { devolver 0xd13a26 }
+    si s < 0.36 { devolver 0xece8df }
+    0x23232b
+}
+
+--- Encáustica victoriana: rombo, cruz y triángulos en granate y ante.
+stoke(x: Real, y: Real) -> Entero {
+    ax = absoluto(x)
+    ay = absoluto(y)
+    rombo = ax + ay
+    borde = máximo(ax, ay)
+    trébol = mínimo(matematicas.hipotenusa(ax - 0.25, ay), matematicas.hipotenusa(ax, ay - 0.25))
+    si rombo < 0.14 { devolver 0x7d1d33 }
+    si trébol < 0.155 { devolver 0xe6c48d }
+    si rombo < 0.62 { devolver 0x7d1d33 }
+    si rombo < 0.72 { devolver 0xe6c48d }
+    si rombo < 0.97 { devolver 0x241a20 }
+    si rombo < 1.03 { devolver 0xe6c48d }
+    si mínimo(ax, ay) > 0.52 && borde < 0.90 && rombo > 1.22 {
+        si mínimo(ax, ay) > 0.64 && borde < 0.80 { devolver 0xe6c48d }
+        devolver 0x241a20
+    }
+    0x7d1d33
+}
+
+prueba "cada motivo devuelve un color de 24 bits" {
+    cada m en [Motivo.sevilla, .lisboa, .vietri, .provenza, .mettlach, .stoke] {
+        cada i en 0..20 {
+            c = color(m, i.a_real() / 10.0 - 1.0, 0.3)
+            afirmar(c >= 0 && c <= 0xffffff, nombre(m))
+        }
+    }
+}
+
+prueba "los motivos simétricos encajan con sus vecinos" {
+    cada m en [Motivo.sevilla, .lisboa, .vietri, .provenza, .stoke] {
+        afirmar(color(m, 0.999, 0.37) == color(m, 0.0 - 0.999, 0.37), nombre(m))
+    }
+}

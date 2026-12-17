@@ -1,0 +1,48 @@
+#es
+
+--- Los azulejos de la web de HyperEZ: un motivo por idioma, calculado píxel a píxel.
+
+usar std.lienzo
+usar std.matematicas
+usar motivos
+usar motivos.{Motivo}
+
+LADO = 512
+MUESTRAS = 3
+
+--- Pinta un motivo con varias muestras por píxel para suavizar los bordes.
+pintar(motivo: Motivo) -> lienzo.Lienzo {
+    var l = lienzo.lienzo(LADO, LADO)
+    total = LADO * MUESTRAS
+    cada fila en 0..<LADO {
+        cada columna en 0..<LADO {
+            var r = 0
+            var g = 0
+            var b = 0
+            cada my en 0..<MUESTRAS {
+                cada mx en 0..<MUESTRAS {
+                    x = (2 * (columna * MUESTRAS + mx) + 1 - total).a_real() / total.a_real()
+                    y = (2 * (fila * MUESTRAS + my) + 1 - total).a_real() / total.a_real()
+                    color = motivos.color(motivo, x, y)
+                    r += color / 65536
+                    g += color / 256 % 256
+                    b += color % 256
+                }
+            }
+            n = MUESTRAS * MUESTRAS
+            l.punto!(columna, fila, lienzo.rgb(r / n, g / n, b / n))
+        }
+    }
+    l
+}
+
+principal() {
+    carpeta = argumentos().obtener(0) sino "."
+    cada motivo en [Motivo.sevilla, .lisboa, .vietri, .provenza, .mettlach, .stoke] {
+        nombre = "{motivos.nombre(motivo)}.bmp"
+        según pintar(motivo).guardar_bmp("{carpeta}/{nombre}") {
+            .bien(_) => escribir(nombre),
+            .mal(e) => escribir("error: {e}"),
+        }
+    }
+}

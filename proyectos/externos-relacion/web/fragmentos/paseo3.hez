@@ -1,0 +1,18 @@
+#es
+
+Figura {
+    | círculo(radio: Real)
+    | rectángulo(ancho: Real, alto: Real)
+    | vacía
+}
+
+área(f: Figura) -> Real = según f {
+    .círculo(r) => 3.14 * r * r,
+    .rectángulo(a, b) => a * b,
+    .vacía => 0.0,
+}
+
+principal() {
+    escribir(área(.círculo(radio: 2.0)))
+    escribir(área(.rectángulo(ancho: 3.0, alto: 4.0)))
+}

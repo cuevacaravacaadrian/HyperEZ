@@ -1,0 +1,17 @@
+#es
+
+Pila[T] { cosas: [T] = [] }
+
+Pila.poner!(x: T) { yo.cosas.agregar!(x) }
+Pila.quitar!() -> T? = yo.cosas.quitar!()
+
+mayor[T: Comparable](a: T, b: T) -> T = si a > b { a } sino { b }
+
+principal() {
+    var platos = Pila[Texto]()
+    platos.poner!("hondo")
+    platos.poner!("llano")
+    escribir(platos.quitar!() sino "ninguno")
+
+    escribir(mayor(3, 8), mayor("pera", "manzana"))
+}

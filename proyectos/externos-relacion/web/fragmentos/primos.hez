@@ -1,0 +1,17 @@
+#es
+
+es_primo(n: Entero) -> Lógico {
+    si n < 2 { devolver falso }
+    var d = 2
+    mientras d * d <= n {
+        si n % d == 0 { devolver falso }
+        d += 1
+    }
+    verdadero
+}
+
+principal() {
+    primos = lista_rango(1, 40).filtrar(es_primo)
+    escribir("{primos.largo()} primos: {primos}")
+    escribir("suman {primos.suma()}")
+}

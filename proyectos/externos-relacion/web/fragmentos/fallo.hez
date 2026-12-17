@@ -1,0 +1,11 @@
+#es
+
+total(precios: [Entero]) -> Entero {
+    var suma = 0
+    cada p en precios { suma += p }
+    suma
+}
+
+principal() {
+    escribir(total(["12", "30"]))
+}

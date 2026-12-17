@@ -1,0 +1,15 @@
+{
+  "name": "hyperez-web",
+  "version": "1.0.0",
+  "description": "Web oficial de HyperEZ",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "construir": "node construir.mjs",
+    "ver": "node construir.mjs --servir"
+  },
+  "license": "MIT OR Apache-2.0",
+  "devDependencies": {
+    "marked": "^18.4.2"
+  }
+}

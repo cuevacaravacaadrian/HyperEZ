@@ -1,0 +1,15 @@
+#es
+
+media(notas: [Real]) -> Real ! Texto {
+    si notas.está_vacía() { fallar "no hay notas" }
+    notas.suma() / notas.largo().a_real()
+}
+
+principal() {
+    cada notas en [[7.5, 9.0, 6.0], []] {
+        según media(notas) {
+            .bien(m) => escribir("media: {m}"),
+            .mal(e) => escribir("error: {e}"),
+        }
+    }
+}

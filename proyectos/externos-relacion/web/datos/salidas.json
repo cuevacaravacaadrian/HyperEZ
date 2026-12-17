@@ -1,0 +1,42 @@
+{
+ "notas": "media: 7.5\nerror: no hay notas",
+ "paseo1": "Hola, Ada: visita número 42\nEl doble sería 84",
+ "paseo2": "50 0",
+ "paseo3": "12.56\n12.0",
+ "paseo4": "ok(41)\nerr(\"«treinta» no es un número\")\n0",
+ "paseo5": "llano\n8 pera",
+ "paseo6": "96 × 48 píxeles\ntrue",
+ "planetas": "Venus no tiene lunas\nTierra tiene una luna\nMarte tiene 2 lunas\nEn total, 3 lunas",
+ "primos": "12 primos: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]\nsuman 197",
+ "fallo": {
+  "es": "error E0401: tipos incompatibles: se esperaba `Entero`, se encontró `Texto`\n  --> fallo.hez:10:21\n10 │     escribir(total([\"12\", \"30\"]))\n   │                     ^^^^\n\nerror E0401: tipos incompatibles: se esperaba `Entero`, se encontró `Texto`\n  --> fallo.hez:10:27\n10 │     escribir(total([\"12\", \"30\"]))\n   │                           ^^^^",
+  "en": "error E0401: mismatched types: expected `Entero`, found `Texto`\n  --> fallo.hez:10:21\n10 │     escribir(total([\"12\", \"30\"]))\n   │                     ^^^^\n\nerror E0401: mismatched types: expected `Entero`, found `Texto`\n  --> fallo.hez:10:27\n10 │     escribir(total([\"12\", \"30\"]))\n   │                           ^^^^",
+  "fr": "erreur E0401: types incompatibles : `Entero` attendu, `Texto` trouvé\n  --> fallo.hez:10:21\n10 │     escribir(total([\"12\", \"30\"]))\n   │                     ^^^^\n\nerreur E0401: types incompatibles : `Entero` attendu, `Texto` trouvé\n  --> fallo.hez:10:27\n10 │     escribir(total([\"12\", \"30\"]))\n   │                           ^^^^",
+  "pt": "erro E0401: tipos incompatíveis: esperava-se `Entero`, encontrou-se `Texto`\n  --> fallo.hez:10:21\n10 │     escribir(total([\"12\", \"30\"]))\n   │                     ^^^^\n\nerro E0401: tipos incompatíveis: esperava-se `Entero`, encontrou-se `Texto`\n  --> fallo.hez:10:27\n10 │     escribir(total([\"12\", \"30\"]))\n   │                           ^^^^",
+  "it": "errore E0401: tipi incompatibili: atteso `Entero`, trovato `Texto`\n  --> fallo.hez:10:21\n10 │     escribir(total([\"12\", \"30\"]))\n   │                     ^^^^\n\nerrore E0401: tipi incompatibili: atteso `Entero`, trovato `Texto`\n  --> fallo.hez:10:27\n10 │     escribir(total([\"12\", \"30\"]))\n   │                           ^^^^",
+  "de": "Fehler E0401: inkompatible Typen: `Entero` erwartet, `Texto` gefunden\n  --> fallo.hez:10:21\n10 │     escribir(total([\"12\", \"30\"]))\n   │                     ^^^^\n\nFehler E0401: inkompatible Typen: `Entero` erwartet, `Texto` gefunden\n  --> fallo.hez:10:27\n10 │     escribir(total([\"12\", \"30\"]))\n   │                           ^^^^"
+ },
+ "incompleto": {
+  "es": "error E0414: `según` no cubre todos los casos: falta `ámbar`\n --> incompleto.hez:5:31\n5 │ orden(s: Semáforo) -> Texto = según s {\n  │                               ^^^^^^^^^",
+  "en": "error E0414: `when` does not cover every case: `ámbar` is missing\n --> incompleto.hez:5:31\n5 │ orden(s: Semáforo) -> Texto = según s {\n  │                               ^^^^^^^^^",
+  "fr": "erreur E0414: `when` ne couvre pas tous les cas : il manque `ámbar`\n --> incompleto.hez:5:31\n5 │ orden(s: Semáforo) -> Texto = según s {\n  │                               ^^^^^^^^^",
+  "pt": "erro E0414: `when` não cobre todos os casos: falta `ámbar`\n --> incompleto.hez:5:31\n5 │ orden(s: Semáforo) -> Texto = según s {\n  │                               ^^^^^^^^^",
+  "it": "errore E0414: `when` non copre tutti i casi: manca `ámbar`\n --> incompleto.hez:5:31\n5 │ orden(s: Semáforo) -> Texto = según s {\n  │                               ^^^^^^^^^",
+  "de": "Fehler E0414: `when` deckt nicht alle Fälle ab: `ámbar` fehlt\n --> incompleto.hez:5:31\n5 │ orden(s: Semáforo) -> Texto = según s {\n  │                               ^^^^^^^^^"
+ },
+ "test": "  ok      main: el IVA se suma al precio\n  ok      main: redondea hacia abajo\n\n2 de 2 pruebas superadas",
+ "new": "creado el paquete saludo\npara ejecutarlo: cd saludo && hez ejecutar",
+ "new_archivo": "#es\n\nprincipal() {\n    escribir(\"¡Hola desde saludo!\")\n}\n\nprueba \"suma básica\" {\n    afirmar(1 + 1 == 2)\n}\n",
+ "new_run": "¡Hola desde saludo!",
+ "doc": "documentation written to doc",
+ "fmt_antes": "#es\nprincipal(){\nx=2\n    escribir( x*21 )\n}\n",
+ "fmt_despues": "#es\nprincipal() {\n    x = 2\n    escribir(x * 21)\n}\n",
+ "profile": "12 primos: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]\nsuman 197\nperfil: 0.097 ms en total\n% propio     llamadas    propio ms     total ms  función\n   5.02%            1        0.005        0.010  main.principal\n   2.38%            1        0.002        0.004  std.list.filter[Int]\n   1.38%           39        0.001        0.001  main.es_primo\n   1.14%            1        0.001        0.001  std.list.range_list\n   0.10%            1        0.000        0.000  std.list.sum[Int]\n   0.04%            1        0.000        0.000  std.core.max[Int]",
+ "languages": "en   English\nes   Español\nfr   Français\npt   Português\nit   Italiano\nde   Deutsch",
+ "ayuda": "HyperEZ — uso: hez <orden> [opciones]\n\nÓrdenes:\n  nuevo <nombre>        crea un paquete nuevo (hez.toml + src/principal)\n  comprobar [ruta]      analiza el programa sin generar código\n  construir [ruta]      compila a un ejecutable nativo\n  ejecutar [ruta] [-- argumentos]\n                        compila y ejecuta\n  probar [ruta] [filtro...]\n                        compila y ejecuta los bloques `prueba`\n  formatear [ruta...] [--comprobar]\n                        formatea archivos .hez (o comprueba si lo están)\n  doc [ruta|std] [-o carpeta]\n                        genera documentación Markdown de los elementos públicos\n  actualizar [ruta]     descarga de nuevo las dependencias git y renueva hez.lock\n  servidor              inicia el servidor de lenguaje (LSP) por stdio\n  idiomas               lista los idiomas incluidos\n  versión               muestra la versión y el compilador nativo\n\nOpciones:\n  --optimizado, -O      compila con optimizaciones (sin comprobación de desbordamiento)\n  --objetivo <triple>   compila para otra arquitectura o sistema\n  --salida, -o <ruta>   ruta del ejecutable\n  --idioma <código>     idioma de los mensajes y de `hez nuevo` (es, en, fr, pt, it, de)\n  --ir                  conserva el IR de LLVM generado\n  --tiempos             muestra el tiempo de cada fase\n  --perfil              mide las llamadas y el tiempo de cada función al ejecutar\n  --aislado             sin archivos, procesos ni código nativo, con límites de memoria y CPU\n\nLas órdenes también se aceptan en inglés: new, check, build, run, test, fmt, update, lsp.",
+ "ejemplo_hola": "Hello, world!",
+ "ejemplo_hola_es": "¡Hola, mundo!",
+ "ejemplo_calculadora": "1 + 2 * 3 = 7.0\n(1 + 2) * 3 = 9.0\n2 ^ 3 ^ 2 = 512.0\n-4 + 10 / 4 = -1.5\n1 / 0 -> error: division by zero\n2 * (3 +  -> error: unexpected end\n7 $ 2 -> error: unexpected '$'",
+ "ejemplo_inventario": "valor total: 18.50\nrecuperado: 2 productos, 18.50",
+ "ejemplo_contar_palabras": "     3  el\n     3  y\n     1  la\n     1  mar\n     1  sal\n     1  sol\n     1  viento"
+}

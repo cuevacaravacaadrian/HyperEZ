@@ -1,0 +1,17 @@
+#es
+
+edad(texto: Texto) -> Entero ! Texto {
+    n = texto.a_entero() sino fallar "«{texto}» no es un número"
+    si n < 0 { fallar "una edad no puede ser negativa" }
+    n
+}
+
+dentro_de_diez(texto: Texto) -> Entero ! Texto {
+    edad(texto)? + 10
+}
+
+principal() {
+    escribir(dentro_de_diez("31"))
+    escribir(dentro_de_diez("treinta"))
+    escribir(edad("-4") sino 0)
+}

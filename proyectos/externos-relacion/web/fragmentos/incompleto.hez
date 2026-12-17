@@ -1,0 +1,12 @@
+#es
+
+Semáforo { | rojo | ámbar | verde }
+
+orden(s: Semáforo) -> Texto = según s {
+    .rojo => "para",
+    .verde => "sigue",
+}
+
+principal() {
+    escribir(orden(.ámbar))
+}
