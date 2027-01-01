@@ -28,6 +28,15 @@ Requisitos: Windows (la voz usa las voces del sistema, `herramientas/voz.ps1`), 
 | `05_app_3d_hecha_en_hyperez` | 55 s | Una app 3D entera escrita en HyperEZ, sin librerías gráficas 🎮 #gamedev #3d #programacion #hyperez |
 | `06_errores_que_ayudan` | 39 s | Errores que se entienden, en tu idioma. Sin null y sin excepciones escondidas ✅ #programacion #bugs #codigo #hyperez |
 | `07_por_que_hyperez` | 56 s | 5 razones para probar HyperEZ, y cuándo es mejor usar otra cosa 🤔 #programacion #lenguajes #python #hyperez |
+| `08_hyperez_academy` | 42 s | Aprende a programar en español, gratis, y consigue un certificado que cualquiera puede comprobar 🎓 #programacion #aprenderaprogramar #cursogratis #coding #hyperez |
+
+El octavo se genera aparte con [academy/](academy): `capturas.mjs` fotografía la web publicada con Chrome y `generar.py`
+monta la voz, la música y la animación de `video.html`.
+
+```sh
+node publicidad/academy/capturas.mjs
+python publicidad/academy/generar.py
+```
 
 ## Lo que dicen los números
 

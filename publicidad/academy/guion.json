@@ -1,0 +1,10 @@
+[
+ {"id":"gancho","voz":"Aprende a programar en español. Gratis. Y demuéstralo.","minimo":3.6},
+ {"id":"codigo","voz":"HyperEZ es un lenguaje de programación que escribes en tu propio idioma.","minimo":4.2},
+ {"id":"academia","voz":"Y esta es HyperEZ Academy. Diecisiete módulos, veintiséis lecciones y veintisiete ejercicios. Desde cero.","minimo":6},
+ {"id":"editor","voz":"Escribes el código en el navegador, lo ejecutas y ves el resultado. Sin instalar nada.","minimo":5.4},
+ {"id":"examen","voz":"Luego te examinas de verdad: preguntas al azar y tiempo límite. Si sales de la página, vuelves a empezar.","minimo":6},
+ {"id":"certificado","voz":"Apruebas, y consigues tu certificado. Con tu nombre, firma digital, y un código QR que cualquiera puede comprobar.","minimo":7},
+ {"id":"comunidad","voz":"Añádelo a LinkedIn, y comparte lo que aprendes en nuestro Discord.","minimo":4},
+ {"id":"cierre","voz":"HyperEZ Academy. Empieza hoy, gratis.","minimo":4.2}
+]

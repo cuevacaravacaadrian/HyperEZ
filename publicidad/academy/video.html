@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>HyperEZ Academy</title>
+<style>
+@font-face{font-family:A;font-weight:400 900;font-stretch:50% 150%;src:url(/proyectos/externos-relacion/web/recursos/fuentes/anybody-latin.woff2)}
+@font-face{font-family:X;font-weight:200 800;src:url(/proyectos/externos-relacion/web/recursos/fuentes/atkinson-hyperlegible-next-latin.woff2)}
+@font-face{font-family:M;font-weight:200 800;src:url(/proyectos/externos-relacion/web/recursos/fuentes/atkinson-hyperlegible-mono-latin.woff2)}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#11142a;font-family:X;color:#fff}
+.es{position:absolute;inset:0;overflow:hidden;visibility:hidden;perspective:2200px}
+.es>*,.p{position:absolute}
+.noche{background:#11142a}.papel{background:#fbfcfe;color:#171a2b}.verde{background:#1c7048}.oro{background:#f2b437;color:#171a2b}
+.t{font-family:A;font-weight:850;line-height:.9;letter-spacing:-.01em;white-space:nowrap;transform-origin:0 50%}
+.or{color:#f2b437}.ve{color:#1c7048}
+.fondo{inset:-200px;background:url(/proyectos/externos-relacion/web/recursos/azulejos/es.png) 0 0/270px;opacity:.1}
+.cen{left:0;right:0;height:96px;background:url(/proyectos/externos-relacion/web/recursos/azulejos/es.png) 0 0/96px}
+.movil{width:624px;height:1268px;border-radius:72px;background:#05060f;padding:16px;box-shadow:0 60px 120px #0008,0 0 0 2px #ffffff30;transform-style:preserve-3d}
+.movil .pan{position:relative;width:592px;height:1236px;border-radius:58px;overflow:hidden;background:#fbfcfe}
+.movil img{position:absolute;left:0;top:0;width:592px}
+.cod{font:600 36px/1.75 M;background:#fff;color:#171a2b;border-radius:10px;box-shadow:0 40px 90px #171a2b26,0 0 0 2px #d9dce6;padding:50px 54px;white-space:pre;left:80px;width:920px}
+.cod b{color:#1c7048}.cod i{font-style:normal;color:#a3501b}.cod u{text-decoration:none;color:#8a1f5c}
+.cod .dir{background:#e0eee6;color:#1c7048;padding:0 14px;border-radius:6px;font-weight:800}
+.dato{display:flex;align-items:center;gap:26px;background:#fbfcfe;color:#171a2b;border-radius:10px;padding:22px 34px 18px;box-shadow:0 26px 60px #0005}
+.dato b{font:850 128px/.85 A;color:#1c7048;min-width:150px;text-align:center}.dato span{font:700 44px/1 X}
+.sello{font:800 54px/1 X;background:#f2b437;color:#171a2b;border-radius:8px;padding:22px 34px;white-space:nowrap;box-shadow:0 18px 50px #0005}
+.sello.r{background:#b3271a;color:#fff}.sello.v{background:#1c7048;color:#fff}
+.cert{width:1000px;height:707px;left:40px;top:520px;background:#fff;box-shadow:0 60px 140px #000a;overflow:hidden;transform-style:preserve-3d}
+.cert svg{width:1000px;height:707px;display:block}
+.brillo{position:absolute;top:-20%;height:140%;width:220px;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-18deg)}
+.mota{width:14px;height:14px;background:#f2b437;transform-origin:50% 50%}
+.tarj{left:90px;width:900px;border-radius:14px;padding:52px 56px;box-shadow:0 40px 90px #0006}
+.tarj h3{font:850 104px/.9 A}.tarj p{font:600 44px/1.3 X;margin-top:20px}
+.bot{display:inline-block;margin-top:30px;font:800 42px/1 X;background:#fff;color:#171a2b;border-radius:8px;padding:28px 36px}
+#sub{position:absolute;left:0;right:0;top:1478px;text-align:center;z-index:30}
+#sub span{display:inline-block;font:750 50px/1.18 X;color:#fff;background:#171a2b;border-radius:10px;padding:18px 32px;max-width:860px;box-shadow:0 0 0 3px #fff2}
+#sub em{font-style:normal;color:#f2b437}
+#telon{position:absolute;inset:0;z-index:20}
+#telon i{position:absolute;width:182px;height:182px;background:url(/proyectos/externos-relacion/web/recursos/azulejos/es.png) 0 0/182px;visibility:hidden}
+.raton{width:90px;height:90px;border-radius:50%;background:#f2b43766;border:6px solid #f2b437}
+</style>
+<body>
+<section class="es noche" id="gancho"><div class="fondo"></div>
+<div class="t" style="left:80px;top:380px;font-size:140px">Aprende</div><div class="t" style="left:80px;top:540px;font-size:140px">a programar</div><div class="t or" style="left:80px;top:700px;font-size:140px">en español</div>
+<div class="sello" style="left:84px;top:945px;font-size:100px">Gratis</div><div class="t" style="left:80px;top:1170px;font-size:124px">Y demuéstralo.</div></section>
+<section class="es papel" id="codigo"><div class="cen" style="top:0"></div>
+<img src="/recursos/icono/hyperez-256.png" style="left:80px;top:190px;width:190px;border-radius:34px;box-shadow:0 20px 50px #171a2b30"><div class="t" style="left:304px;top:212px;font-size:176px">HyperEZ</div>
+<div class="t ve" style="left:80px;top:460px;font-size:86px">Programa en tu idioma</div>
+<div class="cod" style="top:650px"></div><div class="sello v lengua" style="left:80px;top:1240px"></div></section>
+<section class="es verde" id="academia"><div class="fondo" style="opacity:.14"></div>
+<div class="t" style="left:80px;top:180px;font-size:200px">HyperEZ</div><div class="t or" style="left:80px;top:365px;font-size:200px">Academy</div>
+<div class="movil" style="left:60px;top:610px"><div class="pan"><img src="/publicidad/tmp/academy/temario.jpg"></div></div>
+<div class="dato" style="left:560px;top:690px"><b>17</b><span>módulos</span></div><div class="dato" style="left:560px;top:920px"><b>26</b><span>lecciones</span></div><div class="dato" style="left:560px;top:1150px"><b>27</b><span>ejercicios</span></div></section>
+<section class="es oro" id="editor">
+<div class="t" style="left:80px;top:180px;font-size:170px">Escribe.</div><div class="t ve" style="left:80px;top:345px;font-size:170px">Ejecuta.</div>
+<div class="movil" style="left:228px;top:560px"><div class="pan"><img><div class="p raton"></div></div></div>
+<div class="sello v" style="left:80px;top:150px;font-size:84px">Sin instalar nada</div></section>
+<section class="es noche" id="examen"><div class="fondo"></div>
+<div class="t" style="left:80px;top:180px;font-size:170px">Un examen</div><div class="t or" style="left:80px;top:345px;font-size:170px">de verdad</div>
+<div class="movil" style="left:228px;top:560px"><div class="pan"><img src="/publicidad/tmp/academy/examen-normas.jpg"><img src="/publicidad/tmp/academy/examen-hoja.jpg"><img src="/publicidad/tmp/academy/examen-anulada.jpg"></div></div>
+<div class="sello" style="left:60px;top:800px">Preguntas al azar</div><div class="sello" style="left:490px;top:960px">Tiempo límite</div><div class="sello r" style="left:130px;top:1240px">Si sales, se reinicia</div></section>
+<section class="es noche" id="certificado"><div id="motas"></div>
+<div class="t" style="left:80px;top:180px;font-size:170px">Tu nombre.</div><div class="t or" style="left:80px;top:350px;font-size:134px">Tu certificado.</div>
+<div class="cert"><div id="svg"></div><div class="brillo"></div></div>
+<div class="sello v" style="left:80px;top:1290px">✓ Firma digital</div><div class="sello" style="left:566px;top:1290px">✓ Código QR</div></section>
+<section class="es papel" id="comunidad"><div class="cen" style="top:0"></div>
+<div class="t" style="left:80px;top:200px;font-size:170px">Que se vea</div>
+<div class="tarj" style="top:440px;background:#0a66c2;color:#fff"><h3>LinkedIn</h3><p>Tu certificado, en tu perfil.</p><span class="bot">Añadir a mi perfil de LinkedIn</span></div>
+<div class="tarj" style="top:960px;background:#5865f2;color:#fff"><h3>Discord</h3><p>Dudas, proyectos y novedades.</p><span class="bot">discord.gg/Pdwfh7TSMw</span></div><div class="raton"></div></section>
+<section class="es verde" id="cierre"><div class="fondo" style="opacity:.3"></div><div class="cen" style="top:0"></div><div class="cen" style="bottom:0"></div>
+<img src="/recursos/icono/hyperez-256.png" style="left:410px;top:290px;width:260px;border-radius:46px;box-shadow:0 30px 80px #0007">
+<div class="t c" style="top:620px;font-size:196px">HyperEZ</div><div class="t c or" style="top:810px;font-size:196px">Academy</div>
+<div class="sello c" style="top:1070px;font-size:74px">Empieza hoy, gratis</div><div class="c" style="top:1290px;font:750 43px/1.3 M">cuevacaravacaadrian.github.io<br>/HyperEZ_WEB</div></section>
+<div id="telon"></div><div id="sub"><span></span></div>
+<script type="module">
+import { dibujar } from "/proyectos/externos-relacion/web/estaticos/academia/certificado.mjs";
+import { TITULOS } from "/proyectos/externos-relacion/web/estaticos/academia/credencial.mjs";
+import qrcode from "/proyectos/externos-relacion/web/publico/academia/motor/qrcode.mjs";
+const WEB = "/proyectos/externos-relacion/web/";
+const escenas = await (await fetch("/publicidad/tmp/academy/tiempos.json")).json();
+const $ = (s, d = document) => d.querySelector(s);
+const $$ = (s, d = document) => [...d.querySelectorAll(s)];
+const lim = (x) => Math.min(1, Math.max(0, x));
+const fuera = (x) => 1 - (1 - lim(x)) ** 4;
+const entre = (x) => { const k = lim(x); return k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; };
+const golpe = (x) => { const k = lim(x); return k === 0 ? 0 : 1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2; };
+const poner = (e, o) => Object.assign(e.style, o);
+for (const e of $$(".c")) poner(e, { left: 0, right: 0, textAlign: "center", transformOrigin: "50% 50%", width: e.matches(".sello") ? "max-content" : "", margin: "0 auto" });
+
+const q = qrcode(0, "M");
+q.addData("https://cuevacaravacaadrian.github.io/HyperEZ_WEB/academia/", "Byte");
+q.make();
+const n = q.getModuleCount();
+const firma = await (await fetch(`${WEB}recursos/certificados/firma.svg`)).text();
+const svg = (t) => `data:image/svg+xml,${encodeURIComponent(t)}`;
+const hoy = new Date();
+$("#svg").innerHTML = dibujar({ ...TITULOS[2], codigo: 2, fundador: false, id: "ejemplo", serie: "EJEMPLO", nombre: "Tu Nombre Aquí", inicio: hoy, fin: hoy, preguntas: [14, 14], programas: 3, ejercicios: 27, intentos: 1.4, fuertes: [], flojas: [], proyecto: null, minutos: 96, excelencia: true }, { qr: Array.from({ length: n }, (_, j) => Array.from({ length: n }, (_, i) => q.isDark(j, i))), logo: "/recursos/icono/hyperez-256.png", azulejo: `${WEB}recursos/azulejos/es.png`, fuentes: [{ familia: "Anybody", datos: `${WEB}recursos/fuentes/anybody-latin.woff2`, estira: true, rango: "" }, { familia: "Atkinson Hyperlegible Next", datos: `${WEB}recursos/fuentes/atkinson-hyperlegible-next-latin.woff2`, rango: "" }, { familia: "Atkinson Hyperlegible Mono", datos: `${WEB}recursos/fuentes/atkinson-hyperlegible-mono-latin.woff2`, rango: "" }], firma: svg(firma), firmaClara: svg(firma), sitio: "cuevacaravacaadrian.github.io/HyperEZ_WEB" });
+
+const teclas = await Promise.all([...Array(37).keys(), "fin"].map(async (i) => {
+  const m = new Image();
+  m.src = `/publicidad/tmp/academy/editor-${i === "fin" ? i : String(i).padStart(2, "0")}.jpg`;
+  await m.decode();
+  return m;
+}));
+for (let y = 0; y < 11; y++) for (let x = 0; x < 6; x++) $("#telon").append(Object.assign(document.createElement("i"), { style: `left:${x * 180 - 1}px;top:${y * 180 - 31}px` }));
+for (let i = 0; i < 46; i++) $("#motas").append(Object.assign(document.createElement("div"), { className: "p mota" }));
+
+const LENGUAS = [{"c": "es", "n": "Español", "main": "principal", "each": "cada", "in": "en", "print": "escribir", "hola": "¡Hola, mundo! {i}"}, {"c": "en", "n": "English", "main": "main", "each": "each", "in": "in", "print": "print", "hola": "Hello, world! {i}"}, {"c": "fr", "n": "Français", "main": "principal", "each": "chaque", "in": "dans", "print": "afficher", "hola": "Bonjour ! {i}"}, {"c": "pt", "n": "Português", "main": "principal", "each": "cada", "in": "em", "print": "escrever", "hola": "Olá, mundo! {i}"}, {"c": "it", "n": "Italiano", "main": "principale", "each": "ogni", "in": "in", "print": "stampa", "hola": "Ciao, mondo! {i}"}, {"c": "de", "n": "Deutsch", "main": "haupt", "each": "für", "in": "in", "print": "ausgeben", "hola": "Hallo, Welt! {i}"}];
+const texto = (e, k, x = -140) => poner(e, { opacity: lim(k * 4), transform: `translateX(${(1 - fuera(k)) * x}px)`, fontStretch: `${60 + 25 * fuera(k)}%` });
+const salta = (e, k, giro = -3) => poner(e, { opacity: lim(k * 6), transform: `scale(${golpe(k)}) rotate(${giro}deg)` });
+const fondo = (s, t) => { const f = $(".fondo", s); if (f) f.style.transform = `translate(${-t * 26}px,${-t * 18}px)`; };
+
+const anima = {
+  gancho(s, t, d) {
+    const [a, b, c, z] = $$(".t", s);
+    [a, b, c].forEach((e, i) => { texto(e, (t + 0.25 - i * 0.22) / 0.6, -260); });
+    salta($(".sello", s), (t - d * 0.5) / 0.4, -4);
+    texto(z, (t - d * 0.68) / 0.6);
+  },
+  codigo(s, t, d) {
+    const [a, b] = $$(".t", s);
+    const im = $("img", s);
+    poner(im, { transform: `scale(${golpe(t / 0.5)}) rotate(${(1 - fuera(t / 0.6)) * -60}deg)` });
+    texto(a, (t - 0.15) / 0.5);
+    texto(b, (t - 0.45) / 0.6);
+    const desde = d * 0.5;
+    const k = t < desde ? 0 : Math.min(5, 1 + Math.floor((t - desde) / ((d - desde - 0.15) / 5)));
+    const l = LENGUAS[k];
+    const lineas = [`<span class="dir">#${l.c}</span>`, "", `${l.main}() {`, `    <b>${l.each}</b> i <b>${l.in}</b> <u>1</u>..<u>3</u> {`, `        ${l.print}(<i>"${l.hola}"</i>)`, "    }", "}"];
+    $(".cod", s).innerHTML = lineas.slice(0, k ? 7 : Math.ceil(lim((t - 0.5) / 1.1) * 7)).join("\n");
+    poner($(".cod", s), { height: "541px", transform: `translateY(${(1 - fuera((t - 0.35) / 0.6)) * 900}px) rotateX(${(1 - fuera((t - 0.35) / 0.9)) * 30}deg)` });
+    const e = $(".lengua", s);
+    e.textContent = l.n;
+    const paso = (d - desde - 0.15) / 5;
+    salta(e, k ? 0.45 + ((t - desde) % paso) / 0.35 : (t - 1.1) / 0.4, 0);
+  },
+  academia(s, t, d) {
+    const [a, b] = $$(".t", s);
+    texto(a, t / 0.5);
+    texto(b, (t - 0.15) / 0.5);
+    poner($(".movil", s), { transform: `translateY(${(1 - fuera((t - 0.2) / 0.8)) * 1400}px) rotateY(${14 - 8 * lim(t / d)}deg) rotateZ(-2deg)` });
+    $(".movil img", s).style.transform = `translateY(${-entre((t - 1) / (d - 1.2)) * 4700}px)`;
+    $$(".dato", s).forEach((e, i) => {
+      const k = t - d * (0.34 + i * 0.13);
+      poner(e, { opacity: lim(k * 8), transform: `translateX(${(1 - fuera(k / 0.5)) * 500}px)` });
+      $("b", e).textContent = Math.round([17, 26, 27][i] * fuera(k / 0.7));
+    });
+  },
+  editor(s, t, d) {
+    const [a, b] = $$(".t", s);
+    texto(a, t / 0.5);
+    const pulsa = d * 0.5;
+    texto(b, (t - pulsa + 0.2) / 0.5);
+    const m = $(".movil", s);
+    const sube = entre((t - pulsa - 0.3) / 0.6);
+    for (const e of [a, b]) if (sube) e.style.opacity = 1 - lim(sube * 3);
+    const zoom = entre((t - 0.7) / 1);
+    poner(m, { transform: `translateY(${(1 - fuera(t / 0.8)) * 1400 - 370 * sube}px) scale(${1 + 0.16 * zoom}) rotateY(${-10 * (1 - zoom)}deg) rotateZ(${2 * (1 - zoom)}deg)`, transformOrigin: "50% 24%" });
+    const i = t > pulsa + 0.35 ? 37 : Math.round(lim((t - 0.6) / (pulsa - 0.9)) * 36);
+    $("img", m).src = teclas[i].src;
+    const r = $(".raton", s);
+    poner(r, { left: "495px", top: "388px", opacity: t > pulsa - 0.35 && t < pulsa + 0.5 ? 1 : 0, transform: `scale(${1 + Math.max(0, pulsa - t) * 3 - 0.25 * lim((t - pulsa) * 6)})` });
+    salta($(".sello", s), (t - d * 0.72) / 0.4, -3);
+  },
+  examen(s, t, d) {
+    const [a, b] = $$(".t", s);
+    texto(a, t / 0.5);
+    texto(b, (t - 0.15) / 0.5);
+    const sale = d * 0.66;
+    const tiembla = t > sale && t < sale + 0.5 ? Math.sin(t * 70) * 16 * (1 - (t - sale) / 0.5) : 0;
+    poner($(".movil", s), { transform: `translate(${tiembla}px,${(1 - fuera(t / 0.8)) * 1400}px) rotateY(${-8 + 12 * lim(t / d)}deg)` });
+    const im = $$(".movil img", s);
+    im[1].style.transform = `translateX(${(1 - fuera((t - d * 0.27) / 0.45)) * 592}px)`;
+    im[2].style.opacity = t > sale ? 1 : 0;
+    const [x, y, z] = $$(".sello", s);
+    salta(x, (t - d * 0.3) / 0.4, -4);
+    salta(y, (t - d * 0.45) / 0.4, 3);
+    salta(z, (t - sale) / 0.4, -2);
+    for (const e of [x, y]) if (t > sale) e.style.opacity = 1 - lim((t - sale) * 5);
+  },
+  certificado(s, t, d) {
+    const [a, b] = $$(".t", s);
+    texto(a, (t - 0.1) / 0.5);
+    texto(b, (t - d * 0.14) / 0.5);
+    const k = fuera((t - 0.15) / 1.3);
+    const z = entre((t - d * 0.66) / 0.8);
+    poner($(".cert", s), { transform: `translateY(${(1 - k) * 700}px) rotateY(${(1 - k) * -75 + Math.sin(t * 0.9) * 5 * (1 - z)}deg) rotateX(${(1 - k) * 25 + 3 * (1 - z)}deg) scale(${0.97 + 1.15 * z})`, transformOrigin: "9% 82%" });
+    poner($(".brillo", s), { left: `${-260 + 1600 * entre((t - 1.3) / 1.3)}px` });
+    const [x, y] = $$(".sello", s);
+    salta(x, (t - d * 0.48) / 0.4, -3);
+    salta(y, (t - d * 0.68) / 0.4, 3);
+    $$(".mota", s).forEach((e, i) => {
+      const v = 120 + ((i * 53) % 190);
+      const y0 = (((i * 347) % 2000) + t * v) % 2000;
+      poner(e, { left: `${(i * 197) % 1080}px`, top: `${y0 - 40}px`, opacity: k * 0.75, transform: `rotate(${t * 150 + i * 40}deg) scale(${0.5 + ((i * 7) % 10) / 10},${Math.cos(t * 4 + i)})` });
+    });
+  },
+  comunidad(s, t, d) {
+    texto($(".t", s), t / 0.5);
+    $$(".tarj", s).forEach((e, i) => poner(e, { transform: `translateX(${(1 - fuera((t - 0.1 - i * d * 0.36) / 0.6)) * (i ? 1100 : -1100)}px) rotate(${i ? 1.5 : -1.5}deg)` }));
+    const pulsa = d * 0.3;
+    poner($(".raton", s), { left: "610px", top: "770px", opacity: t > pulsa - 0.4 && t < pulsa + 0.5 ? 1 : 0, transform: `scale(${1 + Math.max(0, pulsa - t) * 3 - 0.3 * lim((t - pulsa) * 6)})` });
+    $(".bot", s).style.background = t > pulsa ? "#f2b437" : "#fff";
+  },
+  cierre(s, t) {
+    poner($("img", s), { transform: `scale(${golpe(t / 0.6)}) rotate(${(1 - fuera(t / 0.8)) * 180}deg)` });
+    $$(".t", s).forEach((e, i) => poner(e, { opacity: lim((t - 0.2 - i * 0.15) * 6), transform: `scale(${0.6 + 0.4 * golpe((t - 0.2 - i * 0.15) / 0.5)})`, fontStretch: `${60 + 30 * fuera((t - 0.2) / 1)}%` }));
+    const e = $(".sello", s);
+    salta(e, (t - 1.1) / 0.45, -2);
+    if (t > 1.7) e.style.transform = `scale(${1 + 0.035 * Math.sin((t - 1.7) * 6)}) rotate(-2deg)`;
+    $$(".c", s).at(-1).style.opacity = lim((t - 1.5) * 4);
+  },
+};
+
+const grupos = escenas.map((e) =>
+  e.voz.match(/[^.,:?]+[.,:?]*/g).flatMap((f) => {
+    const frase = f.trim();
+    const meta = frase.length / Math.ceil(frase.length / 32);
+    const r = [""];
+    for (const p of frase.split(" ")) {
+      if (r.at(-1) && r.at(-1).length + p.length / 2 > meta) r.push(p);
+      else r[r.length - 1] = `${r.at(-1)} ${p}`.trim();
+    }
+    return r;
+  }),
+);
+
+window.dibuja = async (T) => {
+  const i = Math.max(0, escenas.findLastIndex((e) => e.desde <= T));
+  const e = escenas[i];
+  const t = T - e.desde;
+  escenas.forEach((x) => poner($(`#${x.id}`), { visibility: x === e ? "visible" : "hidden" }));
+  const s = $(`#${e.id}`);
+  fondo(s, t);
+  anima[e.id](s, t, e.dura);
+  const frac = (t - e.entra) / e.habla;
+  const todo = e.voz.length + 1;
+  let pos = 0;
+  let sub = "";
+  for (const g of grupos[i]) {
+    const a = pos / todo;
+    pos += g.length + 1;
+    if (frac >= a - 0.01 && (frac < pos / todo || g === grupos[i].at(-1)) && frac < 1.08) {
+      let c = a;
+      sub = g.split(" ").map((p) => { const on = frac >= c; c += (p.length + 1) / todo; return on && frac < c ? `<em>${p}</em>` : p; }).join(" ");
+    }
+  }
+  $("#sub span").innerHTML = sub;
+  poner($("#sub"), { visibility: sub && e.id !== "cierre" ? "visible" : "hidden" });
+  const corte = escenas.slice(1).map((x) => x.desde).reduce((a, c) => (Math.abs(T - c) < Math.abs(T - a) ? c : a), 1e9);
+  $$("#telon i").forEach((c, j) => {
+    const r = ((j % 6) + Math.floor(j / 6)) / 15;
+    const k = (T - corte) / 0.3;
+    const v = k < 0 ? golpe((k + 1) * 1.7 - r * 0.7) : 1 - entre(k * 1.7 - r * 0.7);
+    poner(c, { visibility: Math.abs(k) < 1 && v > 0.01 ? "visible" : "hidden", transform: `scale(${Math.min(1.02, v)}) rotate(${(1 - lim(v)) * 90}deg)` });
+  });
+  await Promise.all($$("img", s).map((x) => x.decode?.().catch(() => 0)));
+  await new Promise((r) => requestAnimationFrame(() => r()));
+  return 1;
+};
+await document.fonts.ready;
+await Promise.all(["850 90px A", "700 40px X", "600 40px M", "800 40px Anybody", "400 20px 'Atkinson Hyperlegible Next'"].map((f) => document.fonts.load(f)));
+await Promise.all($$("img").filter((x) => x.src).map((x) => x.decode()));
+window.lista = true;
+</script>
+</body></html>
