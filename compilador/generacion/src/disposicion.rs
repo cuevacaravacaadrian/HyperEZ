@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 /// Cómo se representan los tipos de HyperEZ en LLVM: formas, tamaños y nombres.
 pub struct Disposicion<'p> {
     pub programa: &'p Programa,
+    puntero: u64,
     cajas: HashMap<Tipo, bool>,
     pub declaraciones: BTreeMap<String, String>,
 }
@@ -23,8 +24,8 @@ pub fn escapar(nombre: &str) -> String {
 }
 
 impl<'p> Disposicion<'p> {
-    pub fn nueva(programa: &'p Programa) -> Self {
-        Disposicion { programa, cajas: HashMap::new(), declaraciones: BTreeMap::new() }
+    pub fn nueva(programa: &'p Programa, puntero: u64) -> Self {
+        Disposicion { programa, puntero, cajas: HashMap::new(), declaraciones: BTreeMap::new() }
     }
 
     pub fn nombre(&self, t: &Tipo) -> String {
@@ -213,15 +214,15 @@ impl<'p> Disposicion<'p> {
             Tipo::Decimal(_) => (8, 8),
             Tipo::Logico => (1, 1),
             Tipo::Caracter => (4, 4),
-            Tipo::Texto | Tipo::Lista(_) | Tipo::Puntero(_) => (8, 8),
-            Tipo::Funcion(..) => (16, 8),
+            Tipo::Texto | Tipo::Lista(_) | Tipo::Puntero(_) => (self.puntero, self.puntero),
+            Tipo::Funcion(..) => (self.puntero * 2, self.puntero),
             Tipo::Unidad | Tipo::Nunca | Tipo::Error | Tipo::Parametro(..) => (0, 1),
             Tipo::Opcional(x) => agregado(self, &[Tipo::Logico, (**x).clone()]),
             Tipo::Resultado(a, b) => agregado(self, &[Tipo::Logico, (**a).clone(), (**b).clone()]),
             Tipo::Tupla(v) => agregado(self, v),
             Tipo::Definido(id, args) => {
                 if self.es_caja(t) {
-                    return (8, 8);
+                    return (self.puntero, self.puntero);
                 }
                 match self.programa.tipo(*id).forma.clone() {
                     FormaTipo::Registro(c) => {

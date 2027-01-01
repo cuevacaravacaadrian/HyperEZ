@@ -149,7 +149,8 @@ pub fn ejecutar() {
 
 /// Ejecuta el servidor sobre una entrada y una salida cualesquiera; devuelve el código de salida.
 pub fn ejecutar_con(mut entrada: impl BufRead, mut salida: impl Write) -> i32 {
-    let carpeta_std = std::env::temp_dir().join(format!("hyperez-std-{}", env!("CARGO_PKG_VERSION")));
+    let temporal = if cfg!(target_family = "wasm") { PathBuf::from("/") } else { std::env::temp_dir() };
+    let carpeta_std = temporal.join(format!("hyperez-std-{}", env!("CARGO_PKG_VERSION")));
     let mut estado = Estado { abiertos: HashMap::new(), publicados: HashMap::new(), carpeta_std };
     let mut cerrando = false;
     while let Some(m) = leer_mensaje(&mut entrada) {

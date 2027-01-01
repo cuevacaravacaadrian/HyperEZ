@@ -150,7 +150,7 @@ mal:
   %x = call ptr @hez_lista_elemento(ptr %l, i64 %i, i64 %tam, ptr %u)
   unreachable
 bien:
-  %d = getelementptr inbounds i8, ptr %l, i64 48
+  %d = getelementptr inbounds i8, ptr %l, i64 {DATOS}
   %datos = load ptr, ptr %d
   %desplazamiento = mul i64 %i, %tam
   %e = getelementptr inbounds i8, ptr %datos, i64 %desplazamiento
@@ -190,7 +190,7 @@ capacidad:
   %cabe = icmp slt i64 %n, %c
   br i1 %cabe, label %rapido, label %lento, !prof !0
 rapido:
-  %pd = getelementptr inbounds i8, ptr %l, i64 48
+  %pd = getelementptr inbounds i8, ptr %l, i64 {DATOS}
   %datos = load ptr, ptr %pd
   %desplazamiento = mul i64 %n, %tam
   %destino = getelementptr inbounds i8, ptr %datos, i64 %desplazamiento
@@ -208,11 +208,17 @@ declare void @llvm.memcpy.p0.p0.i64(ptr, ptr, i64, i1)
 !0 = !{!"branch_weights", i32 2000, i32 1}
 "#;
 
+/// Bytes que ocupa un puntero en el objetivo: 4 en WebAssembly de 32 bits y 8 en los demás.
+fn ancho_puntero(triple: Option<&str>) -> u64 {
+    if triple.is_some_and(|t| t.starts_with("wasm32")) { 4 } else { 8 }
+}
+
 /// Genera el módulo LLVM de un programa ya comprobado.
 pub fn generar(programa: &Programa, fuentes: &Fuentes, opciones: Opciones) -> Modulo {
     let dbg = opciones.depuracion.then(depuracion::Depuracion::nueva);
+    let puntero = ancho_puntero(opciones.triple.as_deref());
     let mut g = Generador {
-        d: Disposicion::nueva(programa),
+        d: Disposicion::nueva(programa, puntero),
         p: programa,
         fuentes,
         opciones,
@@ -258,7 +264,7 @@ pub fn generar(programa: &Programa, fuentes: &Fuentes, opciones: Opciones) -> Mo
         ir.push('\n');
     }
     ir.push('\n');
-    ir.push_str(DECLARACIONES);
+    ir.push_str(&DECLARACIONES.replace("{DATOS}", &(32 + 2 * puntero).to_string()));
     for (nombre, decl) in &g.externos {
         if !DECLARACIONES.contains(&format!("@{nombre}(")) {
             ir.push_str(decl);
