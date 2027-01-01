@@ -90,7 +90,7 @@ jobs:
         run: |
           sha256sum hyperez.vsix > hyperez.vsix.sha256
           for f in *.sha256; do cat "$f"; echo; done | sed '/^$/d' > SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: HyperEZ ${{ github.ref_name }}
           generate_release_notes: true
